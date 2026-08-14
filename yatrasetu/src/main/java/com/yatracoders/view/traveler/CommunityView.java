@@ -4,106 +4,157 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class CommunityView extends BorderPane {
+public class CommunityView extends VBox {
 
     public CommunityView() {
 
-        setStyle("-fx-background-color:#07130F;");
+        setSpacing(22);
+        setPadding(new Insets(5, 0, 30, 0));
 
-        VBox content = new VBox(18);
-        content.setPadding(new Insets(30));
+        HBox top = new HBox();
 
-        Label title = new Label("Traveler Community");
+        VBox title = new VBox(5);
 
-        title.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        TabPane tabs = new TabPane();
-
-        tabs.getTabs().addAll(
-                feedTab("For You"),
-                feedTab("Following")
-        );
-
-        content.getChildren().addAll(
-                title,
-                tabs
-        );
-
-        setCenter(content);
-    }
-
-    private Tab feedTab(String name) {
-
-        VBox feed = new VBox(14);
-
-        feed.getChildren().addAll(
-                post(
-                        "Rahul Patil",
-                        "Just completed Rajmachi during monsoon. The views were incredible! 🌧️🥾",
-                        "124 likes • 18 comments"
+        title.getChildren().addAll(
+                TravelerDashboard.label(
+                        "Traveler Community",
+                        25,
+                        TravelerDashboard.WHITE,
+                        true
                 ),
-                post(
-                        "Sneha Joshi",
-                        "Looking for recommendations for a beginner-friendly trek near Pune.",
-                        "56 likes • 12 comments"
+                TravelerDashboard.label(
+                        "Stories, routes and adventures from fellow explorers.",
+                        13,
+                        TravelerDashboard.MUTED,
+                        false
                 )
         );
 
-        Tab tab = new Tab(name);
-        tab.setClosable(false);
-        tab.setContent(feed);
+        Region spacer = new Region();
 
-        return tab;
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+        Button create =
+                TravelerDashboard.primaryButton(
+                        "+ Create Post"
+                );
+
+        top.getChildren().addAll(
+                title,
+                spacer,
+                create
+        );
+
+        HBox tabs = new HBox(10);
+
+        tabs.getChildren().addAll(
+                tab("For You"),
+                tab("Following"),
+                tab("Saved")
+        );
+
+        VBox post1 =
+                post(
+                        "A misty morning at Harihar Fort",
+                        "Rohan Mehta",
+                        "The climb was challenging but the view from the top was absolutely worth it."
+                );
+
+        VBox post2 =
+                post(
+                        "Planning a Konkan weekend",
+                        "Priya Sharma",
+                        "Looking for two more travelers interested in a relaxed coastal camping weekend."
+                );
+
+        getChildren().addAll(
+                top,
+                tabs,
+                post1,
+                post2
+        );
+    }
+
+    private Label tab(String text) {
+
+        Label l =
+                TravelerDashboard.label(
+                        text,
+                        12,
+                        TravelerDashboard.TEXT,
+                        true
+                );
+
+        l.setPadding(
+                new Insets(11, 18, 11, 18)
+        );
+
+        l.setStyle(
+                "-fx-background-color:#0B241B;" +
+                "-fx-border-color:#164B38;" +
+                "-fx-border-radius:20;" +
+                "-fx-background-radius:20;"
+        );
+
+        return l;
     }
 
     private VBox post(
-            String user,
-            String message,
-            String stats
+            String title,
+            String author,
+            String body
     ) {
 
-        VBox card = new VBox(10);
+        VBox card = new VBox(12);
 
-        card.setPadding(new Insets(18));
+        Label authorLabel =
+                TravelerDashboard.label(
+                        "● " + author,
+                        12,
+                        TravelerDashboard.GREEN_BRIGHT,
+                        true
+                );
 
-        card.setStyle(
-                "-fx-background-color:#0D2119;" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:#193B2C;" +
-                "-fx-border-radius:14;"
-        );
+        Label heading =
+                TravelerDashboard.label(
+                        title,
+                        18,
+                        TravelerDashboard.WHITE,
+                        true
+                );
 
-        Label name = new Label(user);
+        Label text =
+                TravelerDashboard.label(
+                        body,
+                        13,
+                        TravelerDashboard.TEXT,
+                        false
+                );
 
-        name.setStyle(
-                "-fx-text-fill:#30E36B;" +
-                "-fx-font-weight:bold;"
-        );
-
-        Label text = new Label(message);
-
-        text.setWrapText(true);
-
-        text.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:14px;"
-        );
-
-        Label bottom = new Label(stats);
-
-        bottom.setStyle(
-                "-fx-text-fill:#7F978C;" +
-                "-fx-font-size:10px;"
-        );
+        Label actions =
+                TravelerDashboard.label(
+                        "♡  48     💬  12     ↗  Share     ♧ Save",
+                        12,
+                        TravelerDashboard.MUTED,
+                        false
+                );
 
         card.getChildren().addAll(
-                name,
+                authorLabel,
+                heading,
                 text,
-                bottom
+                actions
+        );
+
+        card.setPadding(
+                new Insets(22)
+        );
+
+        card.setStyle(
+                TravelerDashboard.cardStyle()
         );
 
         return card;

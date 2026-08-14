@@ -4,117 +4,89 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class SettingsView extends BorderPane {
+public class SettingsView extends VBox {
 
     public SettingsView() {
 
-        setStyle("-fx-background-color:#07130F;");
+        setSpacing(18);
+        setPadding(new Insets(5, 0, 30, 0));
 
-        VBox content = new VBox(18);
-
-        content.setPadding(
-                new Insets(30)
-        );
-
-        Label title =
-                new Label("Settings");
-
-        title.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        content.getChildren().addAll(
-                title,
-                setting(
+        getChildren().addAll(
+                section(
                         "Account",
-                        "Manage your personal information"
+                        "Manage your name, email and profile information."
                 ),
-                setting(
+                section(
                         "Privacy",
-                        "Control profile and community visibility"
+                        "Control who can see your profile, posts and activity."
                 ),
-                setting(
+                section(
                         "Notifications",
-                        "Manage booking and travel notifications"
+                        "Booking, payment, community and trip alerts."
                 ),
-                setting(
+                section(
                         "Security",
-                        "Password and account security"
+                        "Password, login sessions and account protection."
                 ),
-                setting(
+                section(
                         "Payment Methods",
-                        "Manage saved payment methods"
+                        "Manage saved payment methods."
                 ),
-                setting(
+                section(
                         "Theme",
-                        "YatraSetu dark adventure theme"
+                        "YatraSetu currently uses the premium dark adventure theme."
                 )
         );
-
-        setCenter(content);
     }
 
-    private HBox setting(
+    private HBox section(
             String title,
             String description
     ) {
 
         HBox row = new HBox(20);
 
-        row.setPadding(
-                new Insets(18)
-        );
-
-        row.setStyle(
-                "-fx-background-color:#0D2119;" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:#193B2C;" +
-                "-fx-border-radius:12;"
-        );
-
-        VBox text = new VBox(5);
-
-        Label name = new Label(title);
-
-        name.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:14px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        Label desc = new Label(description);
-
-        desc.setStyle(
-                "-fx-text-fill:#8EA49A;" +
-                "-fx-font-size:11px;"
-        );
+        VBox text = new VBox(6);
 
         text.getChildren().addAll(
-                name,
-                desc
+                TravelerDashboard.label(
+                        title,
+                        16,
+                        TravelerDashboard.WHITE,
+                        true
+                ),
+                TravelerDashboard.label(
+                        description,
+                        12,
+                        TravelerDashboard.MUTED,
+                        false
+                )
         );
 
         Region spacer = new Region();
+
         HBox.setHgrow(
                 spacer,
                 Priority.ALWAYS
         );
 
         Button edit =
-                new Button("Manage");
-
-        edit.setStyle(
-                "-fx-background-color:#173A2A;" +
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-background-radius:8;"
-        );
+                TravelerDashboard.outlineButton(
+                        "Manage"
+                );
 
         row.getChildren().addAll(
                 text,
                 spacer,
                 edit
+        );
+
+        row.setPadding(
+                new Insets(20)
+        );
+
+        row.setStyle(
+                TravelerDashboard.cardStyle()
         );
 
         return row;

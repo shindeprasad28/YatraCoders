@@ -4,124 +4,146 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class AIAssistantView extends BorderPane {
+public class AIAssistantView extends VBox {
 
     public AIAssistantView() {
 
-        setStyle("-fx-background-color:#07130F;");
+        setSpacing(22);
+        setPadding(new Insets(5, 0, 30, 0));
 
-        VBox content = new VBox(20);
+        VBox hero = new VBox(12);
 
-        content.setPadding(
-                new Insets(30)
+        hero.setPadding(new Insets(28));
+
+        hero.setStyle(
+                TravelerDashboard.cardStyle()
         );
 
-        Label title =
-                new Label("YatraSetu AI Assistant");
-
-        title.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
+        hero.getChildren().addAll(
+                TravelerDashboard.label(
+                        "✦ AI TRAVEL ASSISTANT",
+                        12,
+                        TravelerDashboard.GREEN_BRIGHT,
+                        true
+                ),
+                TravelerDashboard.label(
+                        "Plan your next adventure.",
+                        29,
+                        TravelerDashboard.WHITE,
+                        true
+                ),
+                TravelerDashboard.label(
+                        "Tell us what kind of journey you want and we'll help you build it.",
+                        14,
+                        TravelerDashboard.MUTED,
+                        false
+                )
         );
 
-        Label subtitle =
-                new Label(
-                        "Your intelligent travel planning companion."
-                );
+        FlowPane options = new FlowPane();
 
-        subtitle.setStyle(
-                "-fx-text-fill:#8EA49A;"
-        );
+        options.setHgap(15);
+        options.setVgap(15);
 
-        FlowPane actions =
-                new FlowPane(12, 12);
-
-        actions.getChildren().addAll(
-                action("✦ Plan a Trip"),
-                action("🥾 Find a Trek"),
-                action("🗺 Create Itinerary"),
-                action("🎒 Packing List"),
-                action("₹ Budget Planning")
+        options.getChildren().addAll(
+                option("Plan Trip", "Build a complete itinerary"),
+                option("Find Trek", "Discover nearby trails"),
+                option("Find Tour", "Explore curated tours"),
+                option("Packing List", "Get adventure essentials"),
+                option("Budget Planning", "Plan within your budget"),
+                option("Recommendations", "Personalized ideas")
         );
 
         TextArea chat =
                 new TextArea();
 
-        chat.setEditable(false);
-        chat.setWrapText(true);
-        chat.setPrefHeight(350);
-
-        chat.setText(
-                "YatraSetu AI\n\n" +
-                "Hello! I'm your travel assistant.\n\n" +
-                "Try asking:\n" +
-                "• Plan a weekend trek near Pune\n" +
-                "• Suggest a monsoon adventure\n" +
-                "• Create a 3-day itinerary\n"
+        chat.setPromptText(
+                "Example: Plan a 3-day monsoon trek near Mumbai..."
         );
+
+        chat.setPrefRowCount(4);
 
         chat.setStyle(
-                "-fx-control-inner-background:#0D2119;" +
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:14px;"
+                "-fx-control-inner-background:#0B241B;" +
+                "-fx-text-fill:#F5F4EE;" +
+                "-fx-prompt-text-fill:#71847B;" +
+                "-fx-border-color:#164B38;"
         );
 
-        HBox input = new HBox(10);
+        Button ask =
+                TravelerDashboard.primaryButton(
+                        "Ask YatraSetu AI  →"
+                );
 
-        TextField question =
-                new TextField();
+        VBox response =
+                new VBox(10);
 
-        question.setPromptText(
-                "Ask YatraSetu AI anything..."
+        response.setPadding(
+                new Insets(22)
         );
 
-        HBox.setHgrow(
-                question,
-                Priority.ALWAYS
+        response.setStyle(
+                TravelerDashboard.cardStyle()
         );
 
-        Button send =
-                new Button("Send");
-
-        send.setStyle(
-                "-fx-background-color:#30E36B;" +
-                "-fx-text-fill:#06120D;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:8;"
+        response.getChildren().addAll(
+                TravelerDashboard.label(
+                        "MOCK AI RESPONSE",
+                        11,
+                        TravelerDashboard.GREEN_BRIGHT,
+                        true
+                ),
+                TravelerDashboard.label(
+                        "Try the Rajmachi + Lonavala trail. " +
+                        "A 3-day plan would include the night trek, " +
+                        "local food experiences and a relaxed return day.",
+                        14,
+                        TravelerDashboard.TEXT,
+                        false
+                )
         );
 
-        input.getChildren().addAll(
-                question,
-                send
-        );
-
-        content.getChildren().addAll(
-                title,
-                subtitle,
-                actions,
+        getChildren().addAll(
+                hero,
+                options,
                 chat,
-                input
+                ask,
+                response
         );
-
-        setCenter(content);
     }
 
-    private Button action(String text) {
+    private VBox option(
+            String title,
+            String description
+    ) {
 
-        Button button =
-                new Button(text);
+        VBox box = new VBox(8);
 
-        button.setPrefHeight(42);
+        box.setPrefWidth(270);
 
-        button.setStyle(
-                "-fx-background-color:#102A20;" +
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-border-color:#1C4935;" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;"
+        box.setPadding(
+                new Insets(20)
         );
 
-        return button;
+        box.setStyle(
+                TravelerDashboard.cardStyle()
+        );
+
+        box.getChildren().addAll(
+                TravelerDashboard.label(
+                        title,
+                        16,
+                        TravelerDashboard.WHITE,
+                        true
+                ),
+                TravelerDashboard.label(
+                        description,
+                        12,
+                        TravelerDashboard.MUTED,
+                        false
+                )
+        );
+
+        return box;
     }
 }
