@@ -4,104 +4,102 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class SupportView extends BorderPane {
+public class SupportView extends VBox {
 
     public SupportView() {
 
-        setStyle("-fx-background-color:#07130F;");
+        setSpacing(20);
+        setPadding(new Insets(5, 0, 30, 0));
 
-        VBox content = new VBox(20);
+        VBox header = new VBox(7);
 
-        content.setPadding(
-                new Insets(30)
+        header.getChildren().addAll(
+                TravelerDashboard.label(
+                        "How can we help?",
+                        27,
+                        TravelerDashboard.WHITE,
+                        true
+                ),
+                TravelerDashboard.label(
+                        "We're here for your journey.",
+                        13,
+                        TravelerDashboard.MUTED,
+                        false
+                )
         );
 
-        Label title =
-                new Label("Help & Support");
+        FlowPane options = new FlowPane();
 
-        title.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
+        options.setHgap(15);
+        options.setVgap(15);
+
+        options.getChildren().addAll(
+                help("Booking Support", "Problems with a trip booking"),
+                help("Payment Support", "Payment or refund related issue"),
+                help("Trip Support", "Need help during your adventure"),
+                help("Marketplace", "Orders, delivery and products"),
+                help("Community", "Report or moderation issue"),
+                help("Account", "Login and profile assistance")
         );
 
-        Label subtitle =
-                new Label(
-                        "We're here to help with your YatraSetu journey."
-                );
-
-        subtitle.setStyle(
-                "-fx-text-fill:#8EA49A;"
-        );
-
-        VBox ticket = new VBox(12);
-
-        ticket.setPadding(
-                new Insets(20)
-        );
-
-        ticket.setStyle(
-                "-fx-background-color:#0D2119;" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:#193B2C;" +
-                "-fx-border-radius:14;"
-        );
-
-        Label heading =
-                new Label("Create Support Request");
-
-        heading.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:16px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        ComboBox<String> category =
-                new ComboBox<>();
-
-        category.getItems().addAll(
-                "Booking",
-                "Payment",
-                "Custom Trip",
-                "Marketplace",
-                "Community",
-                "Other"
-        );
-
-        category.setPromptText("Select category");
-
-        TextArea issue =
+        TextArea message =
                 new TextArea();
 
-        issue.setPromptText(
+        message.setPromptText(
                 "Describe your issue..."
         );
 
-        issue.setPrefRowCount(6);
+        message.setPrefRowCount(5);
+
+        message.setStyle(
+                "-fx-control-inner-background:#0B241B;" +
+                "-fx-text-fill:#F5F4EE;" +
+                "-fx-prompt-text-fill:#71847B;" +
+                "-fx-border-color:#164B38;"
+        );
 
         Button submit =
-                new Button("Submit Request");
+                TravelerDashboard.primaryButton(
+                        "Submit Support Request"
+                );
 
-        submit.setStyle(
-                "-fx-background-color:#F28B35;" +
-                "-fx-text-fill:#1A1008;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:8;"
-        );
-
-        ticket.getChildren().addAll(
-                heading,
-                category,
-                issue,
+        getChildren().addAll(
+                header,
+                options,
+                message,
                 submit
         );
+    }
 
-        content.getChildren().addAll(
-                title,
-                subtitle,
-                ticket
+    private VBox help(
+            String title,
+            String description
+    ) {
+
+        VBox box = new VBox(7);
+
+        box.setPrefWidth(300);
+        box.setPadding(new Insets(20));
+
+        box.setStyle(
+                TravelerDashboard.cardStyle()
         );
 
-        setCenter(content);
+        box.getChildren().addAll(
+                TravelerDashboard.label(
+                        title,
+                        15,
+                        TravelerDashboard.WHITE,
+                        true
+                ),
+                TravelerDashboard.label(
+                        description,
+                        12,
+                        TravelerDashboard.MUTED,
+                        false
+                )
+        );
+
+        return box;
     }
 }
