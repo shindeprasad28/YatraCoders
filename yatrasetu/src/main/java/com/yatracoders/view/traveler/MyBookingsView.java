@@ -5,12 +5,32 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 
-public class MyBookingsView extends VBox {
+public class MyBookingsView extends ScrollPane {
+
+    private final VBox root = new VBox(20);
 
     public MyBookingsView(Runnable openTrip) {
 
-        setSpacing(20);
-        setPadding(new Insets(5, 0, 30, 0));
+        // =====================================================
+        // ROOT CONTENT
+        // =====================================================
+
+        root.setSpacing(20);
+
+        root.setPadding(
+                new Insets(5, 10, 40, 10)
+        );
+
+        root.setFillWidth(true);
+
+        root.setStyle(
+                "-fx-background-color:" +
+                TravelerDashboard.BG + ";"
+        );
+
+        // =====================================================
+        // TABS
+        // =====================================================
 
         HBox tabs = new HBox(10);
 
@@ -19,6 +39,10 @@ public class MyBookingsView extends VBox {
                 tab("Completed"),
                 tab("Requests")
         );
+
+        // =====================================================
+        // UPCOMING BOOKING
+        // =====================================================
 
         VBox upcoming =
                 booking(
@@ -30,6 +54,10 @@ public class MyBookingsView extends VBox {
                         openTrip
                 );
 
+        // =====================================================
+        // PENDING BOOKING
+        // =====================================================
+
         VBox pending =
                 booking(
                         "/assets/images/konkan.jpeg",
@@ -40,12 +68,80 @@ public class MyBookingsView extends VBox {
                         openTrip
                 );
 
-        getChildren().addAll(
+        // =====================================================
+        // EXTRA BOOKINGS
+        // =====================================================
+
+        VBox rajmachi =
+                booking(
+                        "/assets/images/rajmachi.jpeg",
+                        "Rajmachi Night Trek",
+                        "28 September • 2 Days",
+                        "Confirmed",
+                        TravelerDashboard.GREEN_BRIGHT,
+                        openTrip
+                );
+
+        VBox monsoon =
+                booking(
+                        "/assets/images/harihar.jpeg",
+                        "Harihar Monsoon Trek",
+                        "5 October • 1 Day",
+                        "Pending",
+                        TravelerDashboard.ORANGE_LIGHT,
+                        openTrip
+                );
+
+        // =====================================================
+        // ADD CONTENT
+        // =====================================================
+
+        root.getChildren().addAll(
                 tabs,
                 upcoming,
-                pending
+                pending,
+                rajmachi,
+                monsoon
+        );
+
+        // =====================================================
+        // SCROLL PANE
+        // =====================================================
+
+        setContent(root);
+
+        setFitToWidth(true);
+
+        setFitToHeight(false);
+
+        setHbarPolicy(
+                ScrollBarPolicy.NEVER
+        );
+
+        setVbarPolicy(
+                ScrollBarPolicy.AS_NEEDED
+        );
+
+        setPannable(true);
+
+        setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background:transparent;" +
+                "-fx-border-color:transparent;"
         );
     }
+
+    // =========================================================
+    // TAB
+    // =========================================================
 
     private Label tab(String text) {
 
@@ -58,18 +154,29 @@ public class MyBookingsView extends VBox {
                 );
 
         l.setPadding(
-                new Insets(12, 20, 12, 20)
+                new Insets(
+                        12,
+                        20,
+                        12,
+                        20
+                )
         );
 
         l.setStyle(
                 "-fx-background-color:#0B241B;" +
                 "-fx-border-color:#164B38;" +
+                "-fx-border-width:1;" +
                 "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;"
         );
 
         return l;
     }
+
+    // =========================================================
+    // BOOKING CARD
+    // =========================================================
 
     private VBox booking(
             String image,
@@ -80,9 +187,25 @@ public class MyBookingsView extends VBox {
             Runnable action
     ) {
 
-        VBox card = new VBox();
+        VBox card =
+                new VBox();
 
-        HBox row = new HBox(20);
+        card.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        // =====================================================
+        // ROW
+        // =====================================================
+
+        HBox row =
+                new HBox(20);
+
+        row.setFillHeight(true);
+
+        // =====================================================
+        // IMAGE
+        // =====================================================
 
         ImageView img =
                 TravelerDashboard.loadImage(
@@ -91,7 +214,21 @@ public class MyBookingsView extends VBox {
                         130
                 );
 
-        VBox info = new VBox(9);
+        img.setFitWidth(210);
+        img.setFitHeight(130);
+
+        img.setPreserveRatio(false);
+
+        // =====================================================
+        // INFO
+        // =====================================================
+
+        VBox info =
+                new VBox(9);
+
+        info.setMaxWidth(
+                Double.MAX_VALUE
+        );
 
         Label title =
                 TravelerDashboard.label(
@@ -133,12 +270,27 @@ public class MyBookingsView extends VBox {
                 details
         );
 
+        HBox.setHgrow(
+                info,
+                Priority.ALWAYS
+        );
+
+        // =====================================================
+        // ADD ROW
+        // =====================================================
+
         row.getChildren().addAll(
                 img,
                 info
         );
 
-        card.getChildren().add(row);
+        // =====================================================
+        // CARD
+        // =====================================================
+
+        card.getChildren().add(
+                row
+        );
 
         card.setPadding(
                 new Insets(22)

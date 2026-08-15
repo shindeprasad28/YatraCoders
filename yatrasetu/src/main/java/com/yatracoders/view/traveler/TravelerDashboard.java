@@ -39,6 +39,22 @@ public class TravelerDashboard extends BorderPane {
     private Label pageTitle;
 
     // =========================================================
+    // ACTIVE SIDEBAR BUTTON
+    // =========================================================
+
+    private Button activeButton;
+
+    private Button dashboardButton;
+    private Button exploreButton;
+    private Button bookingsButton;
+    private Button marketplaceButton;
+    private Button communityButton;
+
+    private Button aiButton;
+    private Button settingsButton;
+    private Button supportButton;
+
+    // =========================================================
     // CONSTRUCTOR
     // =========================================================
 
@@ -52,6 +68,9 @@ public class TravelerDashboard extends BorderPane {
         buildMain();
 
         showDashboard();
+
+        // Dashboard default active
+        setActiveButton(dashboardButton);
     }
 
     // =========================================================
@@ -69,7 +88,6 @@ public class TravelerDashboard extends BorderPane {
         Node topBar = createTopBar();
 
         /*
-         * IMPORTANT
          * Content area itself doesn't scroll.
          * Every page which needs scrolling provides its own ScrollPane.
          */
@@ -186,47 +204,62 @@ public class TravelerDashboard extends BorderPane {
                 sectionLabel("TRAVEL")
         );
 
-        Button dashboard =
+        dashboardButton =
                 navButton("⌂", "Dashboard");
 
-        Button explore =
+        exploreButton =
                 navButton("⌕", "Explore");
 
-        Button bookings =
+        bookingsButton =
                 navButton("▣", "My Bookings");
 
-        Button market =
+        marketplaceButton =
                 navButton("▣", "Marketplace");
 
-        Button community =
+        communityButton =
                 navButton("◎", "Community");
 
-        dashboard.setOnAction(
-                e -> showDashboard()
+        dashboardButton.setOnAction(
+                e -> {
+                    setActiveButton(dashboardButton);
+                    showDashboard();
+                }
         );
 
-        explore.setOnAction(
-                e -> showExplore()
+        exploreButton.setOnAction(
+                e -> {
+                    setActiveButton(exploreButton);
+                    showExplore();
+                }
         );
 
-        bookings.setOnAction(
-                e -> showBookings()
+        bookingsButton.setOnAction(
+                e -> {
+                    setActiveButton(bookingsButton);
+                    showBookings();
+                }
         );
 
-        market.setOnAction(
-                e -> showMarketplace()
+        marketplaceButton.setOnAction(
+                e -> {
+                    setActiveButton(marketplaceButton);
+                    showMarketplace();
+                }
         );
 
-        community.setOnAction(
-                e -> showCommunity()
+        communityButton.setOnAction(
+                e -> {
+                    setActiveButton(communityButton);
+                    showCommunity();
+                }
         );
 
         sidebar.getChildren().addAll(
-                dashboard,
-                explore,
-                bookings,
-                market,
-                community
+                dashboardButton,
+                exploreButton,
+                bookingsButton,
+                marketplaceButton,
+                communityButton
         );
 
         // -----------------------------------------------------
@@ -252,31 +285,40 @@ public class TravelerDashboard extends BorderPane {
                 sectionLabel("PLAN & SUPPORT")
         );
 
-        Button ai =
+        aiButton =
                 navButton("✦", "AI Assistant");
 
-        Button settings =
+        settingsButton =
                 navButton("⚙", "Settings");
 
-        Button support =
+        supportButton =
                 navButton("?", "Support");
 
-        ai.setOnAction(
-                e -> showAI()
+        aiButton.setOnAction(
+                e -> {
+                    setActiveButton(aiButton);
+                    showAI();
+                }
         );
 
-        settings.setOnAction(
-                e -> showSettings()
+        settingsButton.setOnAction(
+                e -> {
+                    setActiveButton(settingsButton);
+                    showSettings();
+                }
         );
 
-        support.setOnAction(
-                e -> showSupport()
+        supportButton.setOnAction(
+                e -> {
+                    setActiveButton(supportButton);
+                    showSupport();
+                }
         );
 
         sidebar.getChildren().addAll(
-                ai,
-                settings,
-                support
+                aiButton,
+                settingsButton,
+                supportButton
         );
 
         // -----------------------------------------------------
@@ -454,19 +496,134 @@ public class TravelerDashboard extends BorderPane {
                 normalStyle
         );
 
+        // -----------------------------------------------------
+        // HOVER
+        // -----------------------------------------------------
+
         button.setOnMouseEntered(
-                e -> button.setStyle(
-                        hoverStyle
-                )
+                e -> {
+
+                    if (button != activeButton) {
+
+                        button.setStyle(
+                                hoverStyle
+                        );
+                    }
+                }
         );
 
         button.setOnMouseExited(
-                e -> button.setStyle(
-                        normalStyle
-                )
+                e -> {
+
+                    if (button != activeButton) {
+
+                        button.setStyle(
+                                normalStyle
+                        );
+                    }
+                }
         );
 
         return button;
+    }
+
+    // =========================================================
+    // SET ACTIVE SIDEBAR BUTTON
+    // =========================================================
+
+    private void setActiveButton(
+            Button newActiveButton
+    ) {
+
+        // -----------------------------------------------------
+        // Remove old active state
+        // -----------------------------------------------------
+
+        if (activeButton != null) {
+
+            resetNavButton(
+                    activeButton
+            );
+        }
+
+        // -----------------------------------------------------
+        // Set new active
+        // -----------------------------------------------------
+
+        activeButton =
+                newActiveButton;
+
+        if (activeButton == null) {
+            return;
+        }
+
+        activeButton.setStyle(
+                "-fx-background-color:" + ORANGE + ";" +
+                "-fx-background-radius:12;" +
+                "-fx-border-color:" + ORANGE_LIGHT + ";" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:12;" +
+                "-fx-padding:8 12;" +
+                "-fx-cursor:hand;"
+        );
+
+        // Make icon + text white
+        if (activeButton.getGraphic() instanceof HBox box) {
+
+            for (Node child : box.getChildren()) {
+
+                if (child instanceof Label label) {
+
+                    label.setTextFill(
+                            Color.web("#FFFFFF")
+                    );
+                }
+            }
+        }
+    }
+
+    // =========================================================
+    // RESET NAV BUTTON
+    // =========================================================
+
+    private void resetNavButton(
+            Button button
+    ) {
+
+        button.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background-radius:12;" +
+                "-fx-border-color:transparent;" +
+                "-fx-padding:8 12;" +
+                "-fx-cursor:hand;"
+        );
+
+        if (button.getGraphic() instanceof HBox box) {
+
+            for (Node child : box.getChildren()) {
+
+                if (child instanceof Label label) {
+
+                    String text =
+                            label.getText();
+
+                    // First label = icon
+                    if (text != null &&
+                            text.length() <= 2) {
+
+                        label.setTextFill(
+                                Color.web("#A8C2B8")
+                        );
+
+                    } else {
+
+                        label.setTextFill(
+                                Color.web(TEXT)
+                        );
+                    }
+                }
+            }
+        }
     }
 
     // =========================================================
@@ -626,11 +783,6 @@ public class TravelerDashboard extends BorderPane {
                 "Good to see you again, Rohan"
         );
 
-        /*
-         * FIX:
-         * Dashboard आता ScrollPane मध्ये आहे.
-         */
-
         content.getChildren().setAll(
                 createDashboard()
         );
@@ -712,7 +864,10 @@ public class TravelerDashboard extends BorderPane {
                 );
 
         explore.setOnAction(
-                e -> showExplore()
+                e -> {
+                    setActiveButton(exploreButton);
+                    showExplore();
+                }
         );
 
         heroText.getChildren().addAll(
