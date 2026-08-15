@@ -2,181 +2,304 @@ package com.yatracoders.view.traveler;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 
-public class MyBookingsView extends BorderPane {
+public class MyBookingsView extends ScrollPane {
 
-    public MyBookingsView() {
+    private final VBox root = new VBox(20);
 
-        setStyle("-fx-background-color:#07130F;");
+    public MyBookingsView(Runnable openTrip) {
 
-        VBox content = new VBox(20);
-        content.setPadding(new Insets(30));
+        // =====================================================
+        // ROOT CONTENT
+        // =====================================================
 
-        Label title = title("My Bookings");
+        root.setSpacing(20);
 
-        TabPane tabs = new TabPane();
-
-        tabs.getTabs().addAll(
-                tab("Upcoming", upcoming()),
-                tab("Completed", completed()),
-                tab("Cancelled", cancelled())
+        root.setPadding(
+                new Insets(5, 10, 40, 10)
         );
 
-        content.getChildren().addAll(
-                title,
-                tabs
+        root.setFillWidth(true);
+
+        root.setStyle(
+                "-fx-background-color:" +
+                TravelerDashboard.BG + ";"
         );
 
-        setCenter(content);
-    }
+        // =====================================================
+        // TABS
+        // =====================================================
 
-    private Tab tab(
-            String name,
-            VBox content
-    ) {
+        HBox tabs = new HBox(10);
 
-        Tab tab = new Tab(name);
-        tab.setClosable(false);
-        tab.setContent(content);
+        tabs.getChildren().addAll(
+                tab("Upcoming"),
+                tab("Completed"),
+                tab("Requests")
+        );
 
-        return tab;
-    }
+        // =====================================================
+        // UPCOMING BOOKING
+        // =====================================================
 
-    private VBox upcoming() {
-
-        VBox box = new VBox(14);
-
-        box.getChildren().addAll(
+        VBox upcoming =
                 booking(
-                        "Rajmachi Fort Monsoon Trek",
-                        "18 Aug 2026",
+                        "/assets/images/harihar.jpeg",
+                        "Harihar Fort Trek",
+                        "24 August • 2 Days",
                         "Confirmed",
-                        "#30E36B"
-                ),
+                        TravelerDashboard.GREEN_BRIGHT,
+                        openTrip
+                );
+
+        // =====================================================
+        // PENDING BOOKING
+        // =====================================================
+
+        VBox pending =
                 booking(
-                        "Harihar Fort Adventure",
-                        "02 Sep 2026",
-                        "Payment Held",
-                        "#F28B35"
+                        "/assets/images/konkan.jpeg",
+                        "Konkan Coastal Camp",
+                        "12 September • 3 Days",
+                        "Pending",
+                        TravelerDashboard.ORANGE_LIGHT,
+                        openTrip
+                );
+
+        // =====================================================
+        // EXTRA BOOKINGS
+        // =====================================================
+
+        VBox rajmachi =
+                booking(
+                        "/assets/images/rajmachi.jpeg",
+                        "Rajmachi Night Trek",
+                        "28 September • 2 Days",
+                        "Confirmed",
+                        TravelerDashboard.GREEN_BRIGHT,
+                        openTrip
+                );
+
+        VBox monsoon =
+                booking(
+                        "/assets/images/harihar.jpeg",
+                        "Harihar Monsoon Trek",
+                        "5 October • 1 Day",
+                        "Pending",
+                        TravelerDashboard.ORANGE_LIGHT,
+                        openTrip
+                );
+
+        // =====================================================
+        // ADD CONTENT
+        // =====================================================
+
+        root.getChildren().addAll(
+                tabs,
+                upcoming,
+                pending,
+                rajmachi,
+                monsoon
+        );
+
+        // =====================================================
+        // SCROLL PANE
+        // =====================================================
+
+        setContent(root);
+
+        setFitToWidth(true);
+
+        setFitToHeight(false);
+
+        setHbarPolicy(
+                ScrollBarPolicy.NEVER
+        );
+
+        setVbarPolicy(
+                ScrollBarPolicy.AS_NEEDED
+        );
+
+        setPannable(true);
+
+        setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background:transparent;" +
+                "-fx-border-color:transparent;"
+        );
+    }
+
+    // =========================================================
+    // TAB
+    // =========================================================
+
+    private Label tab(String text) {
+
+        Label l =
+                TravelerDashboard.label(
+                        text,
+                        13,
+                        TravelerDashboard.TEXT,
+                        true
+                );
+
+        l.setPadding(
+                new Insets(
+                        12,
+                        20,
+                        12,
+                        20
                 )
         );
 
-        return box;
-    }
-
-    private VBox completed() {
-
-        VBox box = new VBox(14);
-
-        box.getChildren().add(
-                booking(
-                        "Kalsubai Sunrise Trek",
-                        "12 Jun 2026",
-                        "Completed",
-                        "#30E36B"
-                )
+        l.setStyle(
+                "-fx-background-color:#0B241B;" +
+                "-fx-border-color:#164B38;" +
+                "-fx-border-width:1;" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;" +
+                "-fx-cursor:hand;"
         );
 
-        return box;
+        return l;
     }
 
-    private VBox cancelled() {
+    // =========================================================
+    // BOOKING CARD
+    // =========================================================
 
-        VBox box = new VBox(14);
-
-        box.getChildren().add(
-                booking(
-                        "Torna Weekend Trek",
-                        "20 May 2026",
-                        "Cancelled",
-                        "#E56B6F"
-                )
-        );
-
-        return box;
-    }
-
-    private HBox booking(
-            String trip,
+    private VBox booking(
+            String image,
+            String name,
             String date,
             String status,
-            String statusColor
+            String statusColor,
+            Runnable action
     ) {
 
-        HBox card = new HBox(20);
+        VBox card =
+                new VBox();
 
-        card.setPadding(new Insets(18));
+        card.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        // =====================================================
+        // ROW
+        // =====================================================
+
+        HBox row =
+                new HBox(20);
+
+        row.setFillHeight(true);
+
+        // =====================================================
+        // IMAGE
+        // =====================================================
+
+        ImageView img =
+                TravelerDashboard.loadImage(
+                        image,
+                        210,
+                        130
+                );
+
+        img.setFitWidth(210);
+        img.setFitHeight(130);
+
+        img.setPreserveRatio(false);
+
+        // =====================================================
+        // INFO
+        // =====================================================
+
+        VBox info =
+                new VBox(9);
+
+        info.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        Label title =
+                TravelerDashboard.label(
+                        name,
+                        20,
+                        TravelerDashboard.WHITE,
+                        true
+                );
+
+        Label d =
+                TravelerDashboard.label(
+                        date,
+                        13,
+                        TravelerDashboard.MUTED,
+                        false
+                );
+
+        Label s =
+                TravelerDashboard.label(
+                        "● " + status,
+                        12,
+                        statusColor,
+                        true
+                );
+
+        Button details =
+                TravelerDashboard.outlineButton(
+                        "View Trip"
+                );
+
+        details.setOnAction(
+                e -> action.run()
+        );
+
+        info.getChildren().addAll(
+                title,
+                d,
+                s,
+                details
+        );
+
+        HBox.setHgrow(
+                info,
+                Priority.ALWAYS
+        );
+
+        // =====================================================
+        // ADD ROW
+        // =====================================================
+
+        row.getChildren().addAll(
+                img,
+                info
+        );
+
+        // =====================================================
+        // CARD
+        // =====================================================
+
+        card.getChildren().add(
+                row
+        );
+
+        card.setPadding(
+                new Insets(22)
+        );
 
         card.setStyle(
-                "-fx-background-color:#0D2119;" +
-                "-fx-background-radius:14;" +
-                "-fx-border-color:#193B2C;" +
-                "-fx-border-radius:14;"
-        );
-
-        VBox details = new VBox(7);
-
-        Label name = new Label(trip);
-
-        name.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:16px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        Label dateLabel = new Label(
-                "📅 " + date
-        );
-
-        dateLabel.setStyle(
-                "-fx-text-fill:#8EA49A;"
-        );
-
-        Label badge = new Label(status);
-
-        badge.setStyle(
-                "-fx-text-fill:" + statusColor + ";" +
-                "-fx-font-weight:bold;"
-        );
-
-        details.getChildren().addAll(
-                name,
-                dateLabel,
-                badge
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Button detailsButton =
-                new Button("View Details");
-
-        detailsButton.setStyle(
-                "-fx-background-color:#173A2A;" +
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-background-radius:8;"
-        );
-
-        card.getChildren().addAll(
-                details,
-                spacer,
-                detailsButton
+                TravelerDashboard.cardStyle()
         );
 
         return card;
-    }
-
-    private Label title(String text) {
-
-        Label label = new Label(text);
-
-        label.setStyle(
-                "-fx-text-fill:#F4F7F3;" +
-                "-fx-font-size:28px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        return label;
     }
 }
