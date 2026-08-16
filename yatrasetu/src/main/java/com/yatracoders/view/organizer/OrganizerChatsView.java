@@ -29,18 +29,18 @@ public class OrganizerChatsView extends VBox {
 
     private Label activeSubtitle;
 
+    private Label chatTypeLabel;
+
     private Label contextTitle;
 
     private Label contextSubtitle;
-
-    private Label chatTypeLabel;
 
     private VBox contextContent;
 
     private ChatData activeChat;
 
     // =========================================================
-    // CONSTRUCTOR
+    // NORMAL CONSTRUCTOR
     // =========================================================
 
     public OrganizerChatsView(
@@ -49,20 +49,22 @@ public class OrganizerChatsView extends VBox {
 
         this.dashboard = dashboard;
 
-        // Same Organizer page spacing
         setSpacing(20);
 
-        // Same Organizer page padding
+        setFillWidth(true);
+
         setPadding(
                 new Insets(
-                        24,
-                        32,
-                        80,
-                        36
+                        0,
+                        0,
+                        0,
+                        0
                 )
         );
 
-        setFillWidth(true);
+        setMaxHeight(
+                Double.MAX_VALUE
+        );
 
         loadChats();
 
@@ -70,14 +72,93 @@ public class OrganizerChatsView extends VBox {
     }
 
     // =========================================================
-    // CHAT DATA
+    // CUSTOM REQUEST CHAT CONSTRUCTOR
+    //
+    // Opens the selected traveler directly in PRIVATE chat.
+    // =========================================================
+
+    public OrganizerChatsView(
+            OrganizerDashboard dashboard,
+            String traveler,
+            String destination,
+            String group,
+            String budget,
+            String status
+    ) {
+
+        this.dashboard = dashboard;
+
+        setSpacing(20);
+
+        setFillWidth(true);
+
+        setPadding(
+                new Insets(
+                        0,
+                        0,
+                        0,
+                        0
+                )
+        );
+
+        setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        // Load existing chats
+        loadChats();
+
+        // =====================================================
+        // CREATE SELECTED PRIVATE CHAT
+        // =====================================================
+
+        ChatData selectedChat =
+                new ChatData(
+                        traveler,
+                        destination
+                                + " • "
+                                + group,
+                        "Continue your custom trip negotiation.",
+                        "PRIVATE",
+                        "TRAVELER"
+                );
+
+        // =====================================================
+        // PUT SELECTED CHAT AT TOP
+        // =====================================================
+
+        conversations.add(
+                0,
+                selectedChat
+        );
+
+        // =====================================================
+        // BUILD UI
+        // =====================================================
+
+        build();
+
+        // =====================================================
+        // OPEN SELECTED CHAT
+        // =====================================================
+
+        activeChat =
+                selectedChat;
+
+        showChat(
+                selectedChat
+        );
+    }
+
+    // =========================================================
+    // LOAD CHATS
     // =========================================================
 
     private void loadChats() {
 
-        // -----------------------------------------------------
+        // =====================================================
         // PRIVATE - ACTIVE TRIP GROUP
-        // -----------------------------------------------------
+        // =====================================================
 
         conversations.add(
                 new ChatData(
@@ -85,14 +166,13 @@ public class OrganizerChatsView extends VBox {
                         "12 confirmed travelers",
                         "Rohan: Should we carry rain jackets?",
                         "PRIVATE",
-                        "TRIP GROUP",
-                        "/assets/images/rajmachi.jpeg"
+                        "TRIP GROUP"
                 )
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // PRIVATE - TRAVELER
-        // -----------------------------------------------------
+        // =====================================================
 
         conversations.add(
                 new ChatData(
@@ -100,14 +180,13 @@ public class OrganizerChatsView extends VBox {
                         "Himachal • 5 Days • 4 Travelers",
                         "Can we add one more day?",
                         "PRIVATE",
-                        "TRAVELER",
-                        null
+                        "TRAVELER"
                 )
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // PRIVATE - TRAVELER
-        // -----------------------------------------------------
+        // =====================================================
 
         conversations.add(
                 new ChatData(
@@ -115,14 +194,13 @@ public class OrganizerChatsView extends VBox {
                         "Konkan • 3 Days • 6 Travelers",
                         "I sent the updated budget.",
                         "PRIVATE",
-                        "TRAVELER",
-                        null
+                        "TRAVELER"
                 )
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // PRIVATE - BRAND
-        // -----------------------------------------------------
+        // =====================================================
 
         conversations.add(
                 new ChatData(
@@ -130,14 +208,13 @@ public class OrganizerChatsView extends VBox {
                         "Brand Partnership",
                         "Can we discuss the sponsorship package?",
                         "PRIVATE",
-                        "BRAND",
-                        null
+                        "BRAND"
                 )
         );
 
-        // -----------------------------------------------------
-        // PUBLIC - ORGANIZER COMMUNITY
-        // -----------------------------------------------------
+        // =====================================================
+        // PUBLIC - COMMUNITY
+        // =====================================================
 
         conversations.add(
                 new ChatData(
@@ -145,14 +222,13 @@ public class OrganizerChatsView extends VBox {
                         "1,284 Members",
                         "Welcome everyone to our adventure community!",
                         "PUBLIC",
-                        "COMMUNITY",
-                        "/assets/images/konkan.jpeg"
+                        "COMMUNITY"
                 )
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // PUBLIC - COMMUNITY
-        // -----------------------------------------------------
+        // =====================================================
 
         conversations.add(
                 new ChatData(
@@ -160,8 +236,7 @@ public class OrganizerChatsView extends VBox {
                         "Public Community",
                         "Anyone joining the monsoon discussion?",
                         "PUBLIC",
-                        "COMMUNITY",
-                        "/assets/images/harihar.jpeg"
+                        "COMMUNITY"
                 )
         );
     }
@@ -173,53 +248,79 @@ public class OrganizerChatsView extends VBox {
     private void build() {
 
         // =====================================================
-        // PAGE HEADER
-        // =====================================================
-
-        getChildren().add(
-                OrganizerDashboard.sectionTitle(
-                        "Chats",
-                        "Manage private conversations, active trip groups and public communities in one place."
-                )
-        );
-
-        // =====================================================
-        // CHAT WORKSPACE
+        // COMPLETE CHAT WORKSPACE
         // =====================================================
 
         HBox workspace =
-                new HBox(
-                        0
-                );
+                new HBox(0);
 
-        workspace.setPrefHeight(
-                650
+        workspace.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        workspace.setMaxHeight(
+                Double.MAX_VALUE
         );
 
         workspace.setMinHeight(
-                600
+                0
+        );
+
+        workspace.setStyle(
+                "-fx-background-color:" +
+                        OrganizerDashboard.CARD +
+                        ";" +
+                        "-fx-background-radius:16;" +
+                        "-fx-border-color:" +
+                        OrganizerDashboard.BORDER +
+                        ";" +
+                        "-fx-border-radius:16;"
         );
 
         // =====================================================
-        // LEFT CONVERSATION PANEL
+        // FILL AVAILABLE HEIGHT
+        // =====================================================
+
+        workspace.prefHeightProperty().bind(
+                heightProperty()
+        );
+
+        // =====================================================
+        // LEFT PANEL
         // =====================================================
 
         VBox leftPanel =
                 buildConversationPanel();
 
+        leftPanel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
         // =====================================================
-        // CENTER CHAT PANEL
+        // CENTER PANEL
         // =====================================================
 
         VBox centerPanel =
                 buildChatPanel();
 
+        centerPanel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
         // =====================================================
-        // RIGHT CONTEXT PANEL
+        // RIGHT PANEL
         // =====================================================
 
         VBox rightPanel =
                 buildContextPanel();
+
+        rightPanel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        // =====================================================
+        // ADD PANELS
+        // =====================================================
 
         workspace.getChildren().addAll(
                 leftPanel,
@@ -232,6 +333,10 @@ public class OrganizerChatsView extends VBox {
                 Priority.ALWAYS
         );
 
+        // =====================================================
+        // ADD WORKSPACE
+        // =====================================================
+
         getChildren().add(
                 workspace
         );
@@ -240,7 +345,10 @@ public class OrganizerChatsView extends VBox {
         // INITIAL CHAT
         // =====================================================
 
-        if (!conversations.isEmpty()) {
+        if (
+                activeChat == null
+                && !conversations.isEmpty()
+        ) {
 
             activeChat =
                     conversations.get(0);
@@ -252,30 +360,32 @@ public class OrganizerChatsView extends VBox {
     }
 
     // =========================================================
-    // LEFT PANEL
+    // LEFT CONVERSATION PANEL
     // =========================================================
 
     private VBox buildConversationPanel() {
 
         VBox panel =
-                new VBox();
+                new VBox(12);
 
         panel.setPrefWidth(
-                320
-        );
-
-        panel.setMinWidth(
                 300
         );
 
-        panel.setSpacing(
-                12
+        panel.setMinWidth(
+                285
+        );
+
+        panel.setMaxWidth(
+                320
+        );
+
+        panel.setMaxHeight(
+                Double.MAX_VALUE
         );
 
         panel.setPadding(
-                new Insets(
-                        16
-                )
+                new Insets(16)
         );
 
         panel.setStyle(
@@ -300,11 +410,12 @@ public class OrganizerChatsView extends VBox {
         );
 
         search.setPrefHeight(
-                40
+                44
         );
 
         search.setStyle(
-                OrganizerDashboard.inputStyle()
+                OrganizerDashboard.inputStyle() +
+                        "-fx-font-size:13px;"
         );
 
         panel.getChildren().add(
@@ -312,13 +423,11 @@ public class OrganizerChatsView extends VBox {
         );
 
         // =====================================================
-        // FILTERS
+        // FILTER BUTTONS
         // =====================================================
 
         HBox filters =
-                new HBox(
-                        6
-                );
+                new HBox(6);
 
         Button all =
                 OrganizerDashboard.primaryButton(
@@ -335,6 +444,33 @@ public class OrganizerChatsView extends VBox {
                         "Public"
                 );
 
+        HBox.setHgrow(
+                all,
+                Priority.ALWAYS
+        );
+
+        HBox.setHgrow(
+                privateButton,
+                Priority.ALWAYS
+        );
+
+        HBox.setHgrow(
+                publicButton,
+                Priority.ALWAYS
+        );
+
+        all.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        privateButton.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        publicButton.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
         filters.getChildren().addAll(
                 all,
                 privateButton,
@@ -350,9 +486,7 @@ public class OrganizerChatsView extends VBox {
         // =====================================================
 
         conversationList =
-                new VBox(
-                        4
-                );
+                new VBox(6);
 
         ScrollPane scroll =
                 new ScrollPane(
@@ -367,9 +501,14 @@ public class OrganizerChatsView extends VBox {
                 ScrollPane.ScrollBarPolicy.NEVER
         );
 
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
         scroll.setStyle(
                 "-fx-background-color:transparent;" +
-                        "-fx-background:transparent;"
+                        "-fx-background:transparent;" +
+                        "-fx-border-color:transparent;"
         );
 
         VBox.setVgrow(
@@ -382,7 +521,7 @@ public class OrganizerChatsView extends VBox {
         );
 
         // =====================================================
-        // FILTER ACTIONS
+        // FILTER EVENTS
         // =====================================================
 
         all.setOnAction(
@@ -404,7 +543,7 @@ public class OrganizerChatsView extends VBox {
         );
 
         // =====================================================
-        // SEARCH ACTION
+        // SEARCH
         // =====================================================
 
         search.textProperty().addListener(
@@ -440,7 +579,7 @@ public class OrganizerChatsView extends VBox {
 
             if (
                     filter.equals("ALL")
-                            ||
+                    ||
                     chat.type.equals(filter)
             ) {
 
@@ -466,7 +605,8 @@ public class OrganizerChatsView extends VBox {
         String query =
                 text == null
                         ? ""
-                        : text.trim()
+                        : text
+                                .trim()
                                 .toLowerCase();
 
         conversationList
@@ -482,11 +622,11 @@ public class OrganizerChatsView extends VBox {
                     chat.name
                             .toLowerCase()
                             .contains(query)
-                            ||
+                    ||
                     chat.subtitle
                             .toLowerCase()
                             .contains(query)
-                            ||
+                    ||
                     chat.lastMessage
                             .toLowerCase()
                             .contains(query)
@@ -512,18 +652,10 @@ public class OrganizerChatsView extends VBox {
     ) {
 
         VBox item =
-                new VBox(
-                        5
-                );
+                new VBox(6);
 
         item.setPadding(
-                new Insets(
-                        12
-                )
-        );
-
-        item.setMaxWidth(
-                Double.MAX_VALUE
+                new Insets(13)
         );
 
         boolean active =
@@ -549,7 +681,7 @@ public class OrganizerChatsView extends VBox {
         );
 
         // =====================================================
-        // NAME + TYPE
+        // HEADER
         // =====================================================
 
         HBox header =
@@ -562,7 +694,7 @@ public class OrganizerChatsView extends VBox {
         Label name =
                 OrganizerDashboard.label(
                         chat.name,
-                        14,
+                        15,
                         OrganizerDashboard.TEXT,
                         true
                 );
@@ -578,7 +710,7 @@ public class OrganizerChatsView extends VBox {
         Label type =
                 OrganizerDashboard.label(
                         chat.type,
-                        9,
+                        11,
                         chat.type.equals("PUBLIC")
                                 ? OrganizerDashboard.GREEN
                                 : OrganizerDashboard.ORANGE_LIGHT,
@@ -598,7 +730,7 @@ public class OrganizerChatsView extends VBox {
         Label subtitle =
                 OrganizerDashboard.label(
                         chat.subtitle,
-                        10,
+                        12,
                         OrganizerDashboard.MUTED,
                         false
                 );
@@ -610,32 +742,23 @@ public class OrganizerChatsView extends VBox {
         Label last =
                 OrganizerDashboard.label(
                         chat.lastMessage,
-                        11,
+                        12,
                         OrganizerDashboard.MUTED,
                         false
                 );
 
-        last.setMaxWidth(
-                260
+        last.setWrapText(
+                true
         );
 
-        // =====================================================
-        // CATEGORY
-        // =====================================================
-
-        Label category =
-                OrganizerDashboard.label(
-                        chat.category,
-                        9,
-                        OrganizerDashboard.GREEN,
-                        true
-                );
+        last.setMaxWidth(
+                250
+        );
 
         item.getChildren().addAll(
                 header,
                 subtitle,
-                last,
-                category
+                last
         );
 
         // =====================================================
@@ -670,6 +793,14 @@ public class OrganizerChatsView extends VBox {
         VBox panel =
                 new VBox();
 
+        panel.setMinWidth(
+                450
+        );
+
+        panel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
         panel.setStyle(
                 "-fx-background-color:" +
                         OrganizerDashboard.BG +
@@ -677,17 +808,18 @@ public class OrganizerChatsView extends VBox {
         );
 
         // =====================================================
-        // CHAT HEADER
+        // HEADER
         // =====================================================
 
         HBox header =
-                new HBox(
-                        12
-                );
+                new HBox(12);
 
         header.setPadding(
                 new Insets(
-                        16
+                        17,
+                        18,
+                        15,
+                        18
                 )
         );
 
@@ -696,14 +828,12 @@ public class OrganizerChatsView extends VBox {
         );
 
         VBox titleBox =
-                new VBox(
-                        4
-                );
+                new VBox(4);
 
         activeTitle =
                 OrganizerDashboard.label(
                         "Select a conversation",
-                        19,
+                        20,
                         OrganizerDashboard.TEXT,
                         true
                 );
@@ -711,7 +841,7 @@ public class OrganizerChatsView extends VBox {
         activeSubtitle =
                 OrganizerDashboard.label(
                         "",
-                        11,
+                        13,
                         OrganizerDashboard.MUTED,
                         false
                 );
@@ -732,27 +862,15 @@ public class OrganizerChatsView extends VBox {
         chatTypeLabel =
                 OrganizerDashboard.label(
                         "",
-                        10,
+                        11,
                         OrganizerDashboard.GREEN,
                         true
-                );
-
-        Button pin =
-                OrganizerDashboard.outlineButton(
-                        "Pin"
-                );
-
-        Button members =
-                OrganizerDashboard.outlineButton(
-                        "Members"
                 );
 
         header.getChildren().addAll(
                 titleBox,
                 spacer,
-                chatTypeLabel,
-                pin,
-                members
+                chatTypeLabel
         );
 
         panel.getChildren().add(
@@ -781,41 +899,42 @@ public class OrganizerChatsView extends VBox {
         // =====================================================
 
         messagesBox =
-                new VBox(
-                        14
-                );
+                new VBox(12);
 
         messagesBox.setPadding(
-                new Insets(
-                        20
-                )
+                new Insets(18)
         );
 
-        ScrollPane messagesScroll =
+        ScrollPane messageScroll =
                 new ScrollPane(
                         messagesBox
                 );
 
-        messagesScroll.setFitToWidth(
+        messageScroll.setFitToWidth(
                 true
         );
 
-        messagesScroll.setHbarPolicy(
+        messageScroll.setHbarPolicy(
                 ScrollPane.ScrollBarPolicy.NEVER
         );
 
-        messagesScroll.setStyle(
+        messageScroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
+        messageScroll.setStyle(
                 "-fx-background-color:transparent;" +
-                        "-fx-background:transparent;"
+                        "-fx-background:transparent;" +
+                        "-fx-border-color:transparent;"
         );
 
         VBox.setVgrow(
-                messagesScroll,
+                messageScroll,
                 Priority.ALWAYS
         );
 
         panel.getChildren().add(
-                messagesScroll
+                messageScroll
         );
 
         // =====================================================
@@ -823,24 +942,23 @@ public class OrganizerChatsView extends VBox {
         // =====================================================
 
         VBox composer =
-                new VBox(
-                        8
-                );
+                new VBox(8);
 
         composer.setPadding(
                 new Insets(
-                        12
+                        12,
+                        14,
+                        14,
+                        14
                 )
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // QUICK ACTIONS
-        // -----------------------------------------------------
+        // =====================================================
 
         HBox quickActions =
-                new HBox(
-                        8
-                );
+                new HBox(7);
 
         Button announcement =
                 OrganizerDashboard.outlineButton(
@@ -854,33 +972,25 @@ public class OrganizerChatsView extends VBox {
 
         Button pickup =
                 OrganizerDashboard.outlineButton(
-                        "Pickup Point"
-                );
-
-        Button payment =
-                OrganizerDashboard.outlineButton(
-                        "Payment Reminder"
+                        "Pickup"
                 );
 
         quickActions.getChildren().addAll(
                 announcement,
                 itinerary,
-                pickup,
-                payment
+                pickup
         );
 
         composer.getChildren().add(
                 quickActions
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // INPUT
-        // -----------------------------------------------------
+        // =====================================================
 
         HBox inputRow =
-                new HBox(
-                        8
-                );
+                new HBox(8);
 
         messageInput =
                 new TextArea();
@@ -898,7 +1008,8 @@ public class OrganizerChatsView extends VBox {
         );
 
         messageInput.setStyle(
-                OrganizerDashboard.inputStyle()
+                OrganizerDashboard.inputStyle() +
+                        "-fx-font-size:14px;"
         );
 
         Button send =
@@ -961,31 +1072,7 @@ public class OrganizerChatsView extends VBox {
                 .clear();
 
         // =====================================================
-        // DATE
-        // =====================================================
-
-        Label date =
-                OrganizerDashboard.label(
-                        "16 AUGUST 2026 • TODAY",
-                        10,
-                        OrganizerDashboard.MUTED,
-                        true
-                );
-
-        date.setAlignment(
-                Pos.CENTER
-        );
-
-        date.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        messagesBox.getChildren().add(
-                date
-        );
-
-        // =====================================================
-        // CHAT-SPECIFIC MESSAGES
+        // TRIP GROUP
         // =====================================================
 
         if (
@@ -996,7 +1083,7 @@ public class OrganizerChatsView extends VBox {
 
             addMessage(
                     "Organizer",
-                    "Good morning team! The bus has arrived at the pickup point. Please gather in the next 15 minutes.",
+                    "Good morning team! Please gather at the pickup point.",
                     true
             );
 
@@ -1008,16 +1095,20 @@ public class OrganizerChatsView extends VBox {
 
             addMessage(
                     "Sana",
-                    "Reached the pickup spot. Waiting near the cafe.",
+                    "Reached the pickup spot.",
                     false
             );
 
             addMessage(
                     "Organizer",
-                    "Yes, everyone should carry rain protection and trekking shoes.",
+                    "Yes, please carry rain protection and trekking shoes.",
                     true
             );
         }
+
+        // =====================================================
+        // TRAVELER
+        // =====================================================
 
         else if (
                 chat.category.equals(
@@ -1026,23 +1117,27 @@ public class OrganizerChatsView extends VBox {
         ) {
 
             addMessage(
-                    "Rahul Patil",
-                    "Hi, can we customize the itinerary?",
+                    chat.name,
+                    "Hi, I want to customize my trip itinerary.",
                     false
             );
 
             addMessage(
                     "Organizer",
-                    "Yes. Tell me which activities you want to add.",
+                    "Sure. Tell me which activities or destinations you want to add.",
                     true
             );
 
             addMessage(
-                    "Rahul Patil",
+                    chat.name,
                     chat.lastMessage,
                     false
             );
         }
+
+        // =====================================================
+        // BRAND
+        // =====================================================
 
         else if (
                 chat.category.equals(
@@ -1051,29 +1146,29 @@ public class OrganizerChatsView extends VBox {
         ) {
 
             addMessage(
-                    "WildTrail India",
+                    chat.name,
                     "Can we discuss the sponsorship package?",
                     false
             );
 
             addMessage(
                     "Organizer",
-                    "Sure. I can share our upcoming trek calendar.",
+                    "Sure. I can share our upcoming trek calendar and partnership options.",
                     true
             );
 
             addMessage(
-                    "WildTrail India",
-                    "That would be great. We are interested in Rajmachi and Konkan trips.",
+                    chat.name,
+                    "That would be great. We are interested in the upcoming trips.",
                     false
             );
         }
 
-        else if (
-                chat.category.equals(
-                        "COMMUNITY"
-                )
-        ) {
+        // =====================================================
+        // PUBLIC COMMUNITY
+        // =====================================================
+
+        else {
 
             addMessage(
                     "Organizer",
@@ -1100,10 +1195,6 @@ public class OrganizerChatsView extends VBox {
             );
         }
 
-        // =====================================================
-        // CONTEXT
-        // =====================================================
-
         updateContext(
                 chat
         );
@@ -1120,33 +1211,16 @@ public class OrganizerChatsView extends VBox {
     ) {
 
         VBox wrapper =
-                new VBox(
-                        3
-                );
+                new VBox(4);
 
         wrapper.setMaxWidth(
-                500
+                520
         );
-
-        if (own) {
-
-            wrapper.setAlignment(
-                    Pos.TOP_RIGHT
-            );
-
-        } else {
-
-            wrapper.setAlignment(
-                    Pos.TOP_LEFT
-            );
-        }
 
         Label meta =
                 OrganizerDashboard.label(
-                        sender
-                                + "   "
-                                + "08:15 AM",
-                        10,
+                        sender,
+                        11,
                         own
                                 ? OrganizerDashboard.ORANGE_LIGHT
                                 : OrganizerDashboard.GREEN,
@@ -1156,7 +1230,7 @@ public class OrganizerChatsView extends VBox {
         Label message =
                 OrganizerDashboard.label(
                         text,
-                        13,
+                        14,
                         OrganizerDashboard.TEXT,
                         false
                 );
@@ -1166,13 +1240,11 @@ public class OrganizerChatsView extends VBox {
         );
 
         message.setPadding(
-                new Insets(
-                        12
-                )
+                new Insets(12)
         );
 
         message.setMaxWidth(
-                500
+                520
         );
 
         message.setStyle(
@@ -1191,36 +1263,20 @@ public class OrganizerChatsView extends VBox {
                 message
         );
 
-        if (own) {
+        HBox row =
+                new HBox(
+                        wrapper
+                );
 
-            HBox row =
-                    new HBox(
-                            wrapper
-                    );
+        row.setAlignment(
+                own
+                        ? Pos.TOP_RIGHT
+                        : Pos.TOP_LEFT
+        );
 
-            row.setAlignment(
-                    Pos.TOP_RIGHT
-            );
-
-            messagesBox.getChildren().add(
-                    row
-            );
-
-        } else {
-
-            HBox row =
-                    new HBox(
-                            wrapper
-                    );
-
-            row.setAlignment(
-                    Pos.TOP_LEFT
-            );
-
-            messagesBox.getChildren().add(
-                    row
-            );
-        }
+        messagesBox.getChildren().add(
+                row
+        );
     }
 
     // =========================================================
@@ -1261,22 +1317,26 @@ public class OrganizerChatsView extends VBox {
     private VBox buildContextPanel() {
 
         VBox panel =
-                new VBox(
-                        14
-                );
+                new VBox(12);
 
         panel.setPrefWidth(
-                280
+                270
         );
 
         panel.setMinWidth(
-                260
+                255
+        );
+
+        panel.setMaxWidth(
+                290
+        );
+
+        panel.setMaxHeight(
+                Double.MAX_VALUE
         );
 
         panel.setPadding(
-                new Insets(
-                        16
-                )
+                new Insets(17)
         );
 
         panel.setStyle(
@@ -1290,13 +1350,13 @@ public class OrganizerChatsView extends VBox {
         );
 
         // =====================================================
-        // TITLE
+        // HEADER
         // =====================================================
 
         contextTitle =
                 OrganizerDashboard.label(
                         "Conversation Details",
-                        18,
+                        19,
                         OrganizerDashboard.TEXT,
                         true
                 );
@@ -1304,7 +1364,7 @@ public class OrganizerChatsView extends VBox {
         contextSubtitle =
                 OrganizerDashboard.label(
                         "",
-                        11,
+                        12,
                         OrganizerDashboard.MUTED,
                         false
                 );
@@ -1319,12 +1379,38 @@ public class OrganizerChatsView extends VBox {
         // =====================================================
 
         contextContent =
-                new VBox(
-                        10
+                new VBox(8);
+
+        ScrollPane scroll =
+                new ScrollPane(
+                        contextContent
                 );
 
+        scroll.setFitToWidth(
+                true
+        );
+
+        scroll.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
+        scroll.setStyle(
+                "-fx-background-color:transparent;" +
+                        "-fx-background:transparent;" +
+                        "-fx-border-color:transparent;"
+        );
+
+        VBox.setVgrow(
+                scroll,
+                Priority.ALWAYS
+        );
+
         panel.getChildren().add(
-                contextContent
+                scroll
         );
 
         return panel;
@@ -1366,23 +1452,16 @@ public class OrganizerChatsView extends VBox {
 
                     OrganizerDashboard.label(
                             "ACTIVE TRIP",
-                            10,
+                            11,
                             OrganizerDashboard.GREEN,
                             true
                     ),
 
                     OrganizerDashboard.label(
-                            "Rajmachi Night Trek",
-                            17,
+                            chat.name,
+                            18,
                             OrganizerDashboard.TEXT,
                             true
-                    ),
-
-                    OrganizerDashboard.label(
-                            "Lonavala • 1N/2D",
-                            12,
-                            OrganizerDashboard.MUTED,
-                            false
                     ),
 
                     detail(
@@ -1397,7 +1476,7 @@ public class OrganizerChatsView extends VBox {
 
                     detail(
                             "Group Type",
-                            "Private Trip Group"
+                            "Private"
                     )
             );
         }
@@ -1415,15 +1494,15 @@ public class OrganizerChatsView extends VBox {
             contextContent.getChildren().addAll(
 
                     OrganizerDashboard.label(
-                            "TRAVELER",
-                            10,
+                            "CUSTOM TRIP",
+                            11,
                             OrganizerDashboard.GREEN,
                             true
                     ),
 
                     OrganizerDashboard.label(
                             chat.name,
-                            17,
+                            18,
                             OrganizerDashboard.TEXT,
                             true
                     ),
@@ -1459,14 +1538,14 @@ public class OrganizerChatsView extends VBox {
 
                     OrganizerDashboard.label(
                             "BRAND PARTNER",
-                            10,
+                            11,
                             OrganizerDashboard.ORANGE_LIGHT,
                             true
                     ),
 
                     OrganizerDashboard.label(
                             chat.name,
-                            17,
+                            18,
                             OrganizerDashboard.TEXT,
                             true
                     ),
@@ -1483,13 +1562,13 @@ public class OrganizerChatsView extends VBox {
 
                     detail(
                             "Status",
-                            "Active Discussion"
+                            "Active"
                     )
             );
         }
 
         // =====================================================
-        // COMMUNITY
+        // PUBLIC COMMUNITY
         // =====================================================
 
         else {
@@ -1498,14 +1577,14 @@ public class OrganizerChatsView extends VBox {
 
                     OrganizerDashboard.label(
                             "PUBLIC COMMUNITY",
-                            10,
+                            11,
                             OrganizerDashboard.GREEN,
                             true
                     ),
 
                     OrganizerDashboard.label(
                             chat.name,
-                            17,
+                            18,
                             OrganizerDashboard.TEXT,
                             true
                     ),
@@ -1521,8 +1600,8 @@ public class OrganizerChatsView extends VBox {
                     ),
 
                     detail(
-                            "Organizer Role",
-                            "Participant"
+                            "Role",
+                            "Organizer"
                     )
             );
         }
@@ -1531,7 +1610,7 @@ public class OrganizerChatsView extends VBox {
         // ACTIONS
         // =====================================================
 
-        Button viewProfile =
+        Button details =
                 OrganizerDashboard.outlineButton(
                         "View Details"
                 );
@@ -1541,14 +1620,22 @@ public class OrganizerChatsView extends VBox {
                         "Close Conversation"
                 );
 
+        details.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        close.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
         contextContent.getChildren().addAll(
-                viewProfile,
+                details,
                 close
         );
     }
 
     // =========================================================
-    // DETAIL ROW
+    // DETAIL CARD
     // =========================================================
 
     private VBox detail(
@@ -1557,35 +1644,31 @@ public class OrganizerChatsView extends VBox {
     ) {
 
         VBox box =
-                new VBox(
-                        3
-                );
+                new VBox(4);
 
         box.setPadding(
-                new Insets(
-                        10
-                )
+                new Insets(10)
         );
 
         box.setStyle(
                 "-fx-background-color:" +
                         OrganizerDashboard.CARD_2 +
                         ";" +
-                        "-fx-background-radius:10;"
+                        "-fx-background-radius:9;"
         );
 
         box.getChildren().addAll(
 
                 OrganizerDashboard.label(
                         label,
-                        10,
+                        11,
                         OrganizerDashboard.MUTED,
                         true
                 ),
 
                 OrganizerDashboard.label(
                         value,
-                        12,
+                        13,
                         OrganizerDashboard.TEXT,
                         true
                 )
@@ -1595,7 +1678,7 @@ public class OrganizerChatsView extends VBox {
     }
 
     // =========================================================
-    // CHAT DATA
+    // CHAT DATA CLASS
     // =========================================================
 
     private static class ChatData {
@@ -1610,15 +1693,12 @@ public class OrganizerChatsView extends VBox {
 
         private final String category;
 
-        private final String image;
-
         private ChatData(
                 String name,
                 String subtitle,
                 String lastMessage,
                 String type,
-                String category,
-                String image
+                String category
         ) {
 
             this.name =
@@ -1635,9 +1715,6 @@ public class OrganizerChatsView extends VBox {
 
             this.category =
                     category;
-
-            this.image =
-                    image;
         }
     }
 }

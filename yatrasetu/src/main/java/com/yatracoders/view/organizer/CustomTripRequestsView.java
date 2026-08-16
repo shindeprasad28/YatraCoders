@@ -2,7 +2,8 @@ package com.yatracoders.view.organizer;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 
 public class CustomTripRequestsView extends VBox {
@@ -15,10 +16,8 @@ public class CustomTripRequestsView extends VBox {
 
         this.dashboard = dashboard;
 
-        // Same page spacing as other Organizer views
         setSpacing(20);
 
-        // Same page padding
         setPadding(
                 new Insets(
                         24,
@@ -33,29 +32,25 @@ public class CustomTripRequestsView extends VBox {
         build();
     }
 
-    private void build() {
+    // =========================================================
+    // BUILD
+    // =========================================================
 
-        // =====================================================
-        // PAGE HEADER
-        // =====================================================
+    private void build() {
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Custom Trip Requests",
-                        "Accept requests first. Negotiation and quoting happen privately."
+                        "Review traveler requests and negotiate privately before creating the final quote."
                 )
         );
-
-        // =====================================================
-        // REQUESTS
-        // =====================================================
 
         getChildren().add(
                 request(
                         "Rahul Patil",
                         "Himachal • 5 Days",
-                        "4 travelers",
-                        "Budget ₹35,000/person",
+                        "4 Travelers",
+                        "₹35,000 / person",
                         "New Request"
                 )
         );
@@ -64,8 +59,8 @@ public class CustomTripRequestsView extends VBox {
                 request(
                         "Sana Kulkarni",
                         "Konkan • 3 Days",
-                        "6 travelers",
-                        "Budget ₹12,000/person",
+                        "6 Travelers",
+                        "₹12,000 / person",
                         "Negotiating"
                 )
         );
@@ -74,12 +69,16 @@ public class CustomTripRequestsView extends VBox {
                 request(
                         "Aarav Mehta",
                         "Ladakh • 7 Days",
-                        "2 travelers",
-                        "Budget ₹70,000/person",
+                        "2 Travelers",
+                        "₹70,000 / person",
                         "Quote Sent"
                 )
         );
     }
+
+    // =========================================================
+    // REQUEST CARD
+    // =========================================================
 
     private VBox request(
             String traveler,
@@ -92,7 +91,6 @@ public class CustomTripRequestsView extends VBox {
         VBox card =
                 OrganizerDashboard.card();
 
-        // Same compact card spacing
         card.setSpacing(8);
 
         // =====================================================
@@ -106,14 +104,13 @@ public class CustomTripRequestsView extends VBox {
                 Pos.CENTER_LEFT
         );
 
-        header.getChildren().add(
+        Label travelerLabel =
                 OrganizerDashboard.label(
                         traveler,
-                        17,
+                        18,
                         OrganizerDashboard.TEXT,
                         true
-                )
-        );
+                );
 
         Region spacer =
                 new Region();
@@ -123,47 +120,55 @@ public class CustomTripRequestsView extends VBox {
                 Priority.ALWAYS
         );
 
-        header.getChildren().add(
-                spacer
-        );
-
-        header.getChildren().add(
+        Label statusLabel =
                 OrganizerDashboard.label(
                         status,
-                        11,
-                        OrganizerDashboard.ORANGE_LIGHT,
+                        12,
+                        status.equals("Quote Sent")
+                                ? OrganizerDashboard.GREEN
+                                : OrganizerDashboard.ORANGE_LIGHT,
                         true
-                )
+                );
+
+        header.getChildren().addAll(
+                travelerLabel,
+                spacer,
+                statusLabel
         );
 
         // =====================================================
-        // REQUEST DETAILS
+        // DETAILS
         // =====================================================
 
-        card.getChildren().addAll(
-
-                header,
-
+        Label destinationLabel =
                 OrganizerDashboard.label(
                         destination,
-                        13,
+                        14,
                         OrganizerDashboard.TEXT,
                         false
-                ),
+                );
 
+        Label groupLabel =
                 OrganizerDashboard.label(
                         group,
-                        12,
+                        13,
                         OrganizerDashboard.MUTED,
                         false
-                ),
+                );
 
+        Label budgetLabel =
                 OrganizerDashboard.label(
                         budget,
-                        12,
-                        OrganizerDashboard.MUTED,
-                        false
-                )
+                        13,
+                        OrganizerDashboard.GREEN,
+                        true
+                );
+
+        card.getChildren().addAll(
+                header,
+                destinationLabel,
+                groupLabel,
+                budgetLabel
         );
 
         // =====================================================
@@ -171,30 +176,73 @@ public class CustomTripRequestsView extends VBox {
         // =====================================================
 
         HBox actions =
-                new HBox(
-                        8
-                );
+                new HBox(8);
 
         actions.setAlignment(
                 Pos.CENTER_LEFT
         );
 
-        Button accept =
+        // =====================================================
+        // PRIVATE CHAT
+        // =====================================================
+
+        Button chatButton =
                 OrganizerDashboard.primaryButton(
-                        "Accept & Chat"
+                        status.equals("New Request")
+                                ? "Accept & Chat"
+                                : "Open Private Chat"
                 );
 
-        accept.setOnAction(
-                e -> dashboard.showPrivateChats()
+        chatButton.setOnAction(
+                e -> dashboard.showCustomTripChat(
+                        traveler,
+                        destination,
+                        group,
+                        budget,
+                        status
+                )
         );
+
+        // =====================================================
+        // REJECT
+        // =====================================================
 
         Button reject =
                 OrganizerDashboard.outlineButton(
                         "Reject"
                 );
 
+        reject.setOnAction(
+                e -> {
+
+                    statusLabel.setText(
+                            "Rejected"
+                    );
+
+                    statusLabel.setStyle(
+                            "-fx-text-fill:" +
+                                    OrganizerDashboard.MUTED +
+                                    ";" +
+                                    "-fx-font-size:12px;" +
+                                    "-fx-font-weight:bold;"
+                    );
+
+                    chatButton.setDisable(
+                            true
+                    );
+
+                    reject.setDisable(
+                            true
+                    );
+
+                    card.setOpacity(
+                            0.6
+                    );
+                }
+        );
+
         actions.getChildren().addAll(
-                accept,
+                chatButton,
                 reject
         );
 
