@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
@@ -13,7 +15,25 @@ public class BrandDiscoveryView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
+
+        build();
+    }
+
+    private void build() {
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
@@ -56,19 +76,25 @@ public class BrandDiscoveryView extends VBox {
         VBox c =
                 OrganizerDashboard.card();
 
+        // Same compact card spacing
+        c.setSpacing(8);
+
         c.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         name,
                         17,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         category,
                         11,
                         OrganizerDashboard.GREEN,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         description,
                         12,
@@ -77,12 +103,18 @@ public class BrandDiscoveryView extends VBox {
                 )
         );
 
+        // =====================================================
+        // ACTION
+        // =====================================================
+
         Button approach =
                 OrganizerDashboard.primaryButton(
                         "Approach Brand"
                 );
 
-        c.getChildren().add(approach);
+        c.getChildren().add(
+                approach
+        );
 
         return c;
     }

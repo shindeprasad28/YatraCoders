@@ -6,11 +6,33 @@ import javafx.scene.layout.*;
 
 public class TripGroupChatView extends VBox {
 
+    private final OrganizerDashboard dashboard;
+
     public TripGroupChatView(
             OrganizerDashboard dashboard
     ) {
 
-        setSpacing(18);
+        this.dashboard = dashboard;
+
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
+
+        build();
+    }
+
+    private void build() {
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
@@ -19,16 +41,25 @@ public class TripGroupChatView extends VBox {
                 )
         );
 
+        // =====================================================
+        // CHAT CARD
+        // =====================================================
+
         VBox chat =
                 OrganizerDashboard.card();
 
+        // Same compact card spacing
+        chat.setSpacing(8);
+
         chat.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         "Rajmachi Night Trek",
                         19,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         "12 confirmed travelers",
                         11,
@@ -36,6 +67,10 @@ public class TripGroupChatView extends VBox {
                         false
                 )
         );
+
+        // =====================================================
+        // MESSAGES
+        // =====================================================
 
         chat.getChildren().add(
                 message(
@@ -50,6 +85,10 @@ public class TripGroupChatView extends VBox {
                         "Should we carry rain jackets?"
                 )
         );
+
+        // =====================================================
+        // MESSAGE INPUT
+        // =====================================================
 
         TextArea input =
                 new TextArea();
@@ -72,7 +111,9 @@ public class TripGroupChatView extends VBox {
                 send
         );
 
-        getChildren().add(chat);
+        getChildren().add(
+                chat
+        );
     }
 
     private VBox message(

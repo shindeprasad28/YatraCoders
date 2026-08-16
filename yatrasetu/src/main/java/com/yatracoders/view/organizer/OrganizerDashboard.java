@@ -116,13 +116,13 @@ public class OrganizerDashboard extends BorderPane {
         StackPane logoBox =
                 new StackPane();
 
-        logoBox.setPrefHeight(72);
+        logoBox.setPrefHeight(100);
 
         ImageView logo =
                 image(
                         "/assets/images/logo-yt.png",
-                        170,
-                        58
+                        220,
+                        80
                 );
 
         logoBox.getChildren().add(

@@ -22,7 +22,12 @@ public class OrganizerHomeView extends VBox {
         setSpacing(20);
 
         setPadding(
-                new Insets(5)
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
         );
 
         buildUI();
@@ -35,7 +40,7 @@ public class OrganizerHomeView extends VBox {
         // =====================================================
 
         VBox header =
-                new VBox(5);
+                new VBox(10);
 
         header.getChildren().addAll(
 
@@ -66,7 +71,7 @@ public class OrganizerHomeView extends VBox {
         // =====================================================
 
         HBox stats =
-                new HBox(15);
+                new HBox(14);
 
         stats.getChildren().addAll(
 
@@ -94,6 +99,13 @@ public class OrganizerHomeView extends VBox {
                         "+18% this month"
                 )
         );
+
+        for (javafx.scene.Node card : stats.getChildren()) {
+            HBox.setHgrow(
+                    card,
+                    Priority.ALWAYS
+            );
+        }
 
         // =====================================================
         // QUICK ACTIONS
