@@ -19,10 +19,6 @@ public class OrganizerHomeView extends VBox {
 
         this.dashboard = dashboard;
 
-        // =====================================================
-        // PAGE SPACING
-        // =====================================================
-
         setSpacing(20);
 
         setPadding(
@@ -65,73 +61,53 @@ public class OrganizerHomeView extends VBox {
                 ),
 
                 OrganizerDashboard.label(
-                        "Manage your treks, operations, marketing and traveler community.",
+                        "Manage your treks, marketing, partnerships and traveler community.",
                         14,
                         OrganizerDashboard.MUTED,
                         false
                 )
         );
 
-        getChildren().add(
-                header
-        );
-
         // =====================================================
-        // TOP STATISTICS
+        // STATS
         // =====================================================
 
         HBox stats =
                 new HBox(14);
 
-        VBox activeTreks =
+        stats.getChildren().addAll(
+
                 OrganizerDashboard.statCard(
                         "ACTIVE TREKS",
                         "12",
                         "Currently published"
-                );
+                ),
 
-        VBox activeCampaigns =
-                OrganizerDashboard.statCard(
-                        "ACTIVE CAMPAIGNS",
-                        "8",
-                        "Currently running"
-                );
-
-        VBox brandRequests =
                 OrganizerDashboard.statCard(
                         "BRAND REQUESTS",
                         "7",
                         "3 require action"
-                );
+                ),
 
-        VBox monthlyRevenue =
+                OrganizerDashboard.statCard(
+                        "PARTNERS",
+                        "18",
+                        "Freelancers connected"
+                ),
+
                 OrganizerDashboard.statCard(
                         "MONTHLY REVENUE",
                         "₹84,500",
                         "+18% this month"
-                );
-
-        stats.getChildren().addAll(
-                activeTreks,
-                activeCampaigns,
-                brandRequests,
-                monthlyRevenue
+                )
         );
 
-        for (
-                javafx.scene.Node card :
-                stats.getChildren()
-        ) {
-
+        for (javafx.scene.Node card : stats.getChildren()) {
             HBox.setHgrow(
                     card,
                     Priority.ALWAYS
             );
         }
-
-        getChildren().add(
-                stats
-        );
 
         // =====================================================
         // QUICK ACTIONS
@@ -142,10 +118,6 @@ public class OrganizerHomeView extends VBox {
 
         quickActions.setPrefWidth(
                 350
-        );
-
-        quickActions.setMinWidth(
-                320
         );
 
         quickActions.getChildren().add(
@@ -162,11 +134,6 @@ public class OrganizerHomeView extends VBox {
                         "+ Create New Trek"
                 );
 
-        Button tripOperations =
-                OrganizerDashboard.outlineButton(
-                        "Trip Operations"
-                );
-
         Button marketingBrands =
                 OrganizerDashboard.outlineButton(
                         "Marketing & Brands"
@@ -174,7 +141,7 @@ public class OrganizerHomeView extends VBox {
 
         Button requests =
                 OrganizerDashboard.outlineButton(
-                        "Custom Trip Requests"
+                        "Brand Requests"
                 );
 
         Button community =
@@ -182,30 +149,31 @@ public class OrganizerHomeView extends VBox {
                         "Manage Community"
                 );
 
-        Button chats =
+        Button customChats =
                 OrganizerDashboard.outlineButton(
-                        "Open Chats"
+                        "Custom Trip Chats"
+                );
+
+        Button tripOperations =
+                OrganizerDashboard.outlineButton(
+                        "Trip Operations"
                 );
 
         makeFullWidth(
                 createTrek,
-                tripOperations,
                 marketingBrands,
                 requests,
                 community,
-                chats
+                customChats,
+                tripOperations
         );
 
         // =====================================================
-        // QUICK ACTION EVENTS
+        // ACTIONS
         // =====================================================
 
         createTrek.setOnAction(
                 e -> dashboard.showCreateTrek()
-        );
-
-        tripOperations.setOnAction(
-                e -> dashboard.showTripOperations()
         );
 
         marketingBrands.setOnAction(
@@ -213,132 +181,94 @@ public class OrganizerHomeView extends VBox {
         );
 
         requests.setOnAction(
-                e -> dashboard.showCustomRequests()
+                e -> dashboard.showRequests()
         );
 
         community.setOnAction(
                 e -> dashboard.showCommunity()
         );
 
-        chats.setOnAction(
-                e -> dashboard.showChats()
+        customChats.setOnAction(
+                e -> dashboard.showCustomNegotiations()
+        );
+
+        tripOperations.setOnAction(
+                e -> dashboard.showTripOperationsView()
         );
 
         quickActions.getChildren().addAll(
 
                 createTrek,
-                tripOperations,
                 marketingBrands,
                 requests,
                 community,
-                chats
+                customChats,
+                tripOperations
         );
 
         // =====================================================
-        // MARKETING & BRANDS
+        // BRAND REQUESTS
         // =====================================================
 
-        VBox marketingBox =
+        VBox requestBox =
                 OrganizerDashboard.card();
 
-        marketingBox.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        marketingBox.getChildren().addAll(
-
+        requestBox.getChildren().add(
                 OrganizerDashboard.label(
-                        "Marketing & Brands",
-                        20,
+                        "Recent Brand Requests",
+                        18,
                         OrganizerDashboard.WHITE,
                         true
-                ),
-
-                OrganizerDashboard.label(
-                        "Manage campaigns, brand sponsorships and creative partners from one workspace.",
-                        12,
-                        OrganizerDashboard.MUTED,
-                        false
                 )
         );
 
-        // -----------------------------------------------------
-        // MARKETING STATISTICS
-        // -----------------------------------------------------
+        requestBox.getChildren().addAll(
 
-        HBox marketingStats =
-                new HBox(12);
-
-        marketingStats.getChildren().addAll(
-
-                miniCard(
-                        "ACTIVE CAMPAIGNS",
-                        "8"
-                ),
-
-                miniCard(
-                        "BRAND REQUESTS",
-                        "7"
-                ),
-
-                miniCard(
-                        "CREATIVE PARTNERS",
-                        "18"
-                ),
-
-                miniCard(
-                        "PARTNERSHIPS",
-                        "5"
-                )
-        );
-
-        // -----------------------------------------------------
-        // BRAND REQUEST PREVIEW
-        // -----------------------------------------------------
-
-        marketingBox.getChildren().add(
-                marketingStats
-        );
-
-        marketingBox.getChildren().add(
-                marketingRow(
+                requestRow(
                         "WildTrail India",
-                        "Trek Sponsorship",
+                        "Trek sponsorship",
                         "Pending"
-                )
-        );
+                ),
 
-        marketingBox.getChildren().add(
-                marketingRow(
+                requestRow(
                         "MountainPro",
-                        "Gear Partnership",
+                        "Gear partnership",
+                        "Pending"
+                ),
+
+                requestRow(
+                        "TravelSphere",
+                        "Event collaboration",
+                        "Accepted"
+                ),
+
+                requestRow(
+                        "ExploreMax",
+                        "Travel campaign",
                         "Pending"
                 )
         );
 
-        marketingBox.getChildren().add(
-                marketingRow(
-                        "TravelSphere",
-                        "Event Collaboration",
-                        "Accepted"
-                )
-        );
-
-        Button openMarketing =
-                OrganizerDashboard.primaryButton(
-                        "Open Marketing & Brands"
+        Button viewRequests =
+                OrganizerDashboard.outlineButton(
+                        "View All Requests ->"
                 );
 
-        openMarketing.setMaxWidth(
+        viewRequests.setMaxWidth(
                 Double.MAX_VALUE
         );
 
-        openMarketing.setOnAction(
-                e -> dashboard.showMarketingBrands()
+        viewRequests.setOnAction(
+                e -> dashboard.showRequests()
         );
 
-        marketingBox.getChildren().add(
-                openMarketing
+        requestBox.getChildren().add(
+                viewRequests
+        );
+
+        HBox.setHgrow(
+                requestBox,
+                Priority.ALWAYS
         );
 
         // =====================================================
@@ -348,133 +278,9 @@ public class OrganizerHomeView extends VBox {
         HBox mainRow =
                 new HBox(18);
 
-        mainRow.setFillHeight(
-                true
-        );
-
         mainRow.getChildren().addAll(
                 quickActions,
-                marketingBox
-        );
-
-        HBox.setHgrow(
-                marketingBox,
-                Priority.ALWAYS
-        );
-
-        getChildren().add(
-                mainRow
-        );
-
-        // =====================================================
-        // TRIP OPERATIONS
-        // =====================================================
-
-        VBox tripOperationsBox =
-                OrganizerDashboard.card();
-
-        tripOperationsBox.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        tripOperationsBox.getChildren().addAll(
-
-                OrganizerDashboard.label(
-                        "Trip Operations",
-                        20,
-                        OrganizerDashboard.WHITE,
-                        true
-                ),
-
-                OrganizerDashboard.label(
-                        "Manage active trips, current tour groups, explorers and custom trip requests.",
-                        12,
-                        OrganizerDashboard.MUTED,
-                        false
-                )
-        );
-
-        // -----------------------------------------------------
-        // OPERATION STATISTICS
-        // -----------------------------------------------------
-
-        HBox operationStats =
-                new HBox(12);
-
-        operationStats.getChildren().addAll(
-
-                miniCard(
-                        "ACTIVE TRIPS",
-                        "12"
-                ),
-
-                miniCard(
-                        "UPCOMING",
-                        "6"
-                ),
-
-                miniCard(
-                        "ONGOING",
-                        "3"
-                ),
-
-                miniCard(
-                        "ACTIVE GROUPS",
-                        "4"
-                )
-        );
-
-        tripOperationsBox.getChildren().add(
-                operationStats
-        );
-
-        // -----------------------------------------------------
-        // ACTIVE TRIP PREVIEW
-        // -----------------------------------------------------
-
-        tripOperationsBox.getChildren().add(
-                operationRow(
-                        "Rajmachi Night Trek",
-                        "12 Travelers",
-                        "Ongoing"
-                )
-        );
-
-        tripOperationsBox.getChildren().add(
-                operationRow(
-                        "Harihar Fort Sunrise",
-                        "8 Travelers",
-                        "Upcoming"
-                )
-        );
-
-        tripOperationsBox.getChildren().add(
-                operationRow(
-                        "Konkan Coastal Escape",
-                        "5 Travelers",
-                        "Upcoming"
-                )
-        );
-
-        Button openTripOperations =
-                OrganizerDashboard.primaryButton(
-                        "Open Trip Operations"
-                );
-
-        openTripOperations.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        openTripOperations.setOnAction(
-                e -> dashboard.showTripOperations()
-        );
-
-        tripOperationsBox.getChildren().add(
-                openTripOperations
-        );
-
-        getChildren().add(
-                tripOperationsBox
+                requestBox
         );
 
         // =====================================================
@@ -484,29 +290,25 @@ public class OrganizerHomeView extends VBox {
         VBox communityBox =
                 OrganizerDashboard.card();
 
-        communityBox.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
         communityBox.getChildren().addAll(
 
                 OrganizerDashboard.label(
                         "Organizer Community",
-                        20,
+                        18,
                         OrganizerDashboard.WHITE,
                         true
                 ),
 
                 OrganizerDashboard.label(
                         "Community created by you for your travelers.",
-                        12,
+                        11,
                         OrganizerDashboard.MUTED,
                         false
                 )
         );
 
         HBox communityStats =
-                new HBox(12);
+                new HBox(15);
 
         communityStats.getChildren().addAll(
 
@@ -544,10 +346,6 @@ public class OrganizerHomeView extends VBox {
                 openCommunity
         );
 
-        getChildren().add(
-                communityBox
-        );
-
         // =====================================================
         // CUSTOM TRIP NEGOTIATION
         // =====================================================
@@ -555,44 +353,34 @@ public class OrganizerHomeView extends VBox {
         VBox customBox =
                 OrganizerDashboard.card();
 
-        customBox.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
         customBox.getChildren().addAll(
 
                 OrganizerDashboard.label(
                         "Custom Trip Negotiation",
-                        20,
+                        18,
                         OrganizerDashboard.WHITE,
                         true
                 ),
 
                 OrganizerDashboard.label(
-                        "Private traveler ↔ organizer conversations before confirming a custom trip.",
-                        12,
+                        "Private chat with travelers before confirming a custom trip.",
+                        11,
                         OrganizerDashboard.MUTED,
                         false
-                )
-        );
+                ),
 
-        customBox.getChildren().add(
                 negotiationRow(
                         "Rahul Patil",
                         "Ladakh Custom Trek",
                         "Negotiating"
-                )
-        );
+                ),
 
-        customBox.getChildren().add(
                 negotiationRow(
                         "Sneha Joshi",
                         "Valley of Flowers",
                         "New Message"
-                )
-        );
+                ),
 
-        customBox.getChildren().add(
                 negotiationRow(
                         "Amit Shah",
                         "Spiti Adventure",
@@ -609,17 +397,12 @@ public class OrganizerHomeView extends VBox {
                 Double.MAX_VALUE
         );
 
-        // Unified Chats section
         openChats.setOnAction(
-                e -> dashboard.showChats()
+                e -> dashboard.showCustomNegotiations()
         );
 
         customBox.getChildren().add(
                 openChats
-        );
-
-        getChildren().add(
-                customBox
         );
 
         // =====================================================
@@ -629,15 +412,11 @@ public class OrganizerHomeView extends VBox {
         VBox subscription =
                 OrganizerDashboard.card();
 
-        subscription.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
         subscription.getChildren().addAll(
 
                 OrganizerDashboard.label(
                         "Subscription",
-                        20,
+                        18,
                         OrganizerDashboard.WHITE,
                         true
                 ),
@@ -674,16 +453,26 @@ public class OrganizerHomeView extends VBox {
                 manageSubscription
         );
 
-        getChildren().add(
+        // =====================================================
+        // FINAL UI
+        // =====================================================
+
+        getChildren().addAll(
+
+                header,
+                stats,
+                mainRow,
+                communityBox,
+                customBox,
                 subscription
         );
     }
 
     // =========================================================
-    // MARKETING ROW
+    // REQUEST ROW
     // =========================================================
 
-    private HBox marketingRow(
+    private HBox requestRow(
             String brand,
             String request,
             String status
@@ -708,13 +497,13 @@ public class OrganizerHomeView extends VBox {
         );
 
         VBox info =
-                new VBox(4);
+                new VBox(3);
 
         info.getChildren().addAll(
 
                 OrganizerDashboard.label(
                         brand,
-                        14,
+                        13,
                         OrganizerDashboard.WHITE,
                         true
                 ),
@@ -744,98 +533,8 @@ public class OrganizerHomeView extends VBox {
 
         Label statusLabel =
                 OrganizerDashboard.label(
-                        status,
-                        11,
-                        statusColor,
-                        true
-                );
-
-        row.getChildren().addAll(
-                info,
-                spacer,
-                statusLabel
-        );
-
-        return row;
-    }
-
-    // =========================================================
-    // TRIP OPERATION ROW
-    // =========================================================
-
-    private HBox operationRow(
-            String trip,
-            String travelers,
-            String status
-    ) {
-
-        HBox row =
-                new HBox(12);
-
-        row.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        row.setPadding(
-                new Insets(12)
-        );
-
-        row.setStyle(
-                "-fx-background-color:" +
-                OrganizerDashboard.CARD_2 +
-                ";" +
-                "-fx-background-radius:10;"
-        );
-
-        VBox info =
-                new VBox(4);
-
-        info.getChildren().addAll(
-
-                OrganizerDashboard.label(
-                        trip,
-                        14,
-                        OrganizerDashboard.WHITE,
-                        true
-                ),
-
-                OrganizerDashboard.label(
-                        travelers,
-                        11,
-                        OrganizerDashboard.MUTED,
-                        false
-                )
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        String statusColor;
-
-        if (
-                status.equalsIgnoreCase(
-                        "Ongoing"
-                )
-        ) {
-
-            statusColor =
-                    OrganizerDashboard.GREEN;
-
-        } else {
-
-            statusColor =
-                    OrganizerDashboard.ORANGE_LIGHT;
-        }
-
-        Label statusLabel =
-                OrganizerDashboard.label(
-                        status,
-                        11,
+                        "* " + status,
+                        10,
                         statusColor,
                         true
                 );
@@ -878,13 +577,13 @@ public class OrganizerHomeView extends VBox {
         );
 
         VBox info =
-                new VBox(4);
+                new VBox(3);
 
         info.getChildren().addAll(
 
                 OrganizerDashboard.label(
                         traveler,
-                        14,
+                        13,
                         OrganizerDashboard.WHITE,
                         true
                 ),
@@ -908,7 +607,7 @@ public class OrganizerHomeView extends VBox {
         Label statusLabel =
                 OrganizerDashboard.label(
                         status,
-                        11,
+                        10,
                         OrganizerDashboard.GREEN,
                         true
                 );
@@ -938,10 +637,6 @@ public class OrganizerHomeView extends VBox {
                 new Insets(12)
         );
 
-        box.setMinWidth(
-                120
-        );
-
         box.setStyle(
                 "-fx-background-color:" +
                 OrganizerDashboard.CARD_2 +
@@ -953,7 +648,7 @@ public class OrganizerHomeView extends VBox {
 
                 OrganizerDashboard.label(
                         title,
-                        10,
+                        9,
                         OrganizerDashboard.MUTED,
                         true
                 ),
@@ -975,7 +670,7 @@ public class OrganizerHomeView extends VBox {
     }
 
     // =========================================================
-    // FULL WIDTH BUTTONS
+    // FULL WIDTH
     // =========================================================
 
     private void makeFullWidth(
