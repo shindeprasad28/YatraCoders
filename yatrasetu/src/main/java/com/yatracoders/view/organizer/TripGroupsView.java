@@ -1,5 +1,6 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
@@ -13,7 +14,20 @@ public class TripGroupsView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
 
         build();
     }
@@ -69,8 +83,13 @@ public class TripGroupsView extends VBox {
                 650
         );
 
+        // Same compact card spacing
+        c.setSpacing(8);
+
         HBox top =
-                new HBox(15);
+                new HBox(
+                        15
+                );
 
         top.getChildren().add(
                 OrganizerDashboard.tripImage(
@@ -103,9 +122,13 @@ public class TripGroupsView extends VBox {
                         )
                 );
 
-        top.getChildren().add(info);
+        top.getChildren().add(
+                info
+        );
 
-        c.getChildren().add(top);
+        c.getChildren().add(
+                top
+        );
 
         Button open =
                 OrganizerDashboard.primaryButton(
@@ -116,7 +139,9 @@ public class TripGroupsView extends VBox {
                 e -> dashboard.showPrivateChats()
         );
 
-        c.getChildren().add(open);
+        c.getChildren().add(
+                open
+        );
 
         return c;
     }

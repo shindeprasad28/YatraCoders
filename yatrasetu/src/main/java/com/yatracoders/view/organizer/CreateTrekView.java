@@ -21,7 +21,10 @@ public class CreateTrekView extends VBox {
             new ImageView();
 
     private final FlowPane gallery =
-            new FlowPane(12, 12);
+            new FlowPane(
+                    12,
+                    12
+            );
 
     private final List<File> galleryFiles =
             new ArrayList<>();
@@ -34,12 +37,33 @@ public class CreateTrekView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // =====================================================
+        // PAGE LAYOUT
+        // =====================================================
+
+        // Same spacing as Organizer Analytics and other views
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
 
         build();
     }
 
     private void build() {
+
+        // =====================================================
+        // PAGE TITLE
+        // =====================================================
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
@@ -48,8 +72,17 @@ public class CreateTrekView extends VBox {
                 )
         );
 
+        // =====================================================
+        // BASIC INFORMATION
+        // =====================================================
+
         VBox details =
                 OrganizerDashboard.card();
+
+        // Same compact card spacing
+        details.setSpacing(
+                8
+        );
 
         details.getChildren().add(
                 OrganizerDashboard.label(
@@ -92,17 +125,33 @@ public class CreateTrekView extends VBox {
                 "Describe the trek, experience and inclusions..."
         );
 
-        description.setPrefRowCount(5);
+        description.setPrefRowCount(
+                5
+        );
+
+        description.setWrapText(
+                true
+        );
 
         description.setStyle(
                 OrganizerDashboard.inputStyle()
         );
 
+        // =====================================================
+        // BASIC INFORMATION GRID
+        // =====================================================
+
         GridPane grid =
                 new GridPane();
 
-        grid.setHgap(14);
-        grid.setVgap(14);
+        // Keep form field spacing
+        grid.setHgap(
+                14
+        );
+
+        grid.setVgap(
+                14
+        );
 
         grid.add(
                 title,
@@ -146,18 +195,38 @@ public class CreateTrekView extends VBox {
         ColumnConstraints c2 =
                 new ColumnConstraints();
 
-        c1.setPercentWidth(50);
-        c2.setPercentWidth(50);
+        c1.setPercentWidth(
+                50
+        );
 
-        grid.getColumnConstraints()
-                .addAll(c1, c2);
+        c2.setPercentWidth(
+                50
+        );
 
-        details.getChildren().add(grid);
+        grid.getColumnConstraints().addAll(
+                c1,
+                c2
+        );
 
-        getChildren().add(details);
+        details.getChildren().add(
+                grid
+        );
+
+        getChildren().add(
+                details
+        );
+
+        // =====================================================
+        // TRIP IMAGES
+        // =====================================================
 
         VBox images =
                 OrganizerDashboard.card();
+
+        // Same compact card spacing
+        images.setSpacing(
+                8
+        );
 
         images.getChildren().add(
                 OrganizerDashboard.label(
@@ -177,8 +246,14 @@ public class CreateTrekView extends VBox {
                 )
         );
 
+        // =====================================================
+        // COVER IMAGE
+        // =====================================================
+
         HBox cover =
-                new HBox(18);
+                new HBox(
+                        18
+                );
 
         cover.setAlignment(
                 Pos.CENTER_LEFT
@@ -192,6 +267,11 @@ public class CreateTrekView extends VBox {
                 190
         );
 
+        preview.setMinSize(
+                330,
+                190
+        );
+
         preview.setStyle(
                 "-fx-background-color:#172B21;" +
                 "-fx-background-radius:14;" +
@@ -201,9 +281,17 @@ public class CreateTrekView extends VBox {
                 "-fx-border-radius:14;"
         );
 
-        coverPreview.setFitWidth(330);
-        coverPreview.setFitHeight(190);
-        coverPreview.setPreserveRatio(false);
+        coverPreview.setFitWidth(
+                330
+        );
+
+        coverPreview.setFitHeight(
+                190
+        );
+
+        coverPreview.setPreserveRatio(
+                false
+        );
 
         preview.getChildren().add(
                 coverPreview
@@ -245,6 +333,10 @@ public class CreateTrekView extends VBox {
                 cover
         );
 
+        // =====================================================
+        // SEPARATOR
+        // =====================================================
+
         Separator separator =
                 new Separator();
 
@@ -257,6 +349,10 @@ public class CreateTrekView extends VBox {
         images.getChildren().add(
                 separator
         );
+
+        // =====================================================
+        // GALLERY
+        // =====================================================
 
         Button addGallery =
                 OrganizerDashboard.outlineButton(
@@ -279,10 +375,21 @@ public class CreateTrekView extends VBox {
                 gallery
         );
 
-        getChildren().add(images);
+        getChildren().add(
+                images
+        );
+
+        // =====================================================
+        // ITINERARY
+        // =====================================================
 
         VBox itinerary =
                 OrganizerDashboard.card();
+
+        // Same compact card spacing
+        itinerary.setSpacing(
+                8
+        );
 
         itinerary.getChildren().addAll(
                 OrganizerDashboard.label(
@@ -300,7 +407,13 @@ public class CreateTrekView extends VBox {
                 "Day 1\nDay 2\nDay 3..."
         );
 
-        itineraryText.setPrefRowCount(8);
+        itineraryText.setPrefRowCount(
+                8
+        );
+
+        itineraryText.setWrapText(
+                true
+        );
 
         itineraryText.setStyle(
                 OrganizerDashboard.inputStyle()
@@ -310,10 +423,22 @@ public class CreateTrekView extends VBox {
                 itineraryText
         );
 
-        getChildren().add(itinerary);
+        getChildren().add(
+                itinerary
+        );
+
+        // =====================================================
+        // ACTIONS
+        // =====================================================
 
         HBox actions =
-                new HBox(12);
+                new HBox(
+                        12
+                );
+
+        actions.setAlignment(
+                Pos.CENTER_LEFT
+        );
 
         Button save =
                 OrganizerDashboard.outlineButton(
@@ -338,8 +463,14 @@ public class CreateTrekView extends VBox {
                 publish
         );
 
-        getChildren().add(actions);
+        getChildren().add(
+                actions
+        );
     }
+
+    // =========================================================
+    // TEXT FIELD
+    // =========================================================
 
     private TextField field(
             String prompt
@@ -348,14 +479,28 @@ public class CreateTrekView extends VBox {
         TextField f =
                 new TextField();
 
-        f.setPromptText(prompt);
-        f.setPrefHeight(44);
+        f.setPromptText(
+                prompt
+        );
+
+        f.setPrefHeight(
+                44
+        );
+
+        f.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
         f.setStyle(
                 OrganizerDashboard.inputStyle()
         );
 
         return f;
     }
+
+    // =========================================================
+    // CHOOSE COVER IMAGE
+    // =========================================================
 
     private void chooseCover() {
 
@@ -386,17 +531,24 @@ public class CreateTrekView extends VBox {
             return;
         }
 
-        coverFile = selected;
+        coverFile =
+                selected;
 
         Image image =
                 new Image(
-                        selected.toURI().toString()
+                        selected
+                                .toURI()
+                                .toString()
                 );
 
         coverPreview.setImage(
                 image
         );
     }
+
+    // =========================================================
+    // CHOOSE GALLERY IMAGES
+    // =========================================================
 
     private void chooseGallery() {
 
@@ -441,12 +593,22 @@ public class CreateTrekView extends VBox {
                             )
                     );
 
-            image.setFitWidth(180);
-            image.setFitHeight(110);
-            image.setPreserveRatio(false);
+            image.setFitWidth(
+                    180
+            );
+
+            image.setFitHeight(
+                    110
+            );
+
+            image.setPreserveRatio(
+                    false
+            );
 
             StackPane box =
-                    new StackPane(image);
+                    new StackPane(
+                            image
+                    );
 
             box.setPrefSize(
                     180,
@@ -466,6 +628,10 @@ public class CreateTrekView extends VBox {
             );
         }
     }
+
+    // =========================================================
+    // SAVE DRAFT
+    // =========================================================
 
     private void saveDraft(
             TextField title
@@ -493,6 +659,10 @@ public class CreateTrekView extends VBox {
 
         alert.showAndWait();
     }
+
+    // =========================================================
+    // PUBLISH TREK
+    // =========================================================
 
     private void publish(
             TextField title

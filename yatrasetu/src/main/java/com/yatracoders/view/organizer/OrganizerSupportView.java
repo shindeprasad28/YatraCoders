@@ -9,16 +9,38 @@ public class OrganizerSupportView extends VBox {
 
     private final OrganizerDashboard dashboard;
 
-    private final TextField subjectField = new TextField();
-    private final ComboBox<String> categoryBox = new ComboBox<>();
-    private final TextArea messageArea = new TextArea();
+    private final TextField subjectField =
+            new TextField();
 
-    public OrganizerSupportView(OrganizerDashboard dashboard) {
+    private final ComboBox<String> categoryBox =
+            new ComboBox<>();
+
+    private final TextArea messageArea =
+            new TextArea();
+
+    public OrganizerSupportView(
+            OrganizerDashboard dashboard
+    ) {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
-        setPadding(new Insets(5));
+        // =====================================================
+        // PAGE LAYOUT
+        // =====================================================
+
+        // Same page spacing as other Organizer views
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
         setFillWidth(true);
 
         buildUI();
@@ -26,28 +48,38 @@ public class OrganizerSupportView extends VBox {
 
     private void buildUI() {
 
-        Label smallTitle = OrganizerDashboard.label(
-                "HELP CENTER",
-                11,
-                OrganizerDashboard.GREEN,
-                true
-        );
+        // =====================================================
+        // HEADER
+        // =====================================================
 
-        Label title = OrganizerDashboard.label(
-                "Support Center",
-                30,
-                OrganizerDashboard.WHITE,
-                true
-        );
+        Label smallTitle =
+                OrganizerDashboard.label(
+                        "HELP CENTER",
+                        11,
+                        OrganizerDashboard.GREEN,
+                        true
+                );
 
-        Label description = OrganizerDashboard.label(
-                "Get help with your organizer account, treks, brands and travelers.",
-                14,
-                OrganizerDashboard.MUTED,
-                false
-        );
+        Label title =
+                OrganizerDashboard.label(
+                        "Support Center",
+                        30,
+                        OrganizerDashboard.WHITE,
+                        true
+                );
 
-        VBox header = new VBox(5);
+        Label description =
+                OrganizerDashboard.label(
+                        "Get help with your organizer account, treks, brands and travelers.",
+                        14,
+                        OrganizerDashboard.MUTED,
+                        false
+                );
+
+        VBox header =
+                new VBox(
+                        5
+                );
 
         header.getChildren().addAll(
                 smallTitle,
@@ -55,31 +87,44 @@ public class OrganizerSupportView extends VBox {
                 description
         );
 
-        HBox topCards = new HBox(15);
+        // =====================================================
+        // SUPPORT CARDS
+        // =====================================================
 
-        VBox faqCard = supportCard(
-                "Frequently Asked Questions",
-                "Find quick answers about your organizer account."
-        );
+        HBox topCards =
+                new HBox(
+                        15
+                );
 
-        Button faqButton = OrganizerDashboard.outlineButton(
-                "View FAQs"
-        );
+        VBox faqCard =
+                supportCard(
+                        "Frequently Asked Questions",
+                        "Find quick answers about your organizer account."
+                );
+
+        Button faqButton =
+                OrganizerDashboard.outlineButton(
+                        "View FAQs"
+                );
 
         faqButton.setOnAction(
                 e -> showFAQs()
         );
 
-        faqCard.getChildren().add(faqButton);
-
-        VBox contactCard = supportCard(
-                "Contact Support",
-                "Need personal assistance? Create a support ticket."
+        faqCard.getChildren().add(
+                faqButton
         );
 
-        Button contactButton = OrganizerDashboard.primaryButton(
-                "Create Support Ticket"
-        );
+        VBox contactCard =
+                supportCard(
+                        "Contact Support",
+                        "Need personal assistance? Create a support ticket."
+                );
+
+        Button contactButton =
+                OrganizerDashboard.primaryButton(
+                        "Create Support Ticket"
+                );
 
         contactButton.setOnAction(
                 e -> subjectField.requestFocus()
@@ -104,7 +149,17 @@ public class OrganizerSupportView extends VBox {
                 contactCard
         );
 
-        VBox ticketCard = OrganizerDashboard.card();
+        // =====================================================
+        // SUPPORT TICKET
+        // =====================================================
+
+        VBox ticketCard =
+                OrganizerDashboard.card();
+
+        // Compact card spacing
+        ticketCard.setSpacing(
+                8
+        );
 
         ticketCard.getChildren().add(
                 OrganizerDashboard.label(
@@ -114,6 +169,10 @@ public class OrganizerSupportView extends VBox {
                         true
                 )
         );
+
+        // =====================================================
+        // CATEGORY
+        // =====================================================
 
         categoryBox.getItems().addAll(
                 "Account & Profile",
@@ -129,22 +188,52 @@ public class OrganizerSupportView extends VBox {
                 "Technical Issue"
         );
 
+        // =====================================================
+        // SUBJECT
+        // =====================================================
+
         subjectField.setPromptText(
                 "Enter issue subject"
         );
+
+        // =====================================================
+        // MESSAGE
+        // =====================================================
 
         messageArea.setPromptText(
                 "Describe your issue in detail..."
         );
 
-        messageArea.setPrefRowCount(7);
-        messageArea.setWrapText(true);
+        messageArea.setPrefRowCount(
+                7
+        );
 
-        styleTextField(subjectField);
-        styleComboBox(categoryBox);
-        styleTextArea(messageArea);
+        messageArea.setWrapText(
+                true
+        );
+
+        // =====================================================
+        // FIELD STYLING
+        // =====================================================
+
+        styleTextField(
+                subjectField
+        );
+
+        styleComboBox(
+                categoryBox
+        );
+
+        styleTextArea(
+                messageArea
+        );
+
+        // =====================================================
+        // FORM FIELDS
+        // =====================================================
 
         ticketCard.getChildren().addAll(
+
                 field(
                         "Category",
                         categoryBox
@@ -161,13 +250,19 @@ public class OrganizerSupportView extends VBox {
                 )
         );
 
-        Button submit = OrganizerDashboard.primaryButton(
-                "Submit Support Ticket"
-        );
+        // =====================================================
+        // TICKET ACTIONS
+        // =====================================================
 
-        Button clear = OrganizerDashboard.outlineButton(
-                "Clear"
-        );
+        Button submit =
+                OrganizerDashboard.primaryButton(
+                        "Submit Support Ticket"
+                );
+
+        Button clear =
+                OrganizerDashboard.outlineButton(
+                        "Clear"
+                );
 
         submit.setOnAction(
                 e -> submitTicket()
@@ -177,7 +272,10 @@ public class OrganizerSupportView extends VBox {
                 e -> clearForm()
         );
 
-        HBox ticketActions = new HBox(12);
+        HBox ticketActions =
+                new HBox(
+                        12
+                );
 
         ticketActions.setAlignment(
                 Pos.CENTER_LEFT
@@ -192,7 +290,17 @@ public class OrganizerSupportView extends VBox {
                 ticketActions
         );
 
-        VBox contactInfo = OrganizerDashboard.card();
+        // =====================================================
+        // SUPPORT INFORMATION
+        // =====================================================
+
+        VBox contactInfo =
+                OrganizerDashboard.card();
+
+        // Compact card spacing
+        contactInfo.setSpacing(
+                8
+        );
 
         contactInfo.getChildren().addAll(
 
@@ -246,13 +354,22 @@ public class OrganizerSupportView extends VBox {
                 )
         );
 
-        Button back = OrganizerDashboard.outlineButton(
-                "← Back to Dashboard"
-        );
+        // =====================================================
+        // BACK BUTTON
+        // =====================================================
+
+        Button back =
+                OrganizerDashboard.outlineButton(
+                        "← Back to Dashboard"
+                );
 
         back.setOnAction(
                 e -> dashboard.showHome()
         );
+
+        // =====================================================
+        // FINAL UI
+        // =====================================================
 
         getChildren().addAll(
                 header,
@@ -263,14 +380,22 @@ public class OrganizerSupportView extends VBox {
         );
     }
 
+    // =========================================================
+    // SUPPORT CARD
+    // =========================================================
+
     private VBox supportCard(
             String title,
             String description
     ) {
 
-        VBox card = OrganizerDashboard.card();
+        VBox card =
+                OrganizerDashboard.card();
 
-        card.setSpacing(10);
+        // Existing spacing preserved
+        card.setSpacing(
+                10
+        );
 
         card.getChildren().addAll(
 
@@ -292,12 +417,19 @@ public class OrganizerSupportView extends VBox {
         return card;
     }
 
+    // =========================================================
+    // FORM FIELD
+    // =========================================================
+
     private VBox field(
             String labelText,
             Control control
     ) {
 
-        VBox box = new VBox(6);
+        VBox box =
+                new VBox(
+                        6
+                );
 
         box.getChildren().addAll(
 
@@ -314,60 +446,109 @@ public class OrganizerSupportView extends VBox {
         return box;
     }
 
+    // =========================================================
+    // TEXT FIELD STYLE
+    // =========================================================
+
     private void styleTextField(
             TextField field
     ) {
 
-        field.setPrefHeight(42);
-        field.setMaxWidth(Double.MAX_VALUE);
+        field.setPrefHeight(
+                42
+        );
+
+        field.setMaxWidth(
+                Double.MAX_VALUE
+        );
 
         field.setStyle(
-                "-fx-background-color:" + OrganizerDashboard.CARD_2 + ";"
-                        + "-fx-text-fill:" + OrganizerDashboard.WHITE + ";"
-                        + "-fx-prompt-text-fill:" + OrganizerDashboard.MUTED + ";"
-                        + "-fx-border-color:#3A414A;"
-                        + "-fx-border-radius:8;"
-                        + "-fx-background-radius:8;"
-                        + "-fx-padding:10;"
+                "-fx-background-color:" +
+                OrganizerDashboard.CARD_2 +
+                ";" +
+                "-fx-text-fill:" +
+                OrganizerDashboard.WHITE +
+                ";" +
+                "-fx-prompt-text-fill:" +
+                OrganizerDashboard.MUTED +
+                ";" +
+                "-fx-border-color:#3A414A;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-padding:10;"
         );
     }
+
+    // =========================================================
+    // COMBO BOX STYLE
+    // =========================================================
 
     private void styleComboBox(
             ComboBox<String> box
     ) {
 
-        box.setPrefHeight(42);
-        box.setMaxWidth(Double.MAX_VALUE);
+        box.setPrefHeight(
+                42
+        );
+
+        box.setMaxWidth(
+                Double.MAX_VALUE
+        );
 
         box.setStyle(
-                "-fx-background-color:" + OrganizerDashboard.CARD_2 + ";"
-                        + "-fx-border-color:#3A414A;"
-                        + "-fx-border-radius:8;"
-                        + "-fx-background-radius:8;"
+                "-fx-background-color:" +
+                OrganizerDashboard.CARD_2 +
+                ";" +
+                "-fx-border-color:#3A414A;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;"
         );
     }
+
+    // =========================================================
+    // TEXT AREA STYLE
+    // =========================================================
 
     private void styleTextArea(
             TextArea area
     ) {
 
-        area.setMaxWidth(Double.MAX_VALUE);
+        area.setMaxWidth(
+                Double.MAX_VALUE
+        );
 
         area.setStyle(
-                "-fx-control-inner-background:" + OrganizerDashboard.CARD_2 + ";"
-                        + "-fx-text-fill:" + OrganizerDashboard.WHITE + ";"
-                        + "-fx-prompt-text-fill:" + OrganizerDashboard.MUTED + ";"
-                        + "-fx-border-color:#3A414A;"
-                        + "-fx-border-radius:8;"
-                        + "-fx-background-radius:8;"
-                        + "-fx-padding:10;"
+                "-fx-control-inner-background:" +
+                OrganizerDashboard.CARD_2 +
+                ";" +
+                "-fx-text-fill:" +
+                OrganizerDashboard.WHITE +
+                ";" +
+                "-fx-prompt-text-fill:" +
+                OrganizerDashboard.MUTED +
+                ";" +
+                "-fx-border-color:#3A414A;" +
+                "-fx-border-radius:8;" +
+                "-fx-background-radius:8;" +
+                "-fx-padding:10;"
         );
     }
 
+    // =========================================================
+    // SUBMIT TICKET
+    // =========================================================
+
     private void submitTicket() {
 
-        String subject = subjectField.getText().trim();
-        String message = messageArea.getText().trim();
+        String subject =
+                subjectField
+                        .getText()
+                        .trim();
+
+        String message =
+                messageArea
+                        .getText()
+                        .trim();
 
         if (subject.isEmpty()) {
 
@@ -391,9 +572,10 @@ public class OrganizerSupportView extends VBox {
             return;
         }
 
-        Alert alert = new Alert(
-                Alert.AlertType.INFORMATION
-        );
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.INFORMATION
+                );
 
         alert.setTitle(
                 "Support Ticket"
@@ -405,9 +587,11 @@ public class OrganizerSupportView extends VBox {
 
         alert.setContentText(
                 "Your support request has been submitted.\n\n"
-                        + "Category: " + categoryBox.getValue()
-                        + "\nSubject: " + subject
-                        + "\n\nOur support team will contact you soon."
+                + "Category: "
+                + categoryBox.getValue()
+                + "\nSubject: "
+                + subject
+                + "\n\nOur support team will contact you soon."
         );
 
         alert.showAndWait();
@@ -415,9 +599,14 @@ public class OrganizerSupportView extends VBox {
         clearForm();
     }
 
+    // =========================================================
+    // CLEAR FORM
+    // =========================================================
+
     private void clearForm() {
 
         subjectField.clear();
+
         messageArea.clear();
 
         categoryBox.setValue(
@@ -425,11 +614,16 @@ public class OrganizerSupportView extends VBox {
         );
     }
 
+    // =========================================================
+    // FAQ
+    // =========================================================
+
     private void showFAQs() {
 
-        Alert alert = new Alert(
-                Alert.AlertType.INFORMATION
-        );
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.INFORMATION
+                );
 
         alert.setTitle(
                 "Frequently Asked Questions"
@@ -441,31 +635,36 @@ public class OrganizerSupportView extends VBox {
 
         alert.setContentText(
                 "1. How can I create a trek?\n"
-                        + "Use Create New Trek from the dashboard.\n\n"
+                + "Use Create New Trek from the dashboard.\n\n"
 
-                        + "2. How do I manage brand requests?\n"
-                        + "Open Brand Requests from the dashboard.\n\n"
+                + "2. How do I manage brand requests?\n"
+                + "Open Brand Requests from the dashboard.\n\n"
 
-                        + "3. How can I contact travelers?\n"
-                        + "Use Custom Trip Negotiation / Private Chats.\n\n"
+                + "3. How can I contact travelers?\n"
+                + "Use Custom Trip Negotiation / Private Chats.\n\n"
 
-                        + "4. How can I manage my subscription?\n"
-                        + "Open Subscription from the dashboard.\n\n"
+                + "4. How can I manage my subscription?\n"
+                + "Open Subscription from the dashboard.\n\n"
 
-                        + "5. What if something is not working?\n"
-                        + "Create a support ticket from this page."
+                + "5. What if something is not working?\n"
+                + "Create a support ticket from this page."
         );
 
         alert.showAndWait();
     }
 
+    // =========================================================
+    // ALERT
+    // =========================================================
+
     private void showAlert(
             String message
     ) {
 
-        Alert alert = new Alert(
-                Alert.AlertType.WARNING
-        );
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.WARNING
+                );
 
         alert.setTitle(
                 "Support"
