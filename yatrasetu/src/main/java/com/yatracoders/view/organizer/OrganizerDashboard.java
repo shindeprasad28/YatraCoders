@@ -33,7 +33,7 @@ public class OrganizerDashboard extends BorderPane {
     public static final String ORANGE_LIGHT = "#FF9A4D";
 
     public static final String WHITE = "#F2EAE1";
-    public static final String TEXT = "#F2EAE1";
+    public static final String TEXT = "#ffffff";
     public static final String MUTED = "#A69E95";
 
     // =========================================================
@@ -54,7 +54,7 @@ public class OrganizerDashboard extends BorderPane {
 
     private Node previousView;
 
-    private String previousTitle = "Dashboard";
+    private String previousTitle = "Organizer Dashboard";
 
     private String previousSubtitle =
             "Manage your adventures, community and partnerships.";
@@ -86,6 +86,24 @@ public class OrganizerDashboard extends BorderPane {
 
     private VBox createSidebar() {
 
+ VBox sidebar = new VBox(5);
+
+        sidebar.setPrefWidth(245);
+        sidebar.setMinWidth(245);
+        sidebar.setMaxWidth(245);
+
+        sidebar.setPadding(
+                new Insets(10, 16, 20, 16)
+        );
+
+        sidebar.setStyle(
+                "-fx-background-color:" + SIDEBAR + ";" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-width:0 1 0 0;"
+        );
+
+        /* 
+
         VBox sidebar =
                 new VBox(6);
 
@@ -106,7 +124,7 @@ public class OrganizerDashboard extends BorderPane {
                 "-fx-background-color:" + SIDEBAR + ";" +
                 "-fx-border-color:#18251F;" +
                 "-fx-border-width:0 1 0 0;"
-        );
+        );   */
 
         // =====================================================
         // LOGO
@@ -115,13 +133,13 @@ public class OrganizerDashboard extends BorderPane {
         StackPane logoBox =
                 new StackPane();
 
-        logoBox.setPrefHeight(100);
+        logoBox.setPrefHeight(50);
 
         ImageView logo =
                 image(
                         "/assets/images/logo-yt.png",
-                        220,
-                        80
+                        200,
+                        300
                 );
 
         logoBox.getChildren().add(
@@ -167,7 +185,7 @@ public class OrganizerDashboard extends BorderPane {
                 label(
                         "ORGANIZER",
                         10,
-                        "#66736C",
+                        "#00d70e",
                         true
                 );
 

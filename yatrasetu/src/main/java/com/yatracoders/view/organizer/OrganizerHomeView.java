@@ -47,13 +47,6 @@ public class OrganizerHomeView extends VBox {
         header.getChildren().addAll(
 
                 OrganizerDashboard.label(
-                        "ORGANIZER CONTROL CENTER",
-                        11,
-                        OrganizerDashboard.ORANGE_LIGHT,
-                        true
-                ),
-
-                OrganizerDashboard.label(
                         "Plan. Partner. Grow.",
                         30,
                         OrganizerDashboard.WHITE,
