@@ -1,4 +1,3 @@
-
 package com.yatracoders.view.organizer;
 
 import javafx.geometry.Insets;
@@ -15,10 +14,17 @@ public class OrganizerSettingsView extends VBox {
     // PROFILE
     // =========================================================
 
-    private final TextField nameField = new TextField();
-    private final TextField emailField = new TextField();
-    private final TextField phoneField = new TextField();
-    private final TextArea bioField = new TextArea();
+    private final TextField nameField =
+            new TextField();
+
+    private final TextField emailField =
+            new TextField();
+
+    private final TextField phoneField =
+            new TextField();
+
+    private final TextArea bioField =
+            new TextArea();
 
     // =========================================================
     // NOTIFICATIONS
@@ -59,10 +65,18 @@ public class OrganizerSettingsView extends VBox {
             new ComboBox<>();
 
     private final Spinner<Integer> minGroupSize =
-            new Spinner<>(1, 100, 1);
+            new Spinner<>(
+                    1,
+                    100,
+                    1
+            );
 
     private final Spinner<Integer> maxGroupSize =
-            new Spinner<>(1, 100, 20);
+            new Spinner<>(
+                    1,
+                    100,
+                    20
+            );
 
     // =========================================================
     // PRIVACY
@@ -72,10 +86,14 @@ public class OrganizerSettingsView extends VBox {
             new ComboBox<>();
 
     private final CheckBox showPhone =
-            new CheckBox("Show my phone number on organizer profile");
+            new CheckBox(
+                    "Show my phone number on organizer profile"
+            );
 
     private final CheckBox showEmail =
-            new CheckBox("Show my email address on organizer profile");
+            new CheckBox(
+                    "Show my email address on organizer profile"
+            );
 
     // =========================================================
     // LANGUAGE / REGIONAL
@@ -107,10 +125,19 @@ public class OrganizerSettingsView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // Same page spacing as other Organizer views
+        setSpacing(20);
+
+        // Same page padding
         setPadding(
-                new Insets(5)
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
         );
+
         setFillWidth(true);
 
         buildUI();
@@ -165,6 +192,8 @@ public class OrganizerSettingsView extends VBox {
         VBox profileCard =
                 OrganizerDashboard.card();
 
+        profileCard.setSpacing(8);
+
         profileCard.getChildren().add(
                 OrganizerDashboard.label(
                         "Profile",
@@ -203,6 +232,7 @@ public class OrganizerSettingsView extends VBox {
         );
 
         profileCard.getChildren().addAll(
+
                 field(
                         "Organizer Name",
                         nameField
@@ -230,6 +260,8 @@ public class OrganizerSettingsView extends VBox {
 
         VBox securityCard =
                 OrganizerDashboard.card();
+
+        securityCard.setSpacing(8);
 
         securityCard.getChildren().add(
                 OrganizerDashboard.label(
@@ -295,6 +327,8 @@ public class OrganizerSettingsView extends VBox {
         VBox notificationCard =
                 OrganizerDashboard.card();
 
+        notificationCard.setSpacing(8);
+
         notificationCard.getChildren().add(
                 OrganizerDashboard.label(
                         "Notifications",
@@ -304,14 +338,37 @@ public class OrganizerSettingsView extends VBox {
                 )
         );
 
-        bookingNotifications.setSelected(true);
-        requestNotifications.setSelected(true);
-        messageNotifications.setSelected(true);
-        brandNotifications.setSelected(true);
-        communityNotifications.setSelected(true);
-        paymentNotifications.setSelected(true);
-        emailNotifications.setSelected(true);
-        inAppNotifications.setSelected(true);
+        bookingNotifications.setSelected(
+                true
+        );
+
+        requestNotifications.setSelected(
+                true
+        );
+
+        messageNotifications.setSelected(
+                true
+        );
+
+        brandNotifications.setSelected(
+                true
+        );
+
+        communityNotifications.setSelected(
+                true
+        );
+
+        paymentNotifications.setSelected(
+                true
+        );
+
+        emailNotifications.setSelected(
+                true
+        );
+
+        inAppNotifications.setSelected(
+                true
+        );
 
         styleCheckBox(
                 bookingNotifications
@@ -362,6 +419,8 @@ public class OrganizerSettingsView extends VBox {
 
         VBox bookingCard =
                 OrganizerDashboard.card();
+
+        bookingCard.setSpacing(8);
 
         bookingCard.getChildren().add(
                 OrganizerDashboard.label(
@@ -429,6 +488,8 @@ public class OrganizerSettingsView extends VBox {
         VBox privacyCard =
                 OrganizerDashboard.card();
 
+        privacyCard.setSpacing(8);
+
         privacyCard.getChildren().add(
                 OrganizerDashboard.label(
                         "Privacy",
@@ -448,8 +509,13 @@ public class OrganizerSettingsView extends VBox {
                 "Everyone"
         );
 
-        showPhone.setSelected(false);
-        showEmail.setSelected(false);
+        showPhone.setSelected(
+                false
+        );
+
+        showEmail.setSelected(
+                false
+        );
 
         styleCheckBox(
                 showPhone
@@ -467,6 +533,7 @@ public class OrganizerSettingsView extends VBox {
                 ),
 
                 showPhone,
+
                 showEmail
         );
 
@@ -476,6 +543,8 @@ public class OrganizerSettingsView extends VBox {
 
         VBox regionalCard =
                 OrganizerDashboard.card();
+
+        regionalCard.setSpacing(8);
 
         regionalCard.getChildren().add(
                 OrganizerDashboard.label(
@@ -541,6 +610,8 @@ public class OrganizerSettingsView extends VBox {
 
         VBox dangerCard =
                 OrganizerDashboard.card();
+
+        dangerCard.setSpacing(8);
 
         dangerCard.setStyle(
                 "-fx-background-color:" +
@@ -675,7 +746,9 @@ public class OrganizerSettingsView extends VBox {
     ) {
 
         VBox box =
-                new VBox(6);
+                new VBox(
+                        6
+                );
 
         Label label =
                 OrganizerDashboard.label(
@@ -882,11 +955,17 @@ public class OrganizerSettingsView extends VBox {
                 "Moderate"
         );
 
-        minGroupSize.getValueFactory()
-                .setValue(1);
+        minGroupSize
+                .getValueFactory()
+                .setValue(
+                        1
+                );
 
-        maxGroupSize.getValueFactory()
-                .setValue(20);
+        maxGroupSize
+                .getValueFactory()
+                .setValue(
+                        20
+                );
 
         messagePermissionBox.setValue(
                 "Everyone"
@@ -912,14 +991,37 @@ public class OrganizerSettingsView extends VBox {
                 "India Standard Time (IST)"
         );
 
-        bookingNotifications.setSelected(true);
-        requestNotifications.setSelected(true);
-        messageNotifications.setSelected(true);
-        brandNotifications.setSelected(true);
-        communityNotifications.setSelected(true);
-        paymentNotifications.setSelected(true);
-        emailNotifications.setSelected(true);
-        inAppNotifications.setSelected(true);
+        bookingNotifications.setSelected(
+                true
+        );
+
+        requestNotifications.setSelected(
+                true
+        );
+
+        messageNotifications.setSelected(
+                true
+        );
+
+        brandNotifications.setSelected(
+                true
+        );
+
+        communityNotifications.setSelected(
+                true
+        );
+
+        paymentNotifications.setSelected(
+                true
+        );
+
+        emailNotifications.setSelected(
+                true
+        );
+
+        inAppNotifications.setSelected(
+                true
+        );
 
         saveStatus.setText(
                 "Settings reset"

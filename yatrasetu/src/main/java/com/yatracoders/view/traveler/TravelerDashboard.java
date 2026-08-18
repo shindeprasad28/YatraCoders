@@ -830,6 +830,7 @@ public class TravelerDashboard extends BorderPane {
         hero.setStyle(
                 cardStyle()
         );
+        
 
         VBox heroText =
                 new VBox(13);

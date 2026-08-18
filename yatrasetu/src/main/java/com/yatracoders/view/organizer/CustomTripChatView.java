@@ -1,6 +1,7 @@
 package com.yatracoders.view.organizer;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
@@ -14,12 +15,31 @@ public class CustomTripChatView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // =====================================================
+        // PAGE LAYOUT
+        // =====================================================
+
+        setSpacing(20);
+
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
 
         build();
     }
 
     private void build() {
+
+        // =====================================================
+        // PAGE HEADER
+        // =====================================================
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
@@ -28,13 +48,33 @@ public class CustomTripChatView extends VBox {
                 )
         );
 
+        // =====================================================
+        // MAIN CHAT LAYOUT
+        // =====================================================
+
         HBox layout =
-                new HBox(16);
+                new HBox(
+                        16
+                );
+
+        layout.setAlignment(
+                Pos.TOP_LEFT
+        );
+
+        // =====================================================
+        // CONVERSATIONS LIST
+        // =====================================================
 
         VBox chats =
                 OrganizerDashboard.card();
 
-        chats.setPrefWidth(310);
+        chats.setPrefWidth(
+                310
+        );
+
+        chats.setSpacing(
+                8
+        );
 
         chats.getChildren().add(
                 OrganizerDashboard.label(
@@ -46,23 +86,50 @@ public class CustomTripChatView extends VBox {
         );
 
         chats.getChildren().addAll(
-                conversation("Rahul Patil", "Can we add one more day?", true),
-                conversation("Sana Kulkarni", "I sent the updated budget.", false),
-                conversation("Aarav Mehta", "Quote received.", false)
+
+                conversation(
+                        "Rahul Patil",
+                        "Can we add one more day?",
+                        true
+                ),
+
+                conversation(
+                        "Sana Kulkarni",
+                        "I sent the updated budget.",
+                        false
+                ),
+
+                conversation(
+                        "Aarav Mehta",
+                        "Quote received.",
+                        false
+                )
         );
+
+        // =====================================================
+        // ACTIVE CONVERSATION
+        // =====================================================
 
         VBox conversation =
                 OrganizerDashboard.card();
 
-        conversation.setPrefWidth(650);
+        conversation.setPrefWidth(
+                650
+        );
+
+        conversation.setSpacing(
+                8
+        );
 
         conversation.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         "Rahul Patil",
                         18,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         "Himachal • 5 Days • 4 Travelers",
                         11,
@@ -71,10 +138,17 @@ public class CustomTripChatView extends VBox {
                 )
         );
 
+        // =====================================================
+        // MESSAGES
+        // =====================================================
+
         VBox messages =
-                new VBox(10);
+                new VBox(
+                        10
+                );
 
         messages.getChildren().add(
+
                 bubble(
                         "Hi, we want a private Himachal trip for 4 people.",
                         false
@@ -82,6 +156,7 @@ public class CustomTripChatView extends VBox {
         );
 
         messages.getChildren().add(
+
                 bubble(
                         "Sure. I can customize the itinerary according to your budget.",
                         true
@@ -89,6 +164,7 @@ public class CustomTripChatView extends VBox {
         );
 
         messages.getChildren().add(
+
                 bubble(
                         "Can we add one more day and include a local guide?",
                         false
@@ -99,6 +175,10 @@ public class CustomTripChatView extends VBox {
                 messages
         );
 
+        // =====================================================
+        // MESSAGE INPUT
+        // =====================================================
+
         TextArea input =
                 new TextArea();
 
@@ -106,11 +186,21 @@ public class CustomTripChatView extends VBox {
                 "Write a private message..."
         );
 
-        input.setPrefRowCount(3);
+        input.setPrefRowCount(
+                3
+        );
+
+        input.setWrapText(
+                true
+        );
 
         input.setStyle(
                 OrganizerDashboard.inputStyle()
         );
+
+        // =====================================================
+        // ACTIONS
+        // =====================================================
 
         Button send =
                 OrganizerDashboard.primaryButton(
@@ -133,10 +223,18 @@ public class CustomTripChatView extends VBox {
                         quote
                 );
 
+        actions.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
         conversation.getChildren().addAll(
                 input,
                 actions
         );
+
+        // =====================================================
+        // ADD MAIN LAYOUT
+        // =====================================================
 
         layout.getChildren().addAll(
                 chats,
@@ -148,8 +246,14 @@ public class CustomTripChatView extends VBox {
                 Priority.ALWAYS
         );
 
-        getChildren().add(layout);
+        getChildren().add(
+                layout
+        );
     }
+
+    // =========================================================
+    // CONVERSATION ITEM
+    // =========================================================
 
     private VBox conversation(
             String name,
@@ -175,22 +279,28 @@ public class CustomTripChatView extends VBox {
                 );
 
         c.setPadding(
-                new Insets(12)
+                new Insets(
+                        12
+                )
         );
 
         c.setStyle(
                 "-fx-background-color:" +
-                (
-                        active
-                                ? OrganizerDashboard.GREEN_DARK
-                                : OrganizerDashboard.CARD_2
-                ) +
-                ";" +
-                "-fx-background-radius:10;"
+                        (
+                                active
+                                        ? OrganizerDashboard.GREEN_DARK
+                                        : OrganizerDashboard.CARD_2
+                        ) +
+                        ";" +
+                        "-fx-background-radius:10;"
         );
 
         return c;
     }
+
+    // =========================================================
+    // MESSAGE BUBBLE
+    // =========================================================
 
     private Label bubble(
             String text,
@@ -206,26 +316,36 @@ public class CustomTripChatView extends VBox {
                 );
 
         label.setPadding(
-                new Insets(10)
+                new Insets(
+                        10
+                )
         );
 
         label.setMaxWidth(
                 450
         );
 
+        label.setWrapText(
+                true
+        );
+
         label.setStyle(
                 "-fx-background-color:" +
-                (
-                        own
-                                ? OrganizerDashboard.GREEN_DARK
-                                : OrganizerDashboard.CARD_2
-                ) +
-                ";" +
-                "-fx-background-radius:12;"
+                        (
+                                own
+                                        ? OrganizerDashboard.GREEN_DARK
+                                        : OrganizerDashboard.CARD_2
+                        ) +
+                        ";" +
+                        "-fx-background-radius:12;"
         );
 
         return label;
     }
+
+    // =========================================================
+    // QUOTE DIALOG
+    // =========================================================
 
     private void showQuoteDialog() {
 
@@ -237,7 +357,9 @@ public class CustomTripChatView extends VBox {
         );
 
         VBox box =
-                new VBox(10);
+                new VBox(
+                        10
+                );
 
         TextField price =
                 new TextField();
@@ -257,23 +379,32 @@ public class CustomTripChatView extends VBox {
                 "Quote notes and inclusions"
         );
 
+        notes.setWrapText(
+                true
+        );
+
         notes.setStyle(
                 OrganizerDashboard.inputStyle()
         );
 
         box.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         "Quote",
                         18,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 price,
+
                 notes
         );
 
         dialog.getDialogPane()
-                .setContent(box);
+                .setContent(
+                        box
+                );
 
         dialog.getDialogPane()
                 .getButtonTypes()

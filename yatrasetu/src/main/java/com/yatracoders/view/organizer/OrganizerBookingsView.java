@@ -1,5 +1,6 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
@@ -14,7 +15,20 @@ public class OrganizerBookingsView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
 
         build();
     }
@@ -66,15 +80,28 @@ public class OrganizerBookingsView extends VBox {
         VBox c =
                 OrganizerDashboard.card();
 
+        // Same compact card spacing
+        c.setSpacing(8);
+
+        // =====================================================
+        // TOP ROW
+        // =====================================================
+
         HBox top =
-                new HBox(
-                        OrganizerDashboard.label(
-                                trip,
-                                17,
-                                OrganizerDashboard.TEXT,
-                                true
-                        )
-                );
+                new HBox();
+
+        top.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        top.getChildren().add(
+                OrganizerDashboard.label(
+                        trip,
+                        17,
+                        OrganizerDashboard.TEXT,
+                        true
+                )
+        );
 
         Region spacer =
                 new Region();
@@ -84,8 +111,11 @@ public class OrganizerBookingsView extends VBox {
                 Priority.ALWAYS
         );
 
-        top.getChildren().addAll(
-                spacer,
+        top.getChildren().add(
+                spacer
+        );
+
+        top.getChildren().add(
                 OrganizerDashboard.label(
                         status,
                         11,
@@ -96,14 +126,21 @@ public class OrganizerBookingsView extends VBox {
                 )
         );
 
+        // =====================================================
+        // BOOKING DETAILS
+        // =====================================================
+
         c.getChildren().addAll(
+
                 top,
+
                 OrganizerDashboard.label(
                         people,
                         12,
                         OrganizerDashboard.MUTED,
                         false
                 ),
+
                 OrganizerDashboard.label(
                         travelers,
                         12,
@@ -111,6 +148,10 @@ public class OrganizerBookingsView extends VBox {
                         true
                 )
         );
+
+        // =====================================================
+        // ACTION
+        // =====================================================
 
         Button group =
                 OrganizerDashboard.primaryButton(
@@ -121,7 +162,9 @@ public class OrganizerBookingsView extends VBox {
                 e -> dashboard.showTripGroups()
         );
 
-        c.getChildren().add(group);
+        c.getChildren().add(
+                group
+        );
 
         return c;
     }

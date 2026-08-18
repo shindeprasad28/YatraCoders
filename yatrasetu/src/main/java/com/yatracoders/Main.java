@@ -1,12 +1,14 @@
 package com.yatracoders;
 
-import com.yatracoders.view.partner.PartnerApp;
+import com.yatracoders.view.brand.BrandApp;
+import com.yatracoders.view.traveler.TravelerDashboard;
+import com.yatracoders.view.traveler.TravelerDashboardPreview;
 
 import javafx.application.Application;
 
 public class Main {
     public static void main(String[] args) {
         System.out.println("Hello world!");
-        Application.launch(PartnerApp.class, args);
+        Application.launch(TravelerDashboardPreview.class, args);
     }
 }

@@ -1,5 +1,6 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -14,7 +15,20 @@ public class OrganizerCommunityView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
 
         build();
     }
@@ -28,8 +42,18 @@ public class OrganizerCommunityView extends VBox {
                 )
         );
 
+        // =====================================================
+        // COMMUNITY HERO
+        // =====================================================
+
         HBox hero =
-                new HBox(18);
+                new HBox(
+                        18
+                );
+
+        hero.setAlignment(
+                Pos.CENTER_LEFT
+        );
 
         StackPane cover =
                 OrganizerDashboard.tripImage(
@@ -41,25 +65,32 @@ public class OrganizerCommunityView extends VBox {
         VBox info =
                 OrganizerDashboard.card();
 
+        // Same compact card spacing
+        info.setSpacing(8);
+
         info.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         "YATRACODERS ADVENTURE CREW",
                         11,
                         OrganizerDashboard.GREEN,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         "YatraSetu Adventure Crew",
                         25,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         "1,284 Members",
                         13,
                         OrganizerDashboard.MUTED,
                         false
                 ),
+
                 OrganizerDashboard.label(
                         "Share trekking stories, announce trips, interact with travelers and build your adventure community.",
                         13,
@@ -67,6 +98,10 @@ public class OrganizerCommunityView extends VBox {
                         false
                 )
         );
+
+        // =====================================================
+        // HERO ACTIONS
+        // =====================================================
 
         Button edit =
                 OrganizerDashboard.outlineButton(
@@ -93,18 +128,49 @@ public class OrganizerCommunityView extends VBox {
                 Priority.ALWAYS
         );
 
-        getChildren().add(hero);
+        getChildren().add(
+                hero
+        );
+
+        // =====================================================
+        // COMMUNITY TABS
+        // =====================================================
 
         HBox tabs =
                 new HBox(
-                        8,
-                        OrganizerDashboard.primaryButton("Posts"),
-                        OrganizerDashboard.outlineButton("Members"),
-                        OrganizerDashboard.outlineButton("Trips"),
-                        OrganizerDashboard.outlineButton("About")
+                        14
                 );
 
-        getChildren().add(tabs);
+        tabs.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        tabs.getChildren().addAll(
+
+                OrganizerDashboard.primaryButton(
+                        "Posts"
+                ),
+
+                OrganizerDashboard.outlineButton(
+                        "Members"
+                ),
+
+                OrganizerDashboard.outlineButton(
+                        "Trips"
+                ),
+
+                OrganizerDashboard.outlineButton(
+                        "About"
+                )
+        );
+
+        getChildren().add(
+                tabs
+        );
+
+        // =====================================================
+        // POSTS
+        // =====================================================
 
         getChildren().add(
                 postCard(
@@ -132,19 +198,25 @@ public class OrganizerCommunityView extends VBox {
         VBox c =
                 OrganizerDashboard.card();
 
+        // Same compact card spacing
+        c.setSpacing(8);
+
         c.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         user,
                         13,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         heading,
                         17,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         body,
                         13,
@@ -153,14 +225,33 @@ public class OrganizerCommunityView extends VBox {
                 )
         );
 
+        // =====================================================
+        // POST ACTIONS
+        // =====================================================
+
         HBox actions =
                 new HBox(
-                        8,
-                        OrganizerDashboard.outlineButton("Edit"),
-                        OrganizerDashboard.outlineButton("Delete")
+                        8
                 );
 
-        c.getChildren().add(actions);
+        actions.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        actions.getChildren().addAll(
+
+                OrganizerDashboard.outlineButton(
+                        "Edit"
+                ),
+
+                OrganizerDashboard.outlineButton(
+                        "Delete"
+                )
+        );
+
+        c.getChildren().add(
+                actions
+        );
 
         return c;
     }

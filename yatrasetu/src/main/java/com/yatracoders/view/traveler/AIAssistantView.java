@@ -61,7 +61,7 @@ public class AIAssistantView extends ScrollPane {
                         14,
                         TravelerDashboard.MUTED,
                         false
-                )
+                ) 
         );
 
         // =====================================================
