@@ -1,4 +1,3 @@
-
 package com.yatracoders.view.organizer;
 
 import javafx.geometry.Insets;
@@ -41,24 +40,29 @@ public class OrganizerDashboard extends BorderPane {
     // CONTENT
     // =========================================================
 
-    private final StackPane content = new StackPane();
+    private final StackPane content =
+            new StackPane();
 
-    private final Label title = new Label();
-    private final Label subtitle = new Label();
+    private final Label title =
+            new Label();
+
+    private final Label subtitle =
+            new Label();
 
     private final Map<String, Button> navButtons =
             new LinkedHashMap<>();
 
     // =========================================================
-    // PREVIOUS PAGE
+    // PREVIOUS VIEW
     // =========================================================
 
     private Node previousView;
 
-    private String previousTitle = "Dashboard";
+    private String previousTitle =
+            "Dashboard";
 
     private String previousSubtitle =
-            "Manage your adventures, community and partnerships.";
+            "Manage your adventures, operations and community.";
 
     // =========================================================
     // CONSTRUCTOR
@@ -67,7 +71,9 @@ public class OrganizerDashboard extends BorderPane {
     public OrganizerDashboard() {
 
         setStyle(
-                "-fx-background-color:" + BG + ";"
+                "-fx-background-color:" +
+                BG +
+                ";"
         );
 
         setLeft(
@@ -90,9 +96,17 @@ public class OrganizerDashboard extends BorderPane {
         VBox sidebar =
                 new VBox(6);
 
-        sidebar.setPrefWidth(275);
-        sidebar.setMinWidth(275);
-        sidebar.setMaxWidth(275);
+        sidebar.setPrefWidth(
+                275
+        );
+
+        sidebar.setMinWidth(
+                275
+        );
+
+        sidebar.setMaxWidth(
+                275
+        );
 
         sidebar.setPadding(
                 new Insets(
@@ -104,7 +118,9 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         sidebar.setStyle(
-                "-fx-background-color:" + SIDEBAR + ";" +
+                "-fx-background-color:" +
+                SIDEBAR +
+                ";" +
                 "-fx-border-color:#18251F;" +
                 "-fx-border-width:0 1 0 0;"
         );
@@ -116,13 +132,15 @@ public class OrganizerDashboard extends BorderPane {
         StackPane logoBox =
                 new StackPane();
 
-        logoBox.setPrefHeight(72);
+        logoBox.setPrefHeight(
+                100
+        );
 
         ImageView logo =
                 image(
                         "/assets/images/logo-yt.png",
-                        170,
-                        58
+                        220,
+                        80
                 );
 
         logoBox.getChildren().add(
@@ -144,7 +162,9 @@ public class OrganizerDashboard extends BorderPane {
                         Color.WHITE
                 );
 
-        create.setPrefHeight(52);
+        create.setPrefHeight(
+                52
+        );
 
         create.setOnAction(
                 e -> showCreateTrek()
@@ -161,7 +181,7 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         // =====================================================
-        // SECTION
+        // SECTION TITLE
         // =====================================================
 
         Label section =
@@ -186,7 +206,7 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         // =====================================================
-        // NAVIGATION
+        // MAIN NAVIGATION
         // =====================================================
 
         addNav(
@@ -213,41 +233,49 @@ public class OrganizerDashboard extends BorderPane {
                 "♧"
         );
 
-        addNav(
-                sidebar,
-                "Custom Requests",
-                "✦"
-        );
+        // =====================================================
+        // TRIP OPERATIONS
+        // =====================================================
 
         addNav(
                 sidebar,
-                "Private Chats",
-                "◉"
+                "Trip Operations",
+                "▤"
         );
+
+        // =====================================================
+        // MARKETING & BRANDS
+        // =====================================================
 
         addNav(
                 sidebar,
-                "Trip Groups",
-                "◎"
-        );
-
-        addNav(
-                sidebar,
-                "Brands",
+                "Marketing & Brands",
                 "◆"
         );
 
+        // =====================================================
+        // UNIFIED CHATS
+        // =====================================================
+
         addNav(
                 sidebar,
-                "Partners",
-                "♟"
+                "Chats",
+                "◉"
         );
+
+        // =====================================================
+        // SUBSCRIPTION
+        // =====================================================
 
         addNav(
                 sidebar,
                 "Subscription",
                 "★"
         );
+
+        // =====================================================
+        // ANALYTICS
+        // =====================================================
 
         addNav(
                 sidebar,
@@ -327,13 +355,6 @@ public class OrganizerDashboard extends BorderPane {
                         "Logout"
                 );
 
-        /*
-         * Logout navButtons मध्ये add केलेले नाही.
-         *
-         * त्यामुळे Logout click केल्यावर
-         * कोणताही sidebar button orange active होणार नाही.
-         */
-
         logout.setOnAction(
                 e -> showLogout()
         );
@@ -359,7 +380,7 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // ADD NAV
+    // ADD NAVIGATION
     // =========================================================
 
     private void addNav(
@@ -385,7 +406,7 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // NAV BUTTON
+    // NAVIGATION BUTTON
     // =========================================================
 
     private Button navButton(
@@ -448,9 +469,6 @@ public class OrganizerDashboard extends BorderPane {
                 row
         );
 
-        /*
-         * Existing navigation unchanged.
-         */
         button.setOnAction(
                 e -> navigate(text)
         );
@@ -473,7 +491,9 @@ public class OrganizerDashboard extends BorderPane {
                 new BorderPane();
 
         workspace.setStyle(
-                "-fx-background-color:" + BG + ";"
+                "-fx-background-color:" +
+                BG +
+                ";"
         );
 
         workspace.setTop(
@@ -533,7 +553,9 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         top.setStyle(
-                "-fx-background-color:" + BG + ";" +
+                "-fx-background-color:" +
+                BG +
+                ";" +
                 "-fx-border-color:#17241F;" +
                 "-fx-border-width:0 0 1 0;"
         );
@@ -546,13 +568,17 @@ public class OrganizerDashboard extends BorderPane {
                 new VBox(4);
 
         title.setStyle(
-                "-fx-text-fill:" + TEXT + ";" +
+                "-fx-text-fill:" +
+                TEXT +
+                ";" +
                 "-fx-font-size:22px;" +
                 "-fx-font-weight:bold;"
         );
 
         subtitle.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
+                "-fx-text-fill:" +
+                MUTED +
+                ";" +
                 "-fx-font-size:13px;"
         );
 
@@ -597,7 +623,7 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         // =====================================================
-        // NOTIFICATION BUTTON
+        // NOTIFICATION
         // =====================================================
 
         Button notification =
@@ -621,7 +647,7 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         // =====================================================
-        // PROFILE AVATAR
+        // AVATAR
         // =====================================================
 
         Label avatar =
@@ -662,10 +688,6 @@ public class OrganizerDashboard extends BorderPane {
                 avatar
         );
 
-        // =====================================================
-        // PROFILE USER INFO
-        // =====================================================
-
         Label userName =
                 label(
                         "Aniket",
@@ -689,10 +711,6 @@ public class OrganizerDashboard extends BorderPane {
                         userRole
                 );
 
-        // =====================================================
-        // PROFILE WRAPPER
-        // =====================================================
-
         HBox profile =
                 new HBox(
                         9,
@@ -708,19 +726,13 @@ public class OrganizerDashboard extends BorderPane {
                 Cursor.HAND
         );
 
-        // Profile पूर्ण area click
         profile.setOnMouseClicked(
                 e -> showProfileView()
         );
 
-        // Avatar click
         avatarBox.setOnMouseClicked(
                 e -> showProfileView()
         );
-
-        // =====================================================
-        // TOP BAR CHILDREN
-        // =====================================================
 
         top.getChildren().addAll(
                 heading,
@@ -799,7 +811,9 @@ public class OrganizerDashboard extends BorderPane {
 
     public void closeTopOverlay() {
 
-        if (previousView != null) {
+        if (
+                previousView != null
+        ) {
 
             title.setText(
                     previousTitle
@@ -832,63 +846,93 @@ public class OrganizerDashboard extends BorderPane {
         switch (page) {
 
             case "Dashboard":
+
                 showHome();
+
                 break;
 
             case "My Treks":
+
                 showMyTreks();
+
                 break;
 
             case "Bookings":
+
                 showBookings();
+
                 break;
 
             case "Community":
+
                 showCommunity();
+
                 break;
 
-            case "Custom Requests":
-                showCustomRequests();
+            // =================================================
+            // TRIP OPERATIONS
+            // =================================================
+
+            case "Trip Operations":
+
+                showTripOperations();
+
                 break;
 
-            case "Private Chats":
-                showPrivateChats();
+            // =================================================
+            // MARKETING & BRANDS
+            // =================================================
+
+            case "Marketing & Brands":
+
+                showMarketingBrands();
+
                 break;
 
-            case "Trip Groups":
-                showTripGroups();
-                break;
+            // =================================================
+            // UNIFIED CHATS
+            // =================================================
 
-            case "Brands":
-                showBrands();
-                break;
+            case "Chats":
 
-            case "Partners":
-                showPartners();
+                showChats();
+
                 break;
 
             case "Subscription":
+
                 showSubscription();
+
                 break;
 
             case "Analytics":
+
                 showAnalytics();
+
                 break;
 
             case "Settings":
+
                 showSettings();
+
                 break;
 
             case "Support":
+
                 showSupport();
+
                 break;
 
             case "Logout":
+
                 showLogout();
+
                 break;
 
             default:
+
                 showHome();
+
                 break;
         }
     }
@@ -901,7 +945,7 @@ public class OrganizerDashboard extends BorderPane {
 
         setPage(
                 "Dashboard",
-                "Manage your adventures, community and partnerships.",
+                "Manage your adventures, operations, marketing and community.",
                 new OrganizerHomeView(this)
         );
     }
@@ -927,7 +971,7 @@ public class OrganizerDashboard extends BorderPane {
 
         setPage(
                 "My Treks",
-                "Manage published, draft and upcoming adventures.",
+                "Manage published and upcoming adventures.",
                 new MyTreksView(this)
         );
     }
@@ -959,28 +1003,28 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // BRAND REQUESTS
+    // TRIP OPERATIONS
     // =========================================================
 
-    public void showRequests() {
+    public void showTripOperations() {
 
         setPage(
-                "Brand Requests",
-                "Review sponsorship and collaboration requests from brands.",
-                new BrandRequestsView(this)
+                "Trip Operations",
+                "Manage active trips, explorers and custom trip requests.",
+                new TripOperationsView(this)
         );
     }
 
     // =========================================================
-    // CUSTOM NEGOTIATIONS
+    // USER MANAGEMENT
     // =========================================================
 
-    public void showCustomNegotiations() {
+    public void showUserManagement() {
 
         setPage(
-                "Private Chats",
-                "Private traveler conversations and custom trip negotiations.",
-                new CustomTripChatView(this)
+                "User Management",
+                "Manage explorers and custom trip requests.",
+                new UserManagementView(this)
         );
     }
 
@@ -998,16 +1042,60 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
+    // BRAND REQUESTS
+    // =========================================================
+
+    public void showRequests() {
+
+        setPage(
+                "Brand Requests",
+                "Review sponsorship and collaboration requests from brands.",
+                new BrandRequestsView(this)
+        );
+    }
+
+    // =========================================================
+    // MARKETING & BRANDS
+    // =========================================================
+
+    public void showMarketingBrands() {
+
+        setPage(
+                "Marketing & Brands",
+                "Create campaigns, manage brand sponsorships and creative partnerships.",
+                new MarketingBrandsView(this)
+        );
+    }
+
+    // =========================================================
+    // UNIFIED CHATS
+    // =========================================================
+
+    public void showChats() {
+
+        setPage(
+                "Chats",
+                "Manage private conversations, active trip groups and public communities.",
+                new OrganizerChatsView(this)
+        );
+    }
+
+    // =========================================================
     // PRIVATE CHATS
     // =========================================================
 
     public void showPrivateChats() {
 
-        setPage(
-                "Private Chats",
-                "Private traveler conversations and negotiations.",
-                new CustomTripChatView(this)
-        );
+        showChats();
+    }
+
+    // =========================================================
+    // CUSTOM NEGOTIATIONS
+    // =========================================================
+
+    public void showCustomNegotiations() {
+
+        showChats();
     }
 
     // =========================================================
@@ -1016,37 +1104,53 @@ public class OrganizerDashboard extends BorderPane {
 
     public void showTripGroups() {
 
+        showChats();
+    }
+
+    // =========================================================
+    // CUSTOM TRIP CHAT
+    // =========================================================
+
+    public void showCustomTripChat(
+            String traveler,
+            String destination,
+            String group,
+            String budget,
+            String status
+    ) {
+
         setPage(
-                "Trip Groups",
-                "Manage groups created after confirmed bookings.",
-                new TripGroupsView(this)
+                "Chats",
+                "Private custom trip negotiation with " +
+                traveler +
+                ".",
+                new OrganizerChatsView(
+                        this,
+                        traveler,
+                        destination,
+                        group,
+                        budget,
+                        status
+                )
         );
     }
 
     // =========================================================
-    // BRANDS
+    // OLD BRAND COMPATIBILITY
     // =========================================================
 
     public void showBrands() {
 
-        setPage(
-                "Brands",
-                "Discover brands and manage sponsorship opportunities.",
-                new BrandDiscoveryView(this)
-        );
+        showMarketingBrands();
     }
 
     // =========================================================
-    // PARTNERS
+    // OLD PARTNER COMPATIBILITY
     // =========================================================
 
     public void showPartners() {
 
-        setPage(
-                "Partners",
-                "Connect with photographers, guides and freelancers.",
-                new FreelancerPartnersView(this)
-        );
+        showMarketingBrands();
     }
 
     // =========================================================
@@ -1107,14 +1211,6 @@ public class OrganizerDashboard extends BorderPane {
 
     public void showLogout() {
 
-        /*
-         * Logout navButtons मध्ये नाही.
-         *
-         * त्यामुळे Logout click केल्यावर
-         * Dashboard / Community / Brands / Partners
-         * इत्यादींचा orange active state बदलत नाही.
-         */
-
         title.setText(
                 "Logout"
         );
@@ -1156,7 +1252,9 @@ public class OrganizerDashboard extends BorderPane {
         ) {
 
             boolean active =
-                    entry.getKey().equals(page);
+                    entry.getKey().equals(
+                            page
+                    );
 
             applyNavStyle(
                     entry.getValue(),
@@ -1168,7 +1266,6 @@ public class OrganizerDashboard extends BorderPane {
                 view
         );
 
-        // Previous overlay state clear
         previousView = null;
     }
 
@@ -1324,14 +1421,17 @@ public class OrganizerDashboard extends BorderPane {
         Button button =
                 new Button(text);
 
-        button.setStyle(
+        String normal =
                 "-fx-background-color:transparent;" +
                 "-fx-text-fill:" + ORANGE + ";" +
                 "-fx-border-color:" + ORANGE + ";" +
                 "-fx-border-radius:9;" +
                 "-fx-background-radius:9;" +
                 "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
+                "-fx-cursor:hand;";
+
+        button.setStyle(
+                normal
         );
 
         addOrangeHover(
@@ -1420,7 +1520,9 @@ public class OrganizerDashboard extends BorderPane {
         button.setOnMouseReleased(
                 e -> {
 
-                    if (button.isHover()) {
+                    if (
+                            button.isHover()
+                    ) {
 
                         button.setStyle(
                                 hover
@@ -1520,18 +1622,26 @@ public class OrganizerDashboard extends BorderPane {
 
         InputStream input =
                 OrganizerDashboard.class
-                        .getResourceAsStream(path);
+                        .getResourceAsStream(
+                                path
+                        );
 
-        if (input == null) {
+        if (
+                input == null
+        ) {
 
             return new ImageView();
         }
 
         Image image =
-                new Image(input);
+                new Image(
+                        input
+                );
 
         ImageView view =
-                new ImageView(image);
+                new ImageView(
+                        image
+                );
 
         view.setFitWidth(
                 width
@@ -1572,9 +1682,13 @@ public class OrganizerDashboard extends BorderPane {
 
         InputStream input =
                 OrganizerDashboard.class
-                        .getResourceAsStream(path);
+                        .getResourceAsStream(
+                                path
+                        );
 
-        if (input == null) {
+        if (
+                input == null
+        ) {
 
             wrapper.getChildren().add(
                     label(
@@ -1683,7 +1797,9 @@ public class OrganizerDashboard extends BorderPane {
     ) {
 
         VBox box =
-                new VBox(node);
+                new VBox(
+                        node
+                );
 
         box.setPadding(
                 new Insets(
@@ -1696,34 +1812,4 @@ public class OrganizerDashboard extends BorderPane {
 
         return box;
     }
-
-    // =========================================================
-    // SIMPLE ALERT
-    // =========================================================
-
-    private void showSimpleAlert(
-            String title,
-            String message
-    ) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        alert.setTitle(
-                title
-        );
-
-        alert.setHeaderText(
-                null
-        );
-
-        alert.setContentText(
-                message
-        );
-
-        alert.showAndWait();
-    }
 }
-

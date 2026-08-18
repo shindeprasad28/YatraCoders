@@ -1,15 +1,39 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
 public class SubscriptionView extends VBox {
 
+    private final OrganizerDashboard dashboard;
+
     public SubscriptionView(
             OrganizerDashboard dashboard
     ) {
 
-        setSpacing(18);
+        this.dashboard = dashboard;
+
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
+
+        build();
+    }
+
+    private void build() {
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
@@ -18,10 +42,21 @@ public class SubscriptionView extends VBox {
                 )
         );
 
+        // =====================================================
+        // SUBSCRIPTION PLANS
+        // =====================================================
+
         HBox plans =
-                new HBox(18);
+                new HBox(
+                        18
+                );
+
+        plans.setAlignment(
+                Pos.TOP_LEFT
+        );
 
         plans.getChildren().addAll(
+
                 plan(
                         "STARTER",
                         "₹499 / month",
@@ -29,6 +64,7 @@ public class SubscriptionView extends VBox {
                         "Basic analytics",
                         "Community"
                 ),
+
                 plan(
                         "PRO ORGANIZER",
                         "₹999 / month",
@@ -38,6 +74,7 @@ public class SubscriptionView extends VBox {
                         "Private groups",
                         "Advanced analytics"
                 ),
+
                 plan(
                         "BUSINESS",
                         "₹1,999 / month",
@@ -48,7 +85,9 @@ public class SubscriptionView extends VBox {
                 )
         );
 
-        getChildren().add(plans);
+        getChildren().add(
+                plans
+        );
     }
 
     private VBox plan(
@@ -60,15 +99,24 @@ public class SubscriptionView extends VBox {
         VBox c =
                 OrganizerDashboard.card();
 
-        c.setPrefWidth(300);
+        c.setPrefWidth(
+                300
+        );
+
+        // Same compact card spacing
+        c.setSpacing(
+                8
+        );
 
         c.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         name,
                         12,
                         OrganizerDashboard.GREEN,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         price,
                         25,
@@ -76,6 +124,10 @@ public class SubscriptionView extends VBox {
                         true
                 )
         );
+
+        // =====================================================
+        // FEATURES
+        // =====================================================
 
         for (String feature : features) {
 
@@ -89,6 +141,10 @@ public class SubscriptionView extends VBox {
             );
         }
 
+        // =====================================================
+        // PLAN ACTION
+        // =====================================================
+
         Button select =
                 OrganizerDashboard.primaryButton(
                         name.equals("PRO ORGANIZER")
@@ -96,7 +152,13 @@ public class SubscriptionView extends VBox {
                                 : "Choose Plan"
                 );
 
-        c.getChildren().add(select);
+        select.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        c.getChildren().add(
+                select
+        );
 
         return c;
     }

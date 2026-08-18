@@ -1,20 +1,31 @@
-package com.yatracoders.view.organizer;
+package com.yatracoders.view.partner;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class OrganizerDashboard extends BorderPane {
+public class PartnerDashboard extends BorderPane {
 
     // =========================================================
     // COLORS
@@ -49,10 +60,31 @@ public class OrganizerDashboard extends BorderPane {
             new LinkedHashMap<>();
 
     // =========================================================
+    // SHARED PROFILE IMAGE
+    // =========================================================
+
+    /*
+     * IMPORTANT:
+     * Top Bar आणि Profile Page दोन्ही हीच Image वापरतील.
+     */
+    private Image profileImage;
+
+    /*
+     * Top Bar मधला ImageView.
+     * Upload केल्यावर हा update होईल.
+     */
+    private ImageView topProfileImage;
+
+    /*
+     * Default avatar.
+     */
+    private StackPane topAvatarBox;
+
+    // =========================================================
     // CONSTRUCTOR
     // =========================================================
 
-    public OrganizerDashboard() {
+    public PartnerDashboard() {
 
         setStyle(
                 "-fx-background-color:" + BG + ";"
@@ -75,8 +107,7 @@ public class OrganizerDashboard extends BorderPane {
 
     private VBox createSidebar() {
 
-        VBox sidebar =
-                new VBox(6);
+        VBox sidebar = new VBox(6);
 
         sidebar.setPrefWidth(275);
         sidebar.setMinWidth(275);
@@ -97,50 +128,43 @@ public class OrganizerDashboard extends BorderPane {
                 "-fx-border-width:0 1 0 0;"
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // LOGO
-        // -----------------------------------------------------
+        // =====================================================
 
-        StackPane logoBox =
-                new StackPane();
+        StackPane logoBox = new StackPane();
 
         logoBox.setPrefHeight(72);
 
-        ImageView logo =
-                image(
-                        "/assets/images/logo-yt.png",
-                        170,
-                        58
-                );
-
-        logoBox.getChildren().add(
-                logo
+        ImageView logo = image(
+                "/assets/images/logo-yt.png",
+                170,
+                58
         );
 
-        sidebar.getChildren().add(
-                logoBox
+        logoBox.getChildren().add(logo);
+
+        sidebar.getChildren().add(logoBox);
+
+        // =====================================================
+        // FIND WORK
+        // =====================================================
+
+        Button findWork = actionButton(
+                "+   Find New Work",
+                ORANGE,
+                Color.WHITE
         );
 
-        // -----------------------------------------------------
-        // CREATE TREK
-        // -----------------------------------------------------
+        findWork.setPrefHeight(52);
 
-        Button create =
-                actionButton(
-                        "+   Create New Trek",
-                        ORANGE,
-                        Color.WHITE
-                );
-
-        create.setPrefHeight(52);
-
-        create.setOnAction(
-                e -> showCreateTrek()
+        findWork.setOnAction(
+                e -> showFindOrganizers()
         );
 
         sidebar.getChildren().add(
                 padded(
-                        create,
+                        findWork,
                         8,
                         10,
                         24,
@@ -148,17 +172,16 @@ public class OrganizerDashboard extends BorderPane {
                 )
         );
 
-        // -----------------------------------------------------
+        // =====================================================
         // SECTION
-        // -----------------------------------------------------
+        // =====================================================
 
-        Label section =
-                label(
-                        "ORGANIZER",
-                        10,
-                        "#66736C",
-                        true
-                );
+        Label section = label(
+                "PARTNER",
+                10,
+                "#66736C",
+                true
+        );
 
         section.setPadding(
                 new Insets(
@@ -169,145 +192,105 @@ public class OrganizerDashboard extends BorderPane {
                 )
         );
 
-        sidebar.getChildren().add(
-                section
-        );
+        sidebar.getChildren().add(section);
 
-        // -----------------------------------------------------
+        // =====================================================
         // NAVIGATION
-        // -----------------------------------------------------
+        // =====================================================
 
-        addNav(
-                sidebar,
-                "Dashboard",
-                "▦"
-        );
+        addNav(sidebar, "Dashboard", "▦");
+        addNav(sidebar, "My Services", "◆");
+        addNav(sidebar, "Portfolio", "▣");
+        addNav(sidebar, "Find Organizers", "♟");
+        addNav(sidebar, "Find Brands", "◆");
+        addNav(sidebar, "Requests", "✦");
+        addNav(sidebar, "Projects", "◈");
+        addNav(sidebar, "Messages", "◉");
+        addNav(sidebar, "Calendar", "◎");
+        addNav(sidebar, "Earnings", "₹");
+        addNav(sidebar, "Reviews", "★");
+        addNav(sidebar, "Analytics", "▥");
 
-        addNav(
-                sidebar,
-                "My Treks",
-                "▣"
-        );
-
-        addNav(
-                sidebar,
-                "Bookings",
-                "◈"
-        );
-
-        addNav(
-                sidebar,
-                "Community",
-                "♧"
-        );
-
-        addNav(
-                sidebar,
-                "Custom Requests",
-                "✦"
-        );
-
-        addNav(
-                sidebar,
-                "Private Chats",
-                "◉"
-        );
-
-        addNav(
-                sidebar,
-                "Trip Groups",
-                "◎"
-        );
-
-        addNav(
-                sidebar,
-                "Brands",
-                "◆"
-        );
-
-        addNav(
-                sidebar,
-                "Partners",
-                "♟"
-        );
-
-        addNav(
-                sidebar,
-                "Subscription",
-                "★"
-        );
-
-        addNav(
-                sidebar,
-                "Analytics",
-                "▥"
-        );
-
-        // -----------------------------------------------------
+        // =====================================================
         // SPACER
-        // -----------------------------------------------------
+        // =====================================================
 
-        Region spacer =
-                new Region();
+        Region spacer = new Region();
 
         VBox.setVgrow(
                 spacer,
                 Priority.ALWAYS
         );
 
-        sidebar.getChildren().add(
-                spacer
-        );
+        sidebar.getChildren().add(spacer);
 
-        // -----------------------------------------------------
+        // =====================================================
         // SETTINGS
-        // -----------------------------------------------------
+        // =====================================================
 
-        Button settings =
-                navButton(
-                        "⚙",
-                        "Settings"
-                );
-
-        settings.setOnAction(
-                e -> showSimpleAlert(
-                        "Settings",
-                        "Organizer settings screen is ready."
-                )
+        Button settings = navButton(
+                "⚙",
+                "Settings"
         );
 
-        sidebar.getChildren().add(
+        navButtons.put(
+                "Settings",
                 settings
         );
 
-        // -----------------------------------------------------
-        // SUPPORT
-        // -----------------------------------------------------
-
-        Button support =
-                navButton(
-                        "?",
-                        "Support"
-                );
-
-        support.setOnAction(
-                e -> showSimpleAlert(
-                        "Support",
-                        "YatraSetu Organizer support is ready."
-                )
+        settings.setOnAction(
+                e -> showSettings()
         );
 
-        sidebar.getChildren().add(
+        sidebar.getChildren().add(settings);
+
+        // =====================================================
+        // SUPPORT
+        // =====================================================
+
+        Button support = navButton(
+                "?",
+                "Support"
+        );
+
+        navButtons.put(
+                "Support",
                 support
         );
 
-        // -----------------------------------------------------
+        support.setOnAction(
+                e -> showSupport()
+        );
+
+        sidebar.getChildren().add(support);
+
+        // =====================================================
+        // LOGOUT
+        // =====================================================
+
+        Button logout = navButton(
+                "↪",
+                "Logout"
+        );
+
+        navButtons.put(
+                "Logout",
+                logout
+        );
+
+        logout.setOnAction(
+                e -> showLogout()
+        );
+
+        sidebar.getChildren().add(logout);
+
+        // =====================================================
         // FOOTER
-        // -----------------------------------------------------
+        // =====================================================
 
         sidebar.getChildren().add(
                 label(
-                        "YatraSetu • Organizer Workspace",
+                        "YatraSetu • Partner Workspace",
                         10,
                         "#66736C",
                         false
@@ -327,20 +310,17 @@ public class OrganizerDashboard extends BorderPane {
             String icon
     ) {
 
-        Button button =
-                navButton(
-                        icon,
-                        text
-                );
+        Button button = navButton(
+                icon,
+                text
+        );
 
         navButtons.put(
                 text,
                 button
         );
 
-        sidebar.getChildren().add(
-                button
-        );
+        sidebar.getChildren().add(button);
     }
 
     // =========================================================
@@ -352,60 +332,50 @@ public class OrganizerDashboard extends BorderPane {
             String text
     ) {
 
-        Button button =
-                new Button();
+        Button button = new Button();
 
         button.setMaxWidth(
                 Double.MAX_VALUE
         );
 
-        button.setPrefHeight(
-                47
-        );
+        button.setPrefHeight(47);
 
         button.setCursor(
                 Cursor.HAND
         );
 
-        HBox row =
-                new HBox(15);
+        HBox row = new HBox(15);
 
         row.setAlignment(
                 Pos.CENTER_LEFT
         );
 
-        Label iconLabel =
-                label(
-                        icon,
-                        18,
-                        MUTED,
-                        true
-                );
-
-        iconLabel.setMinWidth(
-                28
+        Label iconLabel = label(
+                icon,
+                18,
+                MUTED,
+                true
         );
+
+        iconLabel.setMinWidth(28);
 
         iconLabel.setAlignment(
                 Pos.CENTER
         );
 
-        Label textLabel =
-                label(
-                        text,
-                        14,
-                        TEXT,
-                        true
-                );
+        Label textLabel = label(
+                text,
+                14,
+                TEXT,
+                true
+        );
 
         row.getChildren().addAll(
                 iconLabel,
                 textLabel
         );
 
-        button.setGraphic(
-                row
-        );
+        button.setGraphic(row);
 
         button.setOnAction(
                 e -> navigate(text)
@@ -420,13 +390,12 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // TOP BAR
+    // WORKSPACE
     // =========================================================
 
     private Node createWorkspace() {
 
-        BorderPane workspace =
-                new BorderPane();
+        BorderPane workspace = new BorderPane();
 
         workspace.setStyle(
                 "-fx-background-color:" + BG + ";"
@@ -436,14 +405,11 @@ public class OrganizerDashboard extends BorderPane {
                 createTopBar()
         );
 
-        ScrollPane scroll =
-                new ScrollPane(
-                        content
-                );
-
-        scroll.setFitToWidth(
-                true
+        ScrollPane scroll = new ScrollPane(
+                content
         );
+
+        scroll.setFitToWidth(true);
 
         scroll.setHbarPolicy(
                 ScrollPane.ScrollBarPolicy.NEVER
@@ -455,9 +421,7 @@ public class OrganizerDashboard extends BorderPane {
                 "-fx-border-color:transparent;"
         );
 
-        workspace.setCenter(
-                scroll
-        );
+        workspace.setCenter(scroll);
 
         return workspace;
     }
@@ -468,8 +432,7 @@ public class OrganizerDashboard extends BorderPane {
 
     private HBox createTopBar() {
 
-        HBox top =
-                new HBox(18);
+        HBox top = new HBox(18);
 
         top.setAlignment(
                 Pos.CENTER_LEFT
@@ -490,8 +453,7 @@ public class OrganizerDashboard extends BorderPane {
                 "-fx-border-width:0 0 1 0;"
         );
 
-        VBox heading =
-                new VBox(4);
+        VBox heading = new VBox(4);
 
         title.setStyle(
                 "-fx-text-fill:" + TEXT + ";" +
@@ -509,39 +471,37 @@ public class OrganizerDashboard extends BorderPane {
                 subtitle
         );
 
-        Region spacer =
-                new Region();
+        Region spacer = new Region();
 
         HBox.setHgrow(
                 spacer,
                 Priority.ALWAYS
         );
 
-        TextField search =
-                new TextField();
+        // =====================================================
+        // SEARCH
+        // =====================================================
+
+        TextField search = new TextField();
 
         search.setPromptText(
-                "Search treks, travelers, brands..."
+                "Search services, organizers, brands..."
         );
 
-        search.setPrefWidth(
-                310
-        );
+        search.setPrefWidth(310);
+        search.setPrefHeight(44);
 
-        search.setPrefHeight(
-                44
-        );
+        styleInput(search);
 
-        styleInput(
-                search
-        );
+        // =====================================================
+        // NOTIFICATION
+        // =====================================================
 
-        Button notification =
-                actionButton(
-                        "◔",
-                        CARD_2,
-                        Color.web(TEXT)
-                );
+        Button notification = actionButton(
+                "◔",
+                CARD_2,
+                Color.web(TEXT)
+        );
 
         notification.setPrefSize(
                 44,
@@ -549,62 +509,91 @@ public class OrganizerDashboard extends BorderPane {
         );
 
         notification.setOnAction(
-                e -> notifications()
+                e -> showNotifications()
         );
 
-        Label avatar =
-                label(
-                        "A",
-                        14,
-                        WHITE,
-                        true
-                );
+        // =====================================================
+        // PROFILE
+        // =====================================================
 
-        StackPane avatarBox =
-                new StackPane();
+        topAvatarBox = new StackPane();
 
-        avatarBox.setPrefSize(
+        topAvatarBox.setPrefSize(
                 42,
                 42
         );
 
-        avatarBox.setStyle(
+        topAvatarBox.setMinSize(
+                42,
+                42
+        );
+
+        topAvatarBox.setMaxSize(
+                42,
+                42
+        );
+
+        topAvatarBox.setStyle(
                 "-fx-background-color:" +
                 ORANGE +
                 ";" +
                 "-fx-background-radius:50%;"
         );
 
-        avatarBox.getChildren().add(
-                avatar
+        /*
+         * Default avatar letter.
+         */
+        Label defaultAvatar = label(
+                "A",
+                14,
+                WHITE,
+                true
         );
 
-        VBox user =
-                new VBox(
-                        1,
-                        label(
-                                "Aniket",
-                                12,
-                                TEXT,
-                                true
-                        ),
-                        label(
-                                "Organizer",
-                                10,
-                                MUTED,
-                                false
-                        )
-                );
+        topAvatarBox.getChildren().add(
+                defaultAvatar
+        );
 
-        HBox profile =
-                new HBox(
-                        9,
-                        avatarBox,
-                        user
-                );
+        /*
+         * जर आधी profile image set असेल
+         * तर Top Bar ला लगेच दाखव.
+         */
+        if (profileImage != null) {
+            updateTopProfileImage();
+        }
+
+        VBox user = new VBox(
+                1,
+                label(
+                        "Partner",
+                        12,
+                        TEXT,
+                        true
+                ),
+                label(
+                        "Freelancer",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        HBox profile = new HBox(
+                9,
+                topAvatarBox,
+                user
+        );
 
         profile.setAlignment(
                 Pos.CENTER_LEFT
+        );
+
+        profile.setCursor(
+                Cursor.HAND
+        );
+
+        profile.setOnMouseClicked(
+                e -> showProfile()
         );
 
         top.getChildren().addAll(
@@ -619,12 +608,128 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
+    // PROFILE IMAGE GETTER
+    // =========================================================
+
+    public Image getProfileImage() {
+        return profileImage;
+    }
+
+    // =========================================================
+    // PROFILE IMAGE SETTER
+    // =========================================================
+
+    public void setProfileImage(Image image) {
+
+        this.profileImage = image;
+
+        updateTopProfileImage();
+    }
+
+    // =========================================================
+    // UPDATE TOP BAR PROFILE IMAGE
+    // =========================================================
+
+    private void updateTopProfileImage() {
+
+        if (topAvatarBox == null) {
+            return;
+        }
+
+        if (profileImage == null) {
+            return;
+        }
+
+        topProfileImage = new ImageView(
+                profileImage
+        );
+
+        topProfileImage.setFitWidth(42);
+        topProfileImage.setFitHeight(42);
+
+        topProfileImage.setPreserveRatio(false);
+
+        /*
+         * Circle clip.
+         */
+        javafx.scene.shape.Circle clip =
+                new javafx.scene.shape.Circle(
+                        21,
+                        21,
+                        21
+                );
+
+        topProfileImage.setClip(clip);
+
+        topAvatarBox.getChildren().clear();
+
+        topAvatarBox.getChildren().add(
+                topProfileImage
+        );
+    }
+
+    // =========================================================
+    // OPEN PROFILE IMAGE CHOOSER
+    // =========================================================
+
+    public void chooseProfileImage() {
+
+        FileChooser chooser =
+                new FileChooser();
+
+        chooser.setTitle(
+                "Choose Profile Image"
+        );
+
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(
+                        "Image Files",
+                        "*.png",
+                        "*.jpg",
+                        "*.jpeg",
+                        "*.webp"
+                )
+        );
+
+        File file =
+                chooser.showOpenDialog(
+                        getScene() == null
+                                ? null
+                                : getScene().getWindow()
+                );
+
+        if (file == null) {
+            return;
+        }
+
+        Image image =
+                new Image(
+                        file.toURI().toString()
+                );
+
+        setProfileImage(image);
+
+        /*
+         * Profile page open असेल तर refresh कर.
+         */
+        if (content.getChildren().size() > 0) {
+
+            Node current =
+                    content.getChildren().get(0);
+
+            if (current instanceof PartnerProfileView) {
+
+                ((PartnerProfileView) current)
+                        .refreshProfileImage();
+            }
+        }
+    }
+
+    // =========================================================
     // NAVIGATION
     // =========================================================
 
-    private void navigate(
-            String page
-    ) {
+    private void navigate(String page) {
 
         switch (page) {
 
@@ -632,44 +737,60 @@ public class OrganizerDashboard extends BorderPane {
                 showHome();
                 break;
 
-            case "My Treks":
-                showMyTreks();
+            case "My Services":
+                showServices();
                 break;
 
-            case "Bookings":
-                showBookings();
+            case "Portfolio":
+                showPortfolio();
                 break;
 
-            case "Community":
-                showCommunity();
+            case "Find Organizers":
+                showFindOrganizers();
                 break;
 
-            case "Custom Requests":
-                showCustomRequests();
+            case "Find Brands":
+                showFindBrands();
                 break;
 
-            case "Private Chats":
-                showPrivateChats();
+            case "Requests":
+                showRequests();
                 break;
 
-            case "Trip Groups":
-                showTripGroups();
+            case "Projects":
+                showProjects();
                 break;
 
-            case "Brands":
-                showBrands();
+            case "Messages":
+                showMessages();
                 break;
 
-            case "Partners":
-                showPartners();
+            case "Calendar":
+                showCalendar();
                 break;
 
-            case "Subscription":
-                showSubscription();
+            case "Earnings":
+                showEarnings();
+                break;
+
+            case "Reviews":
+                showReviews();
                 break;
 
             case "Analytics":
                 showAnalytics();
+                break;
+
+            case "Settings":
+                showSettings();
+                break;
+
+            case "Support":
+                showSupport();
+                break;
+
+            case "Logout":
+                showLogout();
                 break;
 
             default:
@@ -686,164 +807,180 @@ public class OrganizerDashboard extends BorderPane {
 
         setPage(
                 "Dashboard",
-                "Manage your adventures, community and partnerships.",
-                new OrganizerHomeView(this)
+                "Manage your services, organizers, brands and projects.",
+                new PartnerHomeView(this)
         );
     }
 
     // =========================================================
-    // CREATE TREK
+    // SERVICES
     // =========================================================
 
-    public void showCreateTrek() {
+    public void showServices() {
 
         setPage(
-                "Create New Trek",
-                "Create, upload images and publish your next adventure.",
-                new CreateTrekView(this)
+                "My Services",
+                "Create and manage the services you provide.",
+                new PartnerServicesView(this)
         );
     }
 
     // =========================================================
-    // MY TREKS
+    // PORTFOLIO
     // =========================================================
 
-    public void showMyTreks() {
+    public void showPortfolio() {
 
         setPage(
-                "My Treks",
-                "Manage published, draft and upcoming adventures.",
-                new MyTreksView(this)
+                "Portfolio",
+                "Showcase your work, skills and previous projects.",
+                new PartnerPortfolioView(this)
         );
     }
 
     // =========================================================
-    // BOOKINGS
+    // FIND ORGANIZERS
     // =========================================================
 
-    public void showBookings() {
+    public void showFindOrganizers() {
 
         setPage(
-                "Bookings",
-                "Manage confirmed travelers and payments.",
-                new OrganizerBookingsView(this)
+                "Find Organizers",
+                "Discover organizers looking for professional partners.",
+                new PartnerFindOrganizersView(this)
         );
     }
 
     // =========================================================
-    // COMMUNITY
+    // FIND BRANDS
     // =========================================================
 
-    public void showCommunity() {
+    public void showFindBrands() {
 
         setPage(
-                "Organizer Community",
-                "Your community is created and managed by you.",
-                new OrganizerCommunityView(this)
+                "Find Brands",
+                "Discover brands that need your professional services.",
+                new PartnerFindBrandsView(this)
         );
     }
 
     // =========================================================
-    // BRAND REQUESTS
+    // REQUESTS
     // =========================================================
 
     public void showRequests() {
 
         setPage(
-                "Brand Requests",
-                "Review sponsorship and collaboration requests from brands.",
-                new BrandRequestsView(this)
+                "Requests",
+                "Manage incoming and outgoing work requests.",
+                new PartnerRequestView(this)
         );
     }
 
     // =========================================================
-    // CUSTOM TRIP NEGOTIATIONS
+    // PROJECTS
     // =========================================================
 
-    public void showCustomNegotiations() {
+    public void showProjects() {
 
         setPage(
-                "Private Chats",
-                "Private traveler conversations and custom trip negotiations.",
-                new CustomTripChatView(this)
+                "Projects",
+                "Track your active, upcoming and completed projects.",
+                new PartnerProjectView(this)
         );
     }
 
     // =========================================================
-    // CUSTOM REQUESTS
+    // MESSAGES
     // =========================================================
 
-    public void showCustomRequests() {
+    public void showMessages() {
 
         setPage(
-                "Custom Trip Requests",
-                "Review requests and start private negotiations.",
-                new CustomTripRequestsView(this)
+                "Messages",
+                "Chat with organizers, brands and clients.",
+                new PartnerMessagesView(this)
         );
     }
 
     // =========================================================
-    // PRIVATE CHATS
+    // CALENDAR
     // =========================================================
 
-    public void showPrivateChats() {
+    public void showCalendar() {
 
         setPage(
-                "Private Chats",
-                "Private traveler conversations and negotiations.",
-                new CustomTripChatView(this)
+                "Calendar",
+                "Manage project schedules, meetings and deadlines.",
+                new PartnerCalendarView(this)
         );
     }
 
     // =========================================================
-    // TRIP GROUPS
+    // EARNINGS
     // =========================================================
 
-    public void showTripGroups() {
+    public void showEarnings() {
 
         setPage(
-                "Trip Groups",
-                "Manage groups created after confirmed bookings.",
-                new TripGroupsView(this)
+                "Earnings",
+                "Track your income, payouts, payments and financial activity.",
+                new PartnerEarningView(this)
         );
     }
 
     // =========================================================
-    // BRANDS
+    // PAYMENT
     // =========================================================
 
-    public void showBrands() {
+    public void showPayment() {
 
-        setPage(
-                "Brand Sponsors",
-                "Discover brands and manage sponsorship opportunities.",
-                new BrandDiscoveryView(this)
+        title.setText(
+                "Payment"
+        );
+
+        subtitle.setText(
+                "Manage your payments, payouts and payment history."
+        );
+
+        clearNavSelection();
+
+        content.getChildren().setAll(
+                new PartnerPaymentView(this)
         );
     }
 
     // =========================================================
-    // PARTNERS
+    // PAYMENT SETTINGS
     // =========================================================
 
-    public void showPartners() {
+    public void showPaymentSettings() {
 
-        setPage(
-                "Freelancer Partners",
-                "Connect with photographers, guides and freelancers.",
-                new FreelancerPartnersView(this)
+        title.setText(
+                "Payment Settings"
+        );
+
+        subtitle.setText(
+                "Manage your bank account and UPI payment details."
+        );
+
+        clearNavSelection();
+
+        content.getChildren().setAll(
+                new PartnerPaymentSettingsView(this)
         );
     }
 
     // =========================================================
-    // SUBSCRIPTION
+    // REVIEWS
     // =========================================================
 
-    public void showSubscription() {
+    public void showReviews() {
 
         setPage(
-                "Subscription",
-                "Manage your Organizer subscription.",
-                new SubscriptionView(this)
+                "Reviews",
+                "View feedback and ratings from your clients.",
+                new PartnerReviewView(this)
         );
     }
 
@@ -855,8 +992,105 @@ public class OrganizerDashboard extends BorderPane {
 
         setPage(
                 "Analytics",
-                "Track your organizer business performance.",
-                new OrganizerAnalyticsView(this)
+                "Track your partner business performance.",
+                new PartnerAnalyticsView(this)
+        );
+    }
+
+    // =========================================================
+    // NOTIFICATIONS
+    // =========================================================
+
+    public void showNotifications() {
+
+        title.setText(
+                "Notifications"
+        );
+
+        subtitle.setText(
+                "Recent partner updates and activity."
+        );
+
+        clearNavSelection();
+
+        content.getChildren().setAll(
+                new PartnerNotificationView(this)
+        );
+    }
+
+    // =========================================================
+    // PROFILE
+    // =========================================================
+
+    public void showProfile() {
+
+        title.setText(
+                "Profile"
+        );
+
+        subtitle.setText(
+                "View and manage your partner account."
+        );
+
+        clearNavSelection();
+
+        content.getChildren().setAll(
+                new PartnerProfileView(this)
+        );
+    }
+
+    // =========================================================
+    // SETTINGS
+    // =========================================================
+
+    public void showSettings() {
+
+        setPage(
+                "Settings",
+                "Manage your partner account and workspace settings.",
+                new PartnerSettingsView(this)
+        );
+    }
+
+    // =========================================================
+    // SUPPORT
+    // =========================================================
+
+    public void showSupport() {
+
+        title.setText(
+                "Support"
+        );
+
+        subtitle.setText(
+                "Get help from YatraSetu support."
+        );
+
+        clearNavSelection();
+
+        content.getChildren().setAll(
+                new PartnerSupportView(this)
+        );
+    }
+
+    // =========================================================
+    // LOGOUT
+    // =========================================================
+
+    public void showLogout() {
+
+        title.setText(
+                "Logout"
+        );
+
+        subtitle.setText(
+                "Sign out from your partner account."
+        );
+
+        clearNavSelection();
+
+        content.getChildren().setAll(
+                new PartnerLogoutView(this)
         );
     }
 
@@ -870,17 +1104,8 @@ public class OrganizerDashboard extends BorderPane {
             Node view
     ) {
 
-        title.setText(
-                page
-        );
-
-        subtitle.setText(
-                sub
-        );
-
-        // -----------------------------------------------------
-        // ACTIVE SIDEBAR BUTTON = ORANGE
-        // -----------------------------------------------------
+        title.setText(page);
+        subtitle.setText(sub);
 
         for (
                 Map.Entry<String, Button> entry :
@@ -896,9 +1121,22 @@ public class OrganizerDashboard extends BorderPane {
             );
         }
 
-        content.getChildren().setAll(
-                view
-        );
+        content.getChildren().setAll(view);
+    }
+
+    // =========================================================
+    // CLEAR NAV SELECTION
+    // =========================================================
+
+    private void clearNavSelection() {
+
+        for (Button button : navButtons.values()) {
+
+            applyNavStyle(
+                    button,
+                    false
+            );
+        }
     }
 
     // =========================================================
@@ -948,8 +1186,7 @@ public class OrganizerDashboard extends BorderPane {
             boolean bold
     ) {
 
-        Label label =
-                new Label(text);
+        Label label = new Label(text);
 
         label.setStyle(
                 "-fx-text-fill:" +
@@ -965,9 +1202,7 @@ public class OrganizerDashboard extends BorderPane {
                 )
         );
 
-        label.setWrapText(
-                true
-        );
+        label.setWrapText(true);
 
         return label;
     }
@@ -978,8 +1213,7 @@ public class OrganizerDashboard extends BorderPane {
 
     public static VBox page() {
 
-        VBox root =
-                new VBox(18);
+        VBox root = new VBox(18);
 
         root.setPadding(
                 new Insets(
@@ -999,8 +1233,7 @@ public class OrganizerDashboard extends BorderPane {
 
     public static VBox card() {
 
-        VBox box =
-                new VBox(14);
+        VBox box = new VBox(14);
 
         box.setPadding(
                 new Insets(18)
@@ -1028,18 +1261,11 @@ public class OrganizerDashboard extends BorderPane {
             String text
     ) {
 
-        Button button =
-                actionButton(
-                        text,
-                        ORANGE,
-                        Color.WHITE
-                );
-
-        addOrangeHover(
-                button
+        return actionButton(
+                text,
+                ORANGE,
+                Color.WHITE
         );
-
-        return button;
     }
 
     // =========================================================
@@ -1050,8 +1276,7 @@ public class OrganizerDashboard extends BorderPane {
             String text
     ) {
 
-        Button button =
-                new Button(text);
+        Button button = new Button(text);
 
         button.setStyle(
                 "-fx-background-color:transparent;" +
@@ -1063,15 +1288,11 @@ public class OrganizerDashboard extends BorderPane {
                 "-fx-cursor:hand;"
         );
 
-        addOrangeHover(
-                button
-        );
-
         return button;
     }
 
     // =========================================================
-    // NORMAL ACTION BUTTON
+    // ACTION BUTTON
     // =========================================================
 
     public static Button actionButton(
@@ -1080,8 +1301,7 @@ public class OrganizerDashboard extends BorderPane {
             Color foreground
     ) {
 
-        Button button =
-                new Button(text);
+        Button button = new Button(text);
 
         button.setStyle(
                 "-fx-background-color:" +
@@ -1099,73 +1319,6 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // ORANGE HOVER / CLICK EFFECT
-    // =========================================================
-
-    private static void addOrangeHover(
-            Button button
-    ) {
-
-        String normal =
-                "-fx-background-color:transparent;" +
-                "-fx-text-fill:" + ORANGE + ";" +
-                "-fx-border-color:" + ORANGE + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;";
-
-        String hover =
-                "-fx-background-color:" + ORANGE + ";" +
-                "-fx-text-fill:#FFFFFF;" +
-                "-fx-border-color:" + ORANGE_LIGHT + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;";
-
-        button.setStyle(
-                normal
-        );
-
-        button.setOnMouseEntered(
-                e -> button.setStyle(
-                        hover
-                )
-        );
-
-        button.setOnMouseExited(
-                e -> button.setStyle(
-                        normal
-                )
-        );
-
-        button.setOnMousePressed(
-                e -> button.setStyle(
-                        hover
-                )
-        );
-
-        button.setOnMouseReleased(
-                e -> {
-
-                    if (button.isHover()) {
-
-                        button.setStyle(
-                                hover
-                        );
-
-                    } else {
-
-                        button.setStyle(
-                                normal
-                        );
-                    }
-                }
-        );
-    }
-
-    // =========================================================
     // STAT CARD
     // =========================================================
 
@@ -1175,12 +1328,9 @@ public class OrganizerDashboard extends BorderPane {
             String sub
     ) {
 
-        VBox c =
-                card();
+        VBox c = card();
 
-        c.setPrefWidth(
-                210
-        );
+        c.setPrefWidth(210);
 
         c.getChildren().addAll(
 
@@ -1248,102 +1398,24 @@ public class OrganizerDashboard extends BorderPane {
     ) {
 
         InputStream input =
-                OrganizerDashboard.class
+                PartnerDashboard.class
                         .getResourceAsStream(path);
 
         if (input == null) {
-
             return new ImageView();
         }
 
-        Image image =
-                new Image(input);
+        Image image = new Image(input);
 
-        ImageView view =
-                new ImageView(image);
+        ImageView view = new ImageView(image);
 
-        view.setFitWidth(
-                width
-        );
+        view.setFitWidth(width);
+        view.setFitHeight(height);
 
-        view.setFitHeight(
-                height
-        );
-
-        view.setPreserveRatio(
-                true
-        );
-
-        view.setSmooth(
-                true
-        );
+        view.setPreserveRatio(true);
+        view.setSmooth(true);
 
         return view;
-    }
-
-    // =========================================================
-    // TRIP IMAGE
-    // =========================================================
-
-    public static StackPane tripImage(
-            String path,
-            double width,
-            double height
-    ) {
-
-        StackPane wrapper =
-                new StackPane();
-
-        wrapper.setPrefSize(
-                width,
-                height
-        );
-
-        InputStream input =
-                OrganizerDashboard.class
-                        .getResourceAsStream(path);
-
-        if (input == null) {
-
-            wrapper.getChildren().add(
-                    label(
-                            "IMAGE NOT FOUND",
-                            11,
-                            MUTED,
-                            true
-                    )
-            );
-
-            wrapper.setStyle(
-                    "-fx-background-color:#172B21;" +
-                    "-fx-background-radius:14;"
-            );
-
-            return wrapper;
-        }
-
-        ImageView view =
-                new ImageView(
-                        new Image(input)
-                );
-
-        view.setFitWidth(
-                width
-        );
-
-        view.setFitHeight(
-                height
-        );
-
-        view.setPreserveRatio(
-                false
-        );
-
-        wrapper.getChildren().add(
-                view
-        );
-
-        return wrapper;
     }
 
     // =========================================================
@@ -1369,10 +1441,6 @@ public class OrganizerDashboard extends BorderPane {
                 "-fx-background-radius:12;" +
                 "-fx-padding:10 13;";
     }
-
-    // =========================================================
-    // STYLE INPUT
-    // =========================================================
 
     private void styleInput(
             TextInputControl input
@@ -1411,8 +1479,7 @@ public class OrganizerDashboard extends BorderPane {
             double left
     ) {
 
-        VBox box =
-                new VBox(node);
+        VBox box = new VBox(node);
 
         box.setPadding(
                 new Insets(
@@ -1427,59 +1494,11 @@ public class OrganizerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // NOTIFICATIONS
+    // CLOSE TOP OVERLAY
     // =========================================================
 
-    private void notifications() {
+    public void closeTopOverlay() {
 
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        alert.setTitle(
-                "Notifications"
-        );
-
-        alert.setHeaderText(
-                "Organizer updates"
-        );
-
-        alert.setContentText(
-                "3 new custom trip requests.\n" +
-                "2 brand sponsorship requests.\n" +
-                "1 confirmed booking."
-        );
-
-        alert.showAndWait();
-    }
-
-    // =========================================================
-    // SIMPLE ALERT
-    // =========================================================
-
-    private void showSimpleAlert(
-            String title,
-            String message
-    ) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        alert.setTitle(
-                title
-        );
-
-        alert.setHeaderText(
-                null
-        );
-
-        alert.setContentText(
-                message
-        );
-
-        alert.showAndWait();
+        showHome();
     }
 }

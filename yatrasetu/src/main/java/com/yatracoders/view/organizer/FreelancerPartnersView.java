@@ -1,14 +1,38 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.layout.*;
 
 public class FreelancerPartnersView extends VBox {
+
+    private final OrganizerDashboard dashboard;
 
     public FreelancerPartnersView(
             OrganizerDashboard dashboard
     ) {
 
-        setSpacing(18);
+        this.dashboard = dashboard;
+
+        // Same page spacing
+        setSpacing(20);
+
+        // Same page padding
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
+
+        build();
+    }
+
+    private void build() {
 
         getChildren().add(
                 OrganizerDashboard.sectionTitle(
@@ -16,6 +40,10 @@ public class FreelancerPartnersView extends VBox {
                         "Connect photographers, videographers, guides and other adventure freelancers."
                 )
         );
+
+        // =====================================================
+        // PARTNERS
+        // =====================================================
 
         getChildren().add(
                 partner(
@@ -51,19 +79,25 @@ public class FreelancerPartnersView extends VBox {
         VBox c =
                 OrganizerDashboard.card();
 
+        // Same compact card spacing
+        c.setSpacing(8);
+
         c.getChildren().addAll(
+
                 OrganizerDashboard.label(
                         name,
                         17,
                         OrganizerDashboard.TEXT,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         role,
                         12,
                         OrganizerDashboard.GREEN,
                         true
                 ),
+
                 OrganizerDashboard.label(
                         projects,
                         11,
@@ -72,12 +106,32 @@ public class FreelancerPartnersView extends VBox {
                 )
         );
 
-        c.getChildren().add(
+        // =====================================================
+        // ACTIONS
+        // =====================================================
+
+        HBox actions =
                 new HBox(
-                        8,
-                        OrganizerDashboard.primaryButton("Connect"),
-                        OrganizerDashboard.outlineButton("View Profile")
+                        8
+                );
+
+        actions.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        actions.getChildren().addAll(
+
+                OrganizerDashboard.primaryButton(
+                        "Connect"
+                ),
+
+                OrganizerDashboard.outlineButton(
+                        "View Profile"
                 )
+        );
+
+        c.getChildren().add(
+                actions
         );
 
         return c;

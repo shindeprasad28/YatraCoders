@@ -1,5 +1,6 @@
 package com.yatracoders.view.organizer;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -15,7 +16,20 @@ public class MyTreksView extends VBox {
 
         this.dashboard = dashboard;
 
-        setSpacing(18);
+        // Same root spacing as OrganizerAnalyticsView
+        setSpacing(20);
+
+        // Same page padding as OrganizerAnalyticsView
+        setPadding(
+                new Insets(
+                        24,
+                        32,
+                        80,
+                        36
+                )
+        );
+
+        setFillWidth(true);
 
         build();
     }
@@ -29,21 +43,66 @@ public class MyTreksView extends VBox {
                 )
         );
 
+        // =====================================================
+        // FILTERS
+        // =====================================================
+
         HBox filters =
                 new HBox(
-                        8,
-                        OrganizerDashboard.outlineButton("All"),
-                        OrganizerDashboard.outlineButton("Published"),
-                        OrganizerDashboard.outlineButton("Drafts"),
-                        OrganizerDashboard.outlineButton("Completed")
+                        14
                 );
 
-        getChildren().add(filters);
+        filters.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        Button all =
+                OrganizerDashboard.outlineButton(
+                        "All"
+                );
+
+        Button published =
+                OrganizerDashboard.outlineButton(
+                        "Published"
+                );
+
+        Button drafts =
+                OrganizerDashboard.outlineButton(
+                        "Drafts"
+                );
+
+        Button completed =
+                OrganizerDashboard.outlineButton(
+                        "Completed"
+                );
+
+        filters.getChildren().addAll(
+                all,
+                published,
+                drafts,
+                completed
+        );
+
+        getChildren().add(
+                filters
+        );
+
+        // =====================================================
+        // TREK GRID
+        // =====================================================
 
         FlowPane grid =
-                new FlowPane(18, 18);
+                new FlowPane(
+                        18,
+                        18
+                );
+
+        grid.setPrefWrapLength(
+                1000
+        );
 
         grid.getChildren().addAll(
+
                 trek(
                         "Rajmachi Night Trek",
                         "Lonavala • 1N/2D",
@@ -51,6 +110,7 @@ public class MyTreksView extends VBox {
                         "/assets/images/rajmachi.jpeg",
                         "Published"
                 ),
+
                 trek(
                         "Harihar Fort Sunrise",
                         "Nashik • 1 Day",
@@ -58,6 +118,7 @@ public class MyTreksView extends VBox {
                         "/assets/images/harihar.jpeg",
                         "Published"
                 ),
+
                 trek(
                         "Konkan Coastal Escape",
                         "Konkan • 3D/2N",
@@ -67,7 +128,9 @@ public class MyTreksView extends VBox {
                 )
         );
 
-        getChildren().add(grid);
+        getChildren().add(
+                grid
+        );
     }
 
     private VBox trek(
@@ -81,7 +144,18 @@ public class MyTreksView extends VBox {
         VBox card =
                 OrganizerDashboard.card();
 
-        card.setPrefWidth(310);
+        card.setPrefWidth(
+                310
+        );
+
+        // Same compact internal spacing style
+        card.setSpacing(
+                8
+        );
+
+        // =====================================================
+        // IMAGE
+        // =====================================================
 
         card.getChildren().add(
                 OrganizerDashboard.tripImage(
@@ -90,6 +164,10 @@ public class MyTreksView extends VBox {
                         175
                 )
         );
+
+        // =====================================================
+        // TREK NAME
+        // =====================================================
 
         card.getChildren().add(
                 OrganizerDashboard.label(
@@ -100,6 +178,10 @@ public class MyTreksView extends VBox {
                 )
         );
 
+        // =====================================================
+        // META
+        // =====================================================
+
         card.getChildren().add(
                 OrganizerDashboard.label(
                         meta,
@@ -109,8 +191,18 @@ public class MyTreksView extends VBox {
                 )
         );
 
+        // =====================================================
+        // PRICE + STATUS
+        // =====================================================
+
         HBox row =
-                new HBox();
+                new HBox(
+                        6
+                );
+
+        row.setAlignment(
+                Pos.CENTER_LEFT
+        );
 
         Label p =
                 OrganizerDashboard.label(
@@ -144,7 +236,13 @@ public class MyTreksView extends VBox {
                 s
         );
 
-        card.getChildren().add(row);
+        card.getChildren().add(
+                row
+        );
+
+        // =====================================================
+        // ACTIONS
+        // =====================================================
 
         HBox actions =
                 new HBox(
@@ -161,12 +259,32 @@ public class MyTreksView extends VBox {
                         "Manage"
                 );
 
+        edit.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        manage.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        HBox.setHgrow(
+                edit,
+                Priority.ALWAYS
+        );
+
+        HBox.setHgrow(
+                manage,
+                Priority.ALWAYS
+        );
+
         actions.getChildren().addAll(
                 edit,
                 manage
         );
 
-        card.getChildren().add(actions);
+        card.getChildren().add(
+                actions
+        );
 
         return card;
     }
