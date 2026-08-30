@@ -1,399 +1,103 @@
 package com.yatracoders.view.brand;
 
+import com.yatracoders.view.Login;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
-import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputControl;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
 
-import java.io.InputStream;
-import java.util.LinkedHashMap;
-import java.util.Map;
+public class BrandDashboard {
 
-public class BrandDashboard extends BorderPane {
+    private Scene scene;
 
     // =========================================================
-    // COLORS
+    // MAIN SCENE
     // =========================================================
 
-    public static final String BG = "#080F0C";
-    public static final String SIDEBAR = "#0B1210";
-    public static final String CARD = "#0D1914";
-    public static final String CARD_2 = "#111C18";
-    public static final String BORDER = "#20372A";
-
-    public static final String GREEN = "#A8D52A";
-    public static final String GREEN_DARK = "#263D0C";
-
-    public static final String ORANGE = "#FF7818";
-    public static final String ORANGE_LIGHT = "#FF9A4D";
-
-    public static final String WHITE = "#F2EAE1";
-    public static final String TEXT = "#F2EAE1";
-    public static final String MUTED = "#A69E95";
-
-    // =========================================================
-    // CONTENT
-    // =========================================================
-
-    private final StackPane content = new StackPane();
-
-    private final Label title = new Label();
-    private final Label subtitle = new Label();
-
-    private final Map<String, Button> navButtons =
-            new LinkedHashMap<>();
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
-    public BrandDashboard() {
-
-        setStyle(
-                "-fx-background-color:" + BG + ";"
-        );
-
-        setLeft(
-                createSidebar()
-        );
-
-        setCenter(
-                createWorkspace()
-        );
-
-        showHome();
-    }
-
-    // =========================================================
-    // SIDEBAR
-    // =========================================================
-
-    private VBox createSidebar() {
-
-        VBox sidebar = new VBox(6);
-
-        sidebar.setPrefWidth(275);
-        sidebar.setMinWidth(275);
-        sidebar.setMaxWidth(275);
-
-        sidebar.setPadding(
-                new Insets(
-                        26,
-                        18,
-                        20,
-                        18
-                )
-        );
-
-        sidebar.setStyle(
-                "-fx-background-color:" + SIDEBAR + ";" +
-                "-fx-border-color:#18251F;" +
-                "-fx-border-width:0 1 0 0;"
-        );
-
-        // =====================================================
-        // LOGO
-        // =====================================================
-
-        StackPane logoBox = new StackPane();
-
-        logoBox.setPrefHeight(72);
-
-        ImageView logo = image(
-                "/assets/images/logo-yt.png",
-                170,
-                58
-        );
-
-        logoBox.getChildren().add(logo);
-
-        sidebar.getChildren().add(logoBox);
-
-        // =====================================================
-        // FIND WORK
-        // =====================================================
-
-        Button findWork = actionButton(
-                "+   Find New Work",
-                ORANGE,
-                Color.WHITE
-        );
-
-        findWork.setPrefHeight(52);
-
-        findWork.setOnAction(
-                e -> showFindOrganizers()
-        );
-
-        sidebar.getChildren().add(
-                padded(
-                        findWork,
-                        8,
-                        10,
-                        24,
-                        10
-                )
-        );
-
-        // =====================================================
-        // SECTION
-        // =====================================================
-
-        Label section = label(
-                "PARTNER",
-                10,
-                "#66736C",
-                true
-        );
-
-        section.setPadding(
-                new Insets(
-                        12,
-                        0,
-                        6,
-                        12
-                )
-        );
-
-        sidebar.getChildren().add(section);
-
-        // =====================================================
-        // NAVIGATION
-        // =====================================================
-
-        addNav(sidebar, "Dashboard", "▦");
-
-        // Brand Profile intentionally removed from sidebar.
-        // Profile is still accessible from profile/top-bar actions.
-
-        addNav(sidebar, "Products", "▣");
-        addNav(sidebar, "Sponsorships", "★");
-        addNav(sidebar, "Find Organizers", "♟");
-        addNav(sidebar, "Find Partners", "◆");
-        addNav(sidebar, "Requests", "✦");
-        addNav(sidebar, "Campaigns", "◈");
-        addNav(sidebar, "Messages", "◉");
-        addNav(sidebar, "Calendar", "◎");
-        addNav(sidebar, "Earnings", "₹");
-        addNav(sidebar, "Reviews", "★");
-        addNav(sidebar, "Analytics", "▥");
-
-        // =====================================================
-        // SPACER
-        // =====================================================
-
-        Region spacer = new Region();
-
-        VBox.setVgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        sidebar.getChildren().add(spacer);
-
-        // =====================================================
-        // SETTINGS
-        // =====================================================
-
-        Button settings = navButton(
-                "⚙",
-                "Settings"
-        );
-
-        navButtons.put(
-                "Settings",
-                settings
-        );
-
-        settings.setOnAction(
-                e -> showSettings()
-        );
-
-        sidebar.getChildren().add(settings);
-
-        // =====================================================
-        // SUPPORT
-        // =====================================================
-
-        Button support = navButton(
-                "?",
-                "Support"
-        );
-
-        navButtons.put(
-                "Support",
-                support
-        );
-
-        support.setOnAction(
-                e -> showSupport()
-        );
-
-        sidebar.getChildren().add(support);
-
-        // =====================================================
-        // LOGOUT
-        // =====================================================
-
-        Button logout = navButton(
-                "↪",
-                "Logout"
-        );
-
-        navButtons.put(
-                "Logout",
-                logout
-        );
-
-        logout.setOnAction(
-                e -> showLogout()
-        );
-
-        sidebar.getChildren().add(logout);
-
-        // =====================================================
-        // FOOTER
-        // =====================================================
-
-        sidebar.getChildren().add(
-                label(
-                        "YatraSetu • Brand Workspace",
-                        10,
-                        "#66736C",
-                        false
-                )
-        );
-
-        return sidebar;
-    }
-
-    // =========================================================
-    // ADD NAV
-    // =========================================================
-
-    private void addNav(
-            VBox sidebar,
-            String text,
-            String icon
+    public Scene getBrandDashboardScene(
+            Runnable callBackScene
     ) {
 
-        Button button = navButton(
-                icon,
-                text
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder();
+
+        sceneHolder.setNavigator(
+                this::navigate
         );
 
-        navButtons.put(
-                text,
-                button
+        BorderPane pageRoot =
+                new BorderPane();
+
+        pageRoot.setStyle(
+                "-fx-background-color:" +
+                Sidebar.BG +
+                ";"
         );
 
-        sidebar.getChildren().add(button);
-    }
+        // =====================================================
+        // SIDEBAR
+        // =====================================================
 
-    // =========================================================
-    // NAV BUTTON
-    // =========================================================
+        Sidebar sidebar =
+                new Sidebar();
 
-    private Button navButton(
-            String icon,
-            String text
-    ) {
-
-        Button button = new Button();
-
-        button.setMaxWidth(
-                Double.MAX_VALUE
+        pageRoot.setLeft(
+                sidebar.createSidebar(
+                        sceneHolder,
+                        "Brand",
+                        "Dashboard"
+                )
         );
 
-        button.setPrefHeight(47);
+        // =====================================================
+        // TOP BAR
+        // =====================================================
 
-        button.setCursor(
-                Cursor.HAND
+        TopBar topBar =
+                new TopBar();
+
+        pageRoot.setTop(
+                topBar.createTopBar(
+                        sceneHolder,
+                        "Brand Dashboard",
+                        "Manage products, campaigns and travel partnerships"
+                )
         );
 
-        HBox row = new HBox(15);
+        // =====================================================
+        // CONTENT
+        // =====================================================
 
-        row.setAlignment(
-                Pos.CENTER_LEFT
-        );
+        ScrollPane scroll =
+                new ScrollPane(
+                        createDashboardContent()
+                );
 
-        Label iconLabel = label(
-                icon,
-                18,
-                MUTED,
+        scroll.setFitToWidth(
                 true
         );
-
-        iconLabel.setMinWidth(28);
-
-        iconLabel.setAlignment(
-                Pos.CENTER
-        );
-
-        Label textLabel = label(
-                text,
-                14,
-                TEXT,
-                true
-        );
-
-        row.getChildren().addAll(
-                iconLabel,
-                textLabel
-        );
-
-        button.setGraphic(row);
-
-        button.setOnAction(
-                e -> navigate(text)
-        );
-
-        applyNavStyle(
-                button,
-                false
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // WORKSPACE
-    // =========================================================
-
-    private Node createWorkspace() {
-
-        BorderPane workspace = new BorderPane();
-
-        workspace.setStyle(
-                "-fx-background-color:" + BG + ";"
-        );
-
-        workspace.setTop(
-                createTopBar()
-        );
-
-        ScrollPane scroll = new ScrollPane(
-                content
-        );
-
-        scroll.setFitToWidth(true);
 
         scroll.setHbarPolicy(
                 ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
+        scroll.setPannable(
+                true
         );
 
         scroll.setStyle(
@@ -402,526 +106,579 @@ public class BrandDashboard extends BorderPane {
                 "-fx-border-color:transparent;"
         );
 
-        workspace.setCenter(scroll);
+        pageRoot.setCenter(
+                scroll
+        );
 
-        return workspace;
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
     // =========================================================
-    // TOP BAR
+    // DASHBOARD CONTENT
     // =========================================================
 
-    private HBox createTopBar() {
+    private VBox createDashboardContent() {
 
-        HBox top = new HBox(18);
+        VBox content =
+                new VBox(20);
 
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        top.setPadding(
+        content.setPadding(
                 new Insets(
                         24,
-                        32,
-                        18,
-                        36
+                        28,
+                        40,
+                        28
                 )
         );
 
-        top.setStyle(
-                "-fx-background-color:" + BG + ";" +
-                "-fx-border-color:#17241F;" +
-                "-fx-border-width:0 0 1 0;"
+        content.setStyle(
+                "-fx-background-color:" +
+                Sidebar.BG +
+                ";"
         );
 
-        VBox heading = new VBox(4);
+        // =====================================================
+        // TITLE
+        // =====================================================
 
-        title.setStyle(
-                "-fx-text-fill:" + TEXT + ";" +
-                "-fx-font-size:22px;" +
-                "-fx-font-weight:bold;"
+        Label title =
+                label(
+                        "Welcome back, Brand 👋",
+                        25,
+                        Sidebar.WHITE,
+                        true
+                );
+
+        Label subtitle =
+                label(
+                        "Manage your marketplace products, travel campaigns and partnerships.",
+                        12,
+                        Sidebar.MUTED,
+                        false
+                );
+
+        // =====================================================
+        // STATS
+        // =====================================================
+
+        GridPane stats =
+                new GridPane();
+
+        stats.setHgap(
+                14
         );
 
-        subtitle.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:13px;"
+        stats.setVgap(
+                14
         );
 
-        heading.getChildren().addAll(
+        stats.add(
+                stat(
+                        "Active Products",
+                        "18",
+                        "Visible in Marketplace"
+                ),
+                0,
+                0
+        );
+
+        stats.add(
+                stat(
+                        "Active Campaigns",
+                        "06",
+                        "Running collaborations"
+                ),
+                1,
+                0
+        );
+
+        stats.add(
+                stat(
+                        "New Orders",
+                        "24",
+                        "Requires attention"
+                ),
+                2,
+                0
+        );
+
+        stats.add(
+                stat(
+                        "Campaign Reach",
+                        "42.8K",
+                        "Across YatraSetu"
+                ),
+                3,
+                0
+        );
+
+        // =====================================================
+        // PRODUCTS SUMMARY
+        // =====================================================
+
+        VBox products =
+                card();
+
+        products.getChildren().addAll(
+
+                label(
+                        "PRODUCT PERFORMANCE",
+                        11,
+                        Sidebar.MUTED,
+                        true
+                ),
+
+                row(
+                        "Trekking Backpack",
+                        "₹2,499",
+                        "32 orders"
+                ),
+
+                row(
+                        "Rain Jacket",
+                        "₹1,899",
+                        "18 orders"
+                ),
+
+                row(
+                        "Camping Essentials Kit",
+                        "₹3,299",
+                        "14 orders"
+                ),
+
+                row(
+                        "Travel Bottle",
+                        "₹599",
+                        "27 orders"
+                )
+        );
+
+        // =====================================================
+        // CAMPAIGN SUMMARY
+        // =====================================================
+
+        VBox campaigns =
+                card();
+
+        campaigns.getChildren().addAll(
+
+                label(
+                        "ACTIVE CAMPAIGNS",
+                        11,
+                        Sidebar.MUTED,
+                        true
+                ),
+
+                row(
+                        "Monsoon Trek Essentials",
+                        "Active",
+                        "Organizer + Partner"
+                ),
+
+                row(
+                        "Weekend Adventure Gear",
+                        "Active",
+                        "Explore promotion"
+                ),
+
+                row(
+                        "Konkan Travel Collection",
+                        "Review",
+                        "Awaiting response"
+                ),
+
+                row(
+                        "Winter Trek Campaign",
+                        "Draft",
+                        "Not published"
+                )
+        );
+
+        // =====================================================
+        // RECENT ACTIVITY
+        // =====================================================
+
+        VBox activity =
+                card();
+
+        activity.getChildren().addAll(
+
+                label(
+                        "RECENT ACTIVITY",
+                        11,
+                        Sidebar.MUTED,
+                        true
+                ),
+
+                activity(
+                        "New marketplace order received",
+                        "Trekking Backpack",
+                        "8 min ago"
+                ),
+
+                activity(
+                        "Organizer replied to campaign discussion",
+                        "Sahyadri Trails",
+                        "24 min ago"
+                ),
+
+                activity(
+                        "Campaign viewed by a partner",
+                        "Monsoon Trek Essentials",
+                        "1 hr ago"
+                ),
+
+                activity(
+                        "Product listing updated",
+                        "Rain Jacket",
+                        "2 hr ago"
+                )
+        );
+
+        // =====================================================
+        // QUICK ACTIONS
+        // =====================================================
+
+        HBox actions =
+                new HBox(10);
+
+        actions.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        Button productsButton =
+                action(
+                        "Products / Campaigns"
+                );
+
+        productsButton.setOnAction(
+                e -> navigate(
+                        "Products / Campaigns"
+                )
+        );
+
+        Button exploreButton =
+                action(
+                        "Explore Orgnizer & Brand"
+                );
+
+        exploreButton.setOnAction(
+                e -> navigate(
+                        "Explore Orgnizer & Brand"
+                )
+        );
+
+        Button chatButton =
+                action(
+                        "Chat"
+                );
+
+        chatButton.setOnAction(
+                e -> navigate(
+                        "Chat"
+                )
+        );
+
+        Button subscriptionButton =
+                action(
+                        "Subscription"
+                );
+
+        subscriptionButton.setOnAction(
+                e -> navigate(
+                        "Subscription"
+                )
+        );
+
+        actions.getChildren().addAll(
+                productsButton,
+                exploreButton,
+                chatButton,
+                subscriptionButton
+        );
+
+        // =====================================================
+        // ADD CONTENT
+        // =====================================================
+
+        content.getChildren().addAll(
                 title,
-                subtitle
+                subtitle,
+                stats,
+                products,
+                campaigns,
+                activity,
+                actions
         );
 
-        Region spacer = new Region();
+        return content;
+    }
+
+    // =========================================================
+    // STAT CARD
+    // =========================================================
+
+    private VBox stat(
+            String title,
+            String value,
+            String note
+    ) {
+
+        VBox box =
+                card();
+
+        box.setPrefWidth(
+                250
+        );
+
+        box.setMinHeight(
+                110
+        );
+
+        box.getChildren().addAll(
+
+                label(
+                        title,
+                        11,
+                        Sidebar.MUTED,
+                        true
+                ),
+
+                label(
+                        value,
+                        24,
+                        Sidebar.WHITE,
+                        true
+                ),
+
+                label(
+                        note,
+                        11,
+                        Sidebar.TEXT,
+                        false
+                )
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // INFO ROW
+    // =========================================================
+
+    private HBox row(
+            String title,
+            String value,
+            String note
+    ) {
+
+        HBox row =
+                new HBox(12);
+
+        row.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        row.setPadding(
+                new Insets(11)
+        );
+
+        row.setStyle(
+                "-fx-background-color:" +
+                Sidebar.BG +
+                ";" +
+                "-fx-background-radius:10;" +
+                "-fx-border-color:" +
+                Sidebar.BORDER +
+                ";" +
+                "-fx-border-radius:10;"
+        );
+
+        Label titleLabel =
+                label(
+                        title,
+                        13,
+                        Sidebar.WHITE,
+                        true
+                );
+
+        Region spacer =
+                new Region();
 
         HBox.setHgrow(
                 spacer,
                 Priority.ALWAYS
         );
 
-        TextField search = new TextField();
-
-        search.setPromptText(
-                "Search services, organizers, brands..."
-        );
-
-        search.setPrefWidth(310);
-        search.setPrefHeight(44);
-
-        styleInput(search);
-
-        Button notification = actionButton(
-                "◔",
-                CARD_2,
-                Color.web(TEXT)
-        );
-
-        notification.setPrefSize(
-                44,
-                44
-        );
-
-        notification.setOnAction(
-                e -> showNotifications()
-        );
-
-        Label avatar = label(
-                "P",
-                14,
-                WHITE,
-                true
-        );
-
-        StackPane avatarBox = new StackPane();
-
-        avatarBox.setPrefSize(
-                42,
-                42
-        );
-
-        avatarBox.setStyle(
-                "-fx-background-color:" +
-                ORANGE +
-                ";" +
-                "-fx-background-radius:50%;"
-        );
-
-        avatarBox.getChildren().add(avatar);
-
-        VBox user = new VBox(
-                1,
+        Label valueLabel =
                 label(
-                        "Partner",
+                        value,
                         12,
-                        TEXT,
+                        Sidebar.ORANGE_LIGHT,
+                        true
+                );
+
+        Label noteLabel =
+                label(
+                        note,
+                        10,
+                        Sidebar.MUTED,
+                        false
+                );
+
+        row.getChildren().addAll(
+                titleLabel,
+                spacer,
+                valueLabel,
+                noteLabel
+        );
+
+        return row;
+    }
+
+    // =========================================================
+    // ACTIVITY ROW
+    // =========================================================
+
+    private HBox activity(
+            String title,
+            String detail,
+            String time
+    ) {
+
+        HBox row =
+                new HBox(12);
+
+        row.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        VBox text =
+                new VBox(3);
+
+        text.getChildren().addAll(
+
+                label(
+                        title,
+                        13,
+                        Sidebar.WHITE,
                         true
                 ),
+
                 label(
-                        "Business",
-                        10,
-                        MUTED,
+                        detail,
+                        11,
+                        Sidebar.MUTED,
                         false
                 )
         );
 
-        HBox profile = new HBox(
-                9,
-                avatarBox,
-                user
-        );
+        Region spacer =
+                new Region();
 
-        profile.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        profile.setCursor(
-                Cursor.HAND
-        );
-
-        profile.setOnMouseClicked(
-                e -> showProfile()
-        );
-
-        top.getChildren().addAll(
-                heading,
+        HBox.setHgrow(
                 spacer,
-                search,
-                notification,
-                profile
+                Priority.ALWAYS
         );
 
-        return top;
+        row.getChildren().addAll(
+                text,
+                spacer,
+                label(
+                        time,
+                        10,
+                        Sidebar.MUTED,
+                        false
+                )
+        );
+
+        return row;
     }
 
     // =========================================================
-    // NAVIGATION
+    // CARD
     // =========================================================
 
-    private void navigate(
-            String page
+    private VBox card() {
+
+        VBox box =
+                new VBox(10);
+
+        box.setPadding(
+                new Insets(18)
+        );
+
+        box.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        box.setStyle(
+                "-fx-background-color:" +
+                Sidebar.CARD +
+                ";" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:" +
+                Sidebar.BORDER +
+                ";" +
+                "-fx-border-radius:16;"
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // ACTION BUTTON
+    // =========================================================
+
+    private Button action(
+            String text
     ) {
 
-        switch (page) {
+        Button button =
+                new Button(text);
 
-            case "Dashboard":
-                showHome();
-                break;
-
-            case "Products":
-                showProducts();
-                break;
-
-            case "Sponsorships":
-                showSponsorships();
-                break;
-
-            case "Find Organizers":
-                showFindOrganizers();
-                break;
-
-            case "Find Partners":
-                showFindPartners();
-                break;
-
-            case "Requests":
-                showRequests();
-                break;
-
-            case "Campaigns":
-                showCampaigns();
-                break;
-
-            case "Messages":
-                showMessages();
-                break;
-
-            case "Calendar":
-                showCalendar();
-                break;
-
-            case "Earnings":
-                showEarnings();
-                break;
-
-            case "Reviews":
-                showReviews();
-                break;
-
-            case "Analytics":
-                showAnalytics();
-                break;
-
-            case "Settings":
-                showSettings();
-                break;
-
-            case "Support":
-                showSupport();
-                break;
-
-            case "Logout":
-                showLogout();
-                break;
-
-            default:
-                showHome();
-                break;
-        }
-    }
-
-    // =========================================================
-    // PAGES
-    // =========================================================
-
-    public void showHome() {
-
-        setPage(
-                "Dashboard",
-                "Manage your brand, products, sponsorships and campaigns.",
-                new BrandHomeView(this)
-        );
-    }
-
-    public void showProfile() {
-
-        setPage(
-                "Brand Profile",
-                "Manage your brand information, image and business details.",
-                new BrandProfileView(this)
-        );
-    }
-
-    public void showProducts() {
-
-        setPage(
-                "Products",
-                "Manage products and brand offerings shown to travelers.",
-                new BrandProductsView(this)
-        );
-    }
-
-    public void showSponsorships() {
-
-        setPage(
-                "Sponsorships",
-                "Create and manage sponsorship opportunities for organizers.",
-                new BrandSponsorshipView(this)
-        );
-    }
-
-    public void showFindOrganizers() {
-
-        setPage(
-                "Find Organizers",
-                "Discover organizers and approach them for sponsorship opportunities.",
-                new BrandFindOrganizersView(this)
-        );
-    }
-
-    public void showFindPartners() {
-
-        setPage(
-                "Find Partners",
-                "Find professional partners for your brand services and campaigns.",
-                new BrandFindPartnersView(this)
-        );
-    }
-
-    public void showRequests() {
-
-        setPage(
-                "Requests",
-                "Manage organizer sponsorship requests and partner service requests.",
-                new BrandRequestView(this)
-        );
-    }
-
-    public void showCampaigns() {
-
-        setPage(
-                "Campaigns",
-                "Manage active, upcoming and completed brand campaigns.",
-                new BrandCampaignView(this)
-        );
-    }
-
-    public void showMessages() {
-
-        setPage(
-                "Messages",
-                "Chat with organizers, partners and other business contacts.",
-                new BrandMessagesView(this)
-        );
-    }
-
-    public void showCalendar() {
-
-        setPage(
-                "Calendar",
-                "Manage campaign schedules, meetings and important deadlines.",
-                new BrandCalendarView(this)
-        );
-    }
-
-    public void showEarnings() {
-
-        setPage(
-                "Earnings",
-                "Track sponsorship income, expenses, payouts and financial activity.",
-                new BrandEarningView(this)
-        );
-    }
-
-    public void showPayment() {
-
-        title.setText("Payment");
-        subtitle.setText(
-                "Manage your payments, payouts and payment history."
+        button.setPrefHeight(
+                42
         );
 
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new BrandPaymentView(this)
-        );
-    }
-
-    public void showPaymentSettings() {
-
-        title.setText("Payment Settings");
-        subtitle.setText(
-                "Manage your bank account and UPI payment details."
+        button.setStyle(
+                "-fx-background-color:" +
+                Sidebar.ORANGE +
+                ";" +
+                "-fx-text-fill:white;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:10;" +
+                "-fx-padding:8 16;" +
+                "-fx-cursor:hand;"
         );
 
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new BrandPaymentSettingsView(this)
-        );
-    }
-
-    public void showReviews() {
-
-        setPage(
-                "Reviews",
-                "View feedback and ratings from organizers and partners.",
-                new BrandReviewView(this)
-        );
-    }
-
-    public void showAnalytics() {
-
-        setPage(
-                "Analytics",
-                "Track sponsorship, campaign and brand performance.",
-                new BrandAnalyticsView(this)
-        );
-    }
-
-    public void showNotifications() {
-
-        title.setText("Notifications");
-        subtitle.setText(
-                "Recent brand requests, campaigns and account activity."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new BrandNotificationView(this)
-        );
-    }
-
-    public void showSettings() {
-
-        setPage(
-                "Settings",
-                "Manage your brand account and workspace settings.",
-                new BrandSettingsView(this)
-        );
-    }
-
-    public void showSupport() {
-
-        title.setText("Support");
-        subtitle.setText(
-                "Get help from YatraSetu support."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new BrandSupportView(this)
-        );
-    }
-
-    public void showLogout() {
-
-        title.setText("Logout");
-        subtitle.setText(
-                "Sign out from your brand account."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new BrandLogoutView(this)
-        );
-    }
-
-    // =========================================================
-    // SET PAGE
-    // =========================================================
-
-    private void setPage(
-            String page,
-            String sub,
-            Node view
-    ) {
-
-        title.setText(page);
-        subtitle.setText(sub);
-
-        for (
-                Map.Entry<String, Button> entry :
-                navButtons.entrySet()
-        ) {
-
-            boolean active =
-                    entry.getKey().equals(page);
-
-            applyNavStyle(
-                    entry.getValue(),
-                    active
-            );
-        }
-
-        content.getChildren().setAll(view);
-    }
-
-    // =========================================================
-    // CLEAR NAV
-    // =========================================================
-
-    private void clearNavSelection() {
-
-        for (Button button : navButtons.values()) {
-
-            applyNavStyle(
-                    button,
-                    false
-            );
-        }
-    }
-
-    // =========================================================
-    // NAV STYLE
-    // =========================================================
-
-    private void applyNavStyle(
-            Button button,
-            boolean active
-    ) {
-
-        if (active) {
-
-            button.setStyle(
-                    "-fx-background-color:" +
-                    ORANGE +
-                    ";" +
-                    "-fx-background-radius:10;" +
-                    "-fx-border-color:" +
-                    ORANGE_LIGHT +
-                    ";" +
-                    "-fx-border-width:0 4 0 0;" +
-                    "-fx-border-radius:10;" +
-                    "-fx-cursor:hand;"
-            );
-
-        } else {
-
-            button.setStyle(
-                    "-fx-background-color:transparent;" +
-                    "-fx-background-radius:10;" +
-                    "-fx-border-color:transparent;" +
-                    "-fx-border-width:0;" +
-                    "-fx-cursor:hand;"
-            );
-        }
+        return button;
     }
 
     // =========================================================
     // LABEL
     // =========================================================
 
-    public static Label label(
+    private Label label(
             String text,
             double size,
             String color,
             boolean bold
     ) {
 
-        Label label = new Label(text);
+        Label label =
+                new Label(text);
+
+        label.setWrapText(
+                true
+        );
 
         label.setStyle(
                 "-fx-text-fill:" +
@@ -930,310 +687,144 @@ public class BrandDashboard extends BorderPane {
                 "-fx-font-size:" +
                 size +
                 "px;" +
+                "-fx-font-weight:" +
                 (
                         bold
-                                ? "-fx-font-weight:bold;"
-                                : ""
-                )
+                                ? "bold"
+                                : "normal"
+                ) +
+                ";"
         );
-
-        label.setWrapText(true);
 
         return label;
     }
 
     // =========================================================
-    // PAGE
+    // NAVIGATION
     // =========================================================
 
-    public static VBox page() {
-
-        VBox root = new VBox(18);
-
-        root.setPadding(
-                new Insets(
-                        24,
-                        32,
-                        80,
-                        36
-                )
-        );
-
-        return root;
-    }
-
-    // =========================================================
-    // CARD
-    // =========================================================
-
-    public static VBox card() {
-
-        VBox box = new VBox(14);
-
-        box.setPadding(
-                new Insets(18)
-        );
-
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:18;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:18;"
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // PRIMARY BUTTON
-    // =========================================================
-
-    public static Button primaryButton(
-            String text
+    private void navigate(
+            String key
     ) {
 
-        return actionButton(
-                text,
-                ORANGE,
-                Color.WHITE
-        );
-    }
-
-    // =========================================================
-    // OUTLINE BUTTON
-    // =========================================================
-
-    public static Button outlineButton(
-            String text
-    ) {
-
-        Button button = new Button(text);
-
-        button.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-text-fill:" + ORANGE + ";" +
-                "-fx-border-color:" + ORANGE + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // ACTION BUTTON
-    // =========================================================
-
-    public static Button actionButton(
-            String text,
-            String background,
-            Color foreground
-    ) {
-
-        Button button = new Button(text);
-
-        button.setStyle(
-                "-fx-background-color:" +
-                background +
-                ";" +
-                "-fx-text-fill:" +
-                colorString(foreground) +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // STAT CARD
-    // =========================================================
-
-    public static VBox statCard(
-            String title,
-            String value,
-            String sub
-    ) {
-
-        VBox c = card();
-
-        c.setPrefWidth(210);
-
-        c.getChildren().addAll(
-
-                label(
-                        title,
-                        10,
-                        MUTED,
-                        true
-                ),
-
-                label(
-                        value,
-                        28,
-                        TEXT,
-                        true
-                ),
-
-                label(
-                        sub,
-                        11,
-                        MUTED,
-                        false
-                )
-        );
-
-        return c;
-    }
-
-    // =========================================================
-    // SECTION TITLE
-    // =========================================================
-
-    public static VBox sectionTitle(
-            String title,
-            String sub
-    ) {
-
-        return new VBox(
-                4,
-
-                label(
-                        title,
-                        21,
-                        TEXT,
-                        true
-                ),
-
-                label(
-                        sub,
-                        12,
-                        MUTED,
-                        false
-                )
-        );
-    }
-
-    // =========================================================
-    // IMAGE
-    // =========================================================
-
-    public static ImageView image(
-            String path,
-            double width,
-            double height
-    ) {
-
-        InputStream input =
-                BrandDashboard.class
-                        .getResourceAsStream(path);
-
-        if (input == null) {
-            return new ImageView();
+        if (Login.homeStage == null) {
+            return;
         }
 
-        Image image = new Image(input);
+        switch (key) {
 
-        ImageView view = new ImageView(image);
+            case "Dashboard" -> {
 
-        view.setFitWidth(width);
-        view.setFitHeight(height);
+                // Already on dashboard
+            }
 
-        view.setPreserveRatio(true);
-        view.setSmooth(true);
+            case "Products / Campaigns" -> {
 
-        return view;
-    }
-
-    // =========================================================
-    // INPUT STYLE
-    // =========================================================
-
-    public static String inputStyle() {
-
-        return
-                "-fx-background-color:" +
-                CARD_2 +
-                ";" +
-                "-fx-text-fill:" +
-                TEXT +
-                ";" +
-                "-fx-prompt-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:12;" +
-                "-fx-background-radius:12;" +
-                "-fx-padding:10 13;";
-    }
-
-    private void styleInput(
-            TextInputControl input
-    ) {
-
-        input.setStyle(
-                inputStyle()
-        );
-    }
-
-    // =========================================================
-    // COLOR
-    // =========================================================
-
-    private static String colorString(
-            Color color
-    ) {
-
-        return color
-                .toString()
-                .replace(
-                        "0x",
-                        "#"
+                Login.homeStage.setScene(
+                        new BrandProductsCampaignsView()
+                                .getBrandProductsCampaignsViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
                 );
+            }
+
+           case "Explore Orgnizer & Brand" -> {
+
+                Login.homeStage.setScene(
+                        new BrandExploreOrganizersPartners()
+                                .getBrandExploreScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+            }
+
+            case "Chat" -> {
+
+                Login.homeStage.setScene(
+                        new BrandChatView()
+                                .getBrandChatViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+            }
+
+            case "Subscription" -> {
+
+                Login.homeStage.setScene(
+                        new BrandSubscriptionView()
+                                .getBrandSubscriptionViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+            }
+
+            case "Support" -> {
+
+                Login.homeStage.setScene(
+                        new BrandSupportView()
+                                .getSupportViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+            }
+
+            case "Profile" -> {
+
+                Login.homeStage.setScene(
+                        new BrandProfileView()
+                                .getBrandProfileViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+            }
+
+            case "Notification" -> {
+
+                Login.homeStage.setScene(
+                        new BrandNotificationView()
+                                .getBrandNotificationViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+            }
+
+            case "Logout" -> {
+
+                  Login.logout();
+
+            }
+
+            default -> System.out.println(
+                    "Unknown Brand navigation key: " +
+                    key
+            );
+        }
     }
 
     // =========================================================
-    // PADDING
+    // BACK
     // =========================================================
 
-    private static VBox padded(
-            Node node,
-            double top,
-            double right,
-            double bottom,
-            double left
+    public void back(
+            Runnable callBackScene
     ) {
 
-        VBox box = new VBox(node);
-
-        box.setPadding(
-                new Insets(
-                        top,
-                        right,
-                        bottom,
-                        left
-                )
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // CLOSE TOP OVERLAY
-    // =========================================================
-
-    public void closeTopOverlay() {
-
-        showHome();
+        if (callBackScene != null) {
+            callBackScene.run();
+        }
     }
 }

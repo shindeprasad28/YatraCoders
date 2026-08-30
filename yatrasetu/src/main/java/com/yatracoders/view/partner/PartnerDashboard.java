@@ -1,413 +1,96 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.view.Login;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
-import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextInputControl;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.stage.FileChooser;
 
-import java.io.File;
-import java.io.InputStream;
-import java.util.LinkedHashMap;
-import java.util.Map;
+public class PartnerDashboard {
 
-public class PartnerDashboard extends BorderPane {
+    private Scene scene;
 
-    // =========================================================
-    // COLORS
-    // =========================================================
+    private final DemoAuthStore.User currentUser;
 
-    public static final String BG = "#080F0C";
-    public static final String SIDEBAR = "#0B1210";
-    public static final String CARD = "#0D1914";
-    public static final String CARD_2 = "#111C18";
-    public static final String BORDER = "#20372A";
+    private final String partnerName;
 
-    public static final String GREEN = "#A8D52A";
-    public static final String GREEN_DARK = "#263D0C";
+    public PartnerDashboard(String string) {
 
-    public static final String ORANGE = "#FF7818";
-    public static final String ORANGE_LIGHT = "#FF9A4D";
+        currentUser = Login.getCurrentUser();
 
-    public static final String WHITE = "#F2EAE1";
-    public static final String TEXT = "#F2EAE1";
-    public static final String MUTED = "#A69E95";
+        if (
+                currentUser != null
+                        && currentUser.getDisplayName() != null
+                        && !currentUser.getDisplayName().trim().isEmpty()
+        ) {
 
-    // =========================================================
-    // CONTENT
-    // =========================================================
+            partnerName =
+                    currentUser.getDisplayName().trim();
 
-    private final StackPane content = new StackPane();
+        } else {
 
-    private final Label title = new Label();
-    private final Label subtitle = new Label();
-
-    private final Map<String, Button> navButtons =
-            new LinkedHashMap<>();
-
-    // =========================================================
-    // SHARED PROFILE IMAGE
-    // =========================================================
-
-    /*
-     * IMPORTANT:
-     * Top Bar आणि Profile Page दोन्ही हीच Image वापरतील.
-     */
-    private Image profileImage;
-
-    /*
-     * Top Bar मधला ImageView.
-     * Upload केल्यावर हा update होईल.
-     */
-    private ImageView topProfileImage;
-
-    /*
-     * Default avatar.
-     */
-    private StackPane topAvatarBox;
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
-    public PartnerDashboard() {
-
-        setStyle(
-                "-fx-background-color:" + BG + ";"
-        );
-
-        setLeft(
-                createSidebar()
-        );
-
-        setCenter(
-                createWorkspace()
-        );
-
-        showHome();
+            partnerName = "Partner";
+        }
     }
 
     // =========================================================
-    // SIDEBAR
+    // SCENE
     // =========================================================
 
-    private VBox createSidebar() {
-
-        VBox sidebar = new VBox(6);
-
-        sidebar.setPrefWidth(275);
-        sidebar.setMinWidth(275);
-        sidebar.setMaxWidth(275);
-
-        sidebar.setPadding(
-                new Insets(
-                        26,
-                        18,
-                        20,
-                        18
-                )
-        );
-
-        sidebar.setStyle(
-                "-fx-background-color:" + SIDEBAR + ";" +
-                "-fx-border-color:#18251F;" +
-                "-fx-border-width:0 1 0 0;"
-        );
-
-        // =====================================================
-        // LOGO
-        // =====================================================
-
-        StackPane logoBox = new StackPane();
-
-        logoBox.setPrefHeight(72);
-
-        ImageView logo = image(
-                "/assets/images/logo-yt.png",
-                170,
-                58
-        );
-
-        logoBox.getChildren().add(logo);
-
-        sidebar.getChildren().add(logoBox);
-
-        // =====================================================
-        // FIND WORK
-        // =====================================================
-
-        Button findWork = actionButton(
-                "+   Find New Work",
-                ORANGE,
-                Color.WHITE
-        );
-
-        findWork.setPrefHeight(52);
-
-        findWork.setOnAction(
-                e -> showFindOrganizers()
-        );
-
-        sidebar.getChildren().add(
-                padded(
-                        findWork,
-                        8,
-                        10,
-                        24,
-                        10
-                )
-        );
-
-        // =====================================================
-        // SECTION
-        // =====================================================
-
-        Label section = label(
-                "PARTNER",
-                10,
-                "#66736C",
-                true
-        );
-
-        section.setPadding(
-                new Insets(
-                        12,
-                        0,
-                        6,
-                        12
-                )
-        );
-
-        sidebar.getChildren().add(section);
-
-        // =====================================================
-        // NAVIGATION
-        // =====================================================
-
-        addNav(sidebar, "Dashboard", "▦");
-        addNav(sidebar, "My Services", "◆");
-        addNav(sidebar, "Portfolio", "▣");
-        addNav(sidebar, "Find Organizers", "♟");
-        addNav(sidebar, "Find Brands", "◆");
-        addNav(sidebar, "Requests", "✦");
-        addNav(sidebar, "Projects", "◈");
-        addNav(sidebar, "Messages", "◉");
-        addNav(sidebar, "Calendar", "◎");
-        addNav(sidebar, "Earnings", "₹");
-        addNav(sidebar, "Reviews", "★");
-        addNav(sidebar, "Analytics", "▥");
-
-        // =====================================================
-        // SPACER
-        // =====================================================
-
-        Region spacer = new Region();
-
-        VBox.setVgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        sidebar.getChildren().add(spacer);
-
-        // =====================================================
-        // SETTINGS
-        // =====================================================
-
-        Button settings = navButton(
-                "⚙",
-                "Settings"
-        );
-
-        navButtons.put(
-                "Settings",
-                settings
-        );
-
-        settings.setOnAction(
-                e -> showSettings()
-        );
-
-        sidebar.getChildren().add(settings);
-
-        // =====================================================
-        // SUPPORT
-        // =====================================================
-
-        Button support = navButton(
-                "?",
-                "Support"
-        );
-
-        navButtons.put(
-                "Support",
-                support
-        );
-
-        support.setOnAction(
-                e -> showSupport()
-        );
-
-        sidebar.getChildren().add(support);
-
-        // =====================================================
-        // LOGOUT
-        // =====================================================
-
-        Button logout = navButton(
-                "↪",
-                "Logout"
-        );
-
-        navButtons.put(
-                "Logout",
-                logout
-        );
-
-        logout.setOnAction(
-                e -> showLogout()
-        );
-
-        sidebar.getChildren().add(logout);
-
-        // =====================================================
-        // FOOTER
-        // =====================================================
-
-        sidebar.getChildren().add(
-                label(
-                        "YatraSetu • Partner Workspace",
-                        10,
-                        "#66736C",
-                        false
-                )
-        );
-
-        return sidebar;
-    }
-
-    // =========================================================
-    // ADD NAV
-    // =========================================================
-
-    private void addNav(
-            VBox sidebar,
-            String text,
-            String icon
+    public Scene getPartnerDashboardScene(
+            Runnable callback
     ) {
 
-        Button button = navButton(
-                icon,
-                text
+        Sidebar.SceneHolder holder =
+                new Sidebar.SceneHolder();
+
+        holder.setNavigator(
+                this::navigate
         );
 
-        navButtons.put(
-                text,
-                button
+        BorderPane root =
+                new BorderPane();
+
+        root.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.BG
+                        + ";"
         );
 
-        sidebar.getChildren().add(button);
-    }
-
-    // =========================================================
-    // NAV BUTTON
-    // =========================================================
-
-    private Button navButton(
-            String icon,
-            String text
-    ) {
-
-        Button button = new Button();
-
-        button.setMaxWidth(
-                Double.MAX_VALUE
+        root.setLeft(
+                new Sidebar()
+                        .createSidebar(
+                                holder,
+                                "Partner",
+                                "Dashboard"
+                        )
         );
 
-        button.setPrefHeight(47);
-
-        button.setCursor(
-                Cursor.HAND
+        root.setTop(
+                new TopBar()
+                        .createTopBar(
+                                holder,
+                                "Dashboard",
+                                "Welcome, " + partnerName
+                        )
         );
 
-        HBox row = new HBox(15);
-
-        row.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label iconLabel = label(
-                icon,
-                18,
-                MUTED,
-                true
-        );
-
-        iconLabel.setMinWidth(28);
-
-        iconLabel.setAlignment(
-                Pos.CENTER
-        );
-
-        Label textLabel = label(
-                text,
-                14,
-                TEXT,
-                true
-        );
-
-        row.getChildren().addAll(
-                iconLabel,
-                textLabel
-        );
-
-        button.setGraphic(row);
-
-        button.setOnAction(
-                e -> navigate(text)
-        );
-
-        applyNavStyle(
-                button,
-                false
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // WORKSPACE
-    // =========================================================
-
-    private Node createWorkspace() {
-
-        BorderPane workspace = new BorderPane();
-
-        workspace.setStyle(
-                "-fx-background-color:" + BG + ";"
-        );
-
-        workspace.setTop(
-                createTopBar()
-        );
-
-        ScrollPane scroll = new ScrollPane(
-                content
-        );
+        ScrollPane scroll =
+                new ScrollPane(
+                        createDashboardContent()
+                );
 
         scroll.setFitToWidth(true);
 
@@ -415,1078 +98,573 @@ public class PartnerDashboard extends BorderPane {
                 ScrollPane.ScrollBarPolicy.NEVER
         );
 
-        scroll.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background:transparent;" +
-                "-fx-border-color:transparent;"
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
         );
 
-        workspace.setCenter(scroll);
+        scroll.setPannable(true);
 
-        return workspace;
+        scroll.setStyle(
+                "-fx-background-color:transparent;"
+                        + "-fx-background:transparent;"
+                        + "-fx-border-color:transparent;"
+        );
+
+        root.setCenter(scroll);
+
+        scene =
+                new Scene(
+                        root,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
     // =========================================================
-    // TOP BAR
+    // CONTENT
     // =========================================================
 
-    private HBox createTopBar() {
+    private VBox createDashboardContent() {
 
-        HBox top = new HBox(18);
+        int totalServices =
+                PartnerServicesView.getTotalServices();
 
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
+        int activeServices =
+                PartnerServicesView.getActiveServices();
 
-        top.setPadding(
+        int inactiveServices =
+                PartnerServicesView.getInactiveServices();
+
+        VBox content =
+                new VBox(20);
+
+        content.setPadding(
                 new Insets(
                         24,
-                        32,
-                        18,
-                        36
+                        28,
+                        40,
+                        28
                 )
         );
 
-        top.setStyle(
-                "-fx-background-color:" + BG + ";" +
-                "-fx-border-color:#17241F;" +
-                "-fx-border-width:0 0 1 0;"
+        content.setFillWidth(true);
+
+        content.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.BG
+                        + ";"
         );
 
-        VBox heading = new VBox(4);
+        // =====================================================
+        // WELCOME
+        // =====================================================
 
-        title.setStyle(
-                "-fx-text-fill:" + TEXT + ";" +
-                "-fx-font-size:22px;" +
-                "-fx-font-weight:bold;"
+        VBox welcomeBox =
+                new VBox(5);
+
+        welcomeBox.getChildren().addAll(
+
+                label(
+                        "Welcome back, " + partnerName,
+                        26,
+                        Sidebar.WHITE,
+                        true
+                ),
+
+                label(
+                        "Manage your services and grow your travel business partnerships.",
+                        12,
+                        Sidebar.MUTED,
+                        false
+                )
         );
 
-        subtitle.setStyle(
-                "-fx-text-fill:" + MUTED + ";" +
-                "-fx-font-size:13px;"
+        // =====================================================
+        // PARTNER PROFILE SUMMARY
+        // =====================================================
+
+        VBox identityCard =
+                card();
+
+        HBox identity =
+                new HBox(15);
+
+        identity.setAlignment(
+                Pos.CENTER_LEFT
         );
 
-        heading.getChildren().addAll(
-                title,
-                subtitle
+        Label avatar =
+                new Label(
+                        getInitials(
+                                partnerName
+                        )
+                );
+
+        avatar.setPrefSize(
+                58,
+                58
         );
 
-        Region spacer = new Region();
+        avatar.setAlignment(
+                Pos.CENTER
+        );
+
+        avatar.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.ORANGE
+                        + ";"
+                        + "-fx-text-fill:white;"
+                        + "-fx-font-size:19px;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-background-radius:30;"
+        );
+
+        VBox partnerInfo =
+                new VBox(5);
+
+        String email =
+                currentUser != null
+                        && currentUser.getEmail() != null
+                        ? currentUser.getEmail()
+                        : "";
+
+        partnerInfo.getChildren().addAll(
+
+                label(
+                        partnerName,
+                        18,
+                        Sidebar.WHITE,
+                        true
+                ),
+
+                label(
+                        "Partner Account",
+                        11,
+                        Sidebar.GREEN,
+                        true
+                ),
+
+                label(
+                        email,
+                        11,
+                        Sidebar.MUTED,
+                        false
+                )
+        );
+
+        Region spacer =
+                new Region();
 
         HBox.setHgrow(
                 spacer,
                 Priority.ALWAYS
         );
 
-        // =====================================================
-        // SEARCH
-        // =====================================================
+        Button profileButton =
+                actionButton(
+                        "View Profile"
+                );
 
-        TextField search = new TextField();
-
-        search.setPromptText(
-                "Search services, organizers, brands..."
+        profileButton.setOnAction(
+                e -> navigate(
+                        "Profile"
+                )
         );
 
-        search.setPrefWidth(310);
-        search.setPrefHeight(44);
-
-        styleInput(search);
-
-        // =====================================================
-        // NOTIFICATION
-        // =====================================================
-
-        Button notification = actionButton(
-                "◔",
-                CARD_2,
-                Color.web(TEXT)
+        identity.getChildren().addAll(
+                avatar,
+                partnerInfo,
+                spacer,
+                profileButton
         );
 
-        notification.setPrefSize(
-                44,
-                44
-        );
-
-        notification.setOnAction(
-                e -> showNotifications()
+        identityCard.getChildren().add(
+                identity
         );
 
         // =====================================================
-        // PROFILE
+        // SERVICE STATS
         // =====================================================
 
-        topAvatarBox = new StackPane();
+        Label statsTitle =
+                label(
+                        "SERVICE OVERVIEW",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                );
 
-        topAvatarBox.setPrefSize(
-                42,
-                42
+        GridPane stats =
+                new GridPane();
+
+        stats.setHgap(14);
+        stats.setVgap(14);
+
+        VBox totalCard =
+                statCard(
+                        "Total Services",
+                        String.valueOf(
+                                totalServices
+                        ),
+                        "All your services"
+                );
+
+        VBox activeCard =
+                statCard(
+                        "Active Services",
+                        String.valueOf(
+                                activeServices
+                        ),
+                        "Currently available"
+                );
+
+        VBox inactiveCard =
+                statCard(
+                        "Inactive Services",
+                        String.valueOf(
+                                inactiveServices
+                        ),
+                        "Currently unavailable"
+                );
+
+        VBox serviceStatusCard =
+                statCard(
+                        "Service Status",
+                        totalServices == 0
+                                ? "New"
+                                : activeServices > 0
+                                ? "Live"
+                                : "Inactive",
+                        totalServices == 0
+                                ? "Add your first service"
+                                : "Manage your offerings"
+                );
+
+        stats.add(
+                totalCard,
+                0,
+                0
         );
 
-        topAvatarBox.setMinSize(
-                42,
-                42
+        stats.add(
+                activeCard,
+                1,
+                0
         );
 
-        topAvatarBox.setMaxSize(
-                42,
-                42
+        stats.add(
+                inactiveCard,
+                2,
+                0
         );
 
-        topAvatarBox.setStyle(
-                "-fx-background-color:" +
-                ORANGE +
-                ";" +
-                "-fx-background-radius:50%;"
+        stats.add(
+                serviceStatusCard,
+                3,
+                0
         );
 
-        /*
-         * Default avatar letter.
-         */
-        Label defaultAvatar = label(
-                "A",
-                14,
-                WHITE,
-                true
-        );
+        for (
+                int i = 0;
+                i < 4;
+                i++
+        ) {
 
-        topAvatarBox.getChildren().add(
-                defaultAvatar
-        );
-
-        /*
-         * जर आधी profile image set असेल
-         * तर Top Bar ला लगेच दाखव.
-         */
-        if (profileImage != null) {
-            updateTopProfileImage();
+            GridPane.setHgrow(
+                    stats.getChildren().get(i),
+                    Priority.ALWAYS
+            );
         }
 
-        VBox user = new VBox(
-                1,
+        // =====================================================
+        // MY SERVICES
+        // =====================================================
+
+        VBox servicesCard =
+                card();
+
+        HBox servicesHeader =
+                new HBox();
+
+        servicesHeader.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        VBox servicesText =
+                new VBox(5);
+
+        servicesText.getChildren().addAll(
+
                 label(
-                        "Partner",
+                        "MY SERVICES",
                         12,
-                        TEXT,
+                        Sidebar.MUTED,
                         true
                 ),
+
                 label(
-                        "Freelancer",
-                        10,
-                        MUTED,
+                        totalServices == 0
+                                ? "You have not added any services yet. Create your first travel service."
+                                : "You currently manage "
+                                + totalServices
+                                + " service"
+                                + (
+                                totalServices == 1
+                                        ? "."
+                                        : "s."
+                        ),
+                        13,
+                        Sidebar.TEXT,
                         false
                 )
         );
 
-        HBox profile = new HBox(
-                9,
-                topAvatarBox,
-                user
+        Region servicesSpacer =
+                new Region();
+
+        HBox.setHgrow(
+                servicesSpacer,
+                Priority.ALWAYS
         );
 
-        profile.setAlignment(
+        Button manageServices =
+                actionButton(
+                        totalServices == 0
+                                ? "Add Service"
+                                : "Manage Services"
+                );
+
+        manageServices.setOnAction(
+                e -> navigate(
+                        "Services"
+                )
+        );
+
+        servicesHeader.getChildren().addAll(
+                servicesText,
+                servicesSpacer,
+                manageServices
+        );
+
+        servicesCard.getChildren().add(
+                servicesHeader
+        );
+
+        // =====================================================
+        // PARTNERSHIP EXPLORATION
+        // =====================================================
+
+        VBox exploreCard =
+                card();
+
+        HBox exploreHeader =
+                new HBox();
+
+        exploreHeader.setAlignment(
                 Pos.CENTER_LEFT
         );
 
-        profile.setCursor(
-                Cursor.HAND
-        );
+        VBox exploreText =
+                new VBox(5);
 
-        profile.setOnMouseClicked(
-                e -> showProfile()
-        );
+        exploreText.getChildren().addAll(
 
-        top.getChildren().addAll(
-                heading,
-                spacer,
-                search,
-                notification,
-                profile
-        );
+                label(
+                        "EXPLORE OPPORTUNITIES",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                ),
 
-        return top;
-    }
-
-    // =========================================================
-    // PROFILE IMAGE GETTER
-    // =========================================================
-
-    public Image getProfileImage() {
-        return profileImage;
-    }
-
-    // =========================================================
-    // PROFILE IMAGE SETTER
-    // =========================================================
-
-    public void setProfileImage(Image image) {
-
-        this.profileImage = image;
-
-        updateTopProfileImage();
-    }
-
-    // =========================================================
-    // UPDATE TOP BAR PROFILE IMAGE
-    // =========================================================
-
-    private void updateTopProfileImage() {
-
-        if (topAvatarBox == null) {
-            return;
-        }
-
-        if (profileImage == null) {
-            return;
-        }
-
-        topProfileImage = new ImageView(
-                profileImage
-        );
-
-        topProfileImage.setFitWidth(42);
-        topProfileImage.setFitHeight(42);
-
-        topProfileImage.setPreserveRatio(false);
-
-        /*
-         * Circle clip.
-         */
-        javafx.scene.shape.Circle clip =
-                new javafx.scene.shape.Circle(
-                        21,
-                        21,
-                        21
-                );
-
-        topProfileImage.setClip(clip);
-
-        topAvatarBox.getChildren().clear();
-
-        topAvatarBox.getChildren().add(
-                topProfileImage
-        );
-    }
-
-    // =========================================================
-    // OPEN PROFILE IMAGE CHOOSER
-    // =========================================================
-
-    public void chooseProfileImage() {
-
-        FileChooser chooser =
-                new FileChooser();
-
-        chooser.setTitle(
-                "Choose Profile Image"
-        );
-
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter(
-                        "Image Files",
-                        "*.png",
-                        "*.jpg",
-                        "*.jpeg",
-                        "*.webp"
+                label(
+                        "Discover organizers and brands and explore potential collaboration opportunities.",
+                        13,
+                        Sidebar.TEXT,
+                        false
                 )
         );
 
-        File file =
-                chooser.showOpenDialog(
-                        getScene() == null
-                                ? null
-                                : getScene().getWindow()
+        Region exploreSpacer =
+                new Region();
+
+        HBox.setHgrow(
+                exploreSpacer,
+                Priority.ALWAYS
+        );
+
+        Button exploreButton =
+                actionButton(
+                        "Explore"
                 );
 
-        if (file == null) {
-            return;
-        }
-
-        Image image =
-                new Image(
-                        file.toURI().toString()
-                );
-
-        setProfileImage(image);
-
-        /*
-         * Profile page open असेल तर refresh कर.
-         */
-        if (content.getChildren().size() > 0) {
-
-            Node current =
-                    content.getChildren().get(0);
-
-            if (current instanceof PartnerProfileView) {
-
-                ((PartnerProfileView) current)
-                        .refreshProfileImage();
-            }
-        }
-    }
-
-    // =========================================================
-    // NAVIGATION
-    // =========================================================
-
-    private void navigate(String page) {
-
-        switch (page) {
-
-            case "Dashboard":
-                showHome();
-                break;
-
-            case "My Services":
-                showServices();
-                break;
-
-            case "Portfolio":
-                showPortfolio();
-                break;
-
-            case "Find Organizers":
-                showFindOrganizers();
-                break;
-
-            case "Find Brands":
-                showFindBrands();
-                break;
-
-            case "Requests":
-                showRequests();
-                break;
-
-            case "Projects":
-                showProjects();
-                break;
-
-            case "Messages":
-                showMessages();
-                break;
-
-            case "Calendar":
-                showCalendar();
-                break;
-
-            case "Earnings":
-                showEarnings();
-                break;
-
-            case "Reviews":
-                showReviews();
-                break;
-
-            case "Analytics":
-                showAnalytics();
-                break;
-
-            case "Settings":
-                showSettings();
-                break;
-
-            case "Support":
-                showSupport();
-                break;
-
-            case "Logout":
-                showLogout();
-                break;
-
-            default:
-                showHome();
-                break;
-        }
-    }
-
-    // =========================================================
-    // HOME
-    // =========================================================
-
-    public void showHome() {
-
-        setPage(
-                "Dashboard",
-                "Manage your services, organizers, brands and projects.",
-                new PartnerHomeView(this)
-        );
-    }
-
-    // =========================================================
-    // SERVICES
-    // =========================================================
-
-    public void showServices() {
-
-        setPage(
-                "My Services",
-                "Create and manage the services you provide.",
-                new PartnerServicesView(this)
-        );
-    }
-
-    // =========================================================
-    // PORTFOLIO
-    // =========================================================
-
-    public void showPortfolio() {
-
-        setPage(
-                "Portfolio",
-                "Showcase your work, skills and previous projects.",
-                new PartnerPortfolioView(this)
-        );
-    }
-
-    // =========================================================
-    // FIND ORGANIZERS
-    // =========================================================
-
-    public void showFindOrganizers() {
-
-        setPage(
-                "Find Organizers",
-                "Discover organizers looking for professional partners.",
-                new PartnerFindOrganizersView(this)
-        );
-    }
-
-    // =========================================================
-    // FIND BRANDS
-    // =========================================================
-
-    public void showFindBrands() {
-
-        setPage(
-                "Find Brands",
-                "Discover brands that need your professional services.",
-                new PartnerFindBrandsView(this)
-        );
-    }
-
-    // =========================================================
-    // REQUESTS
-    // =========================================================
-
-    public void showRequests() {
-
-        setPage(
-                "Requests",
-                "Manage incoming and outgoing work requests.",
-                new PartnerRequestView(this)
-        );
-    }
-
-    // =========================================================
-    // PROJECTS
-    // =========================================================
-
-    public void showProjects() {
-
-        setPage(
-                "Projects",
-                "Track your active, upcoming and completed projects.",
-                new PartnerProjectView(this)
-        );
-    }
-
-    // =========================================================
-    // MESSAGES
-    // =========================================================
-
-    public void showMessages() {
-
-        setPage(
-                "Messages",
-                "Chat with organizers, brands and clients.",
-                new PartnerMessagesView(this)
-        );
-    }
-
-    // =========================================================
-    // CALENDAR
-    // =========================================================
-
-    public void showCalendar() {
-
-        setPage(
-                "Calendar",
-                "Manage project schedules, meetings and deadlines.",
-                new PartnerCalendarView(this)
-        );
-    }
-
-    // =========================================================
-    // EARNINGS
-    // =========================================================
-
-    public void showEarnings() {
-
-        setPage(
-                "Earnings",
-                "Track your income, payouts, payments and financial activity.",
-                new PartnerEarningView(this)
-        );
-    }
-
-    // =========================================================
-    // PAYMENT
-    // =========================================================
-
-    public void showPayment() {
-
-        title.setText(
-                "Payment"
-        );
-
-        subtitle.setText(
-                "Manage your payments, payouts and payment history."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new PartnerPaymentView(this)
-        );
-    }
-
-    // =========================================================
-    // PAYMENT SETTINGS
-    // =========================================================
-
-    public void showPaymentSettings() {
-
-        title.setText(
-                "Payment Settings"
-        );
-
-        subtitle.setText(
-                "Manage your bank account and UPI payment details."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new PartnerPaymentSettingsView(this)
-        );
-    }
-
-    // =========================================================
-    // REVIEWS
-    // =========================================================
-
-    public void showReviews() {
-
-        setPage(
-                "Reviews",
-                "View feedback and ratings from your clients.",
-                new PartnerReviewView(this)
-        );
-    }
-
-    // =========================================================
-    // ANALYTICS
-    // =========================================================
-
-    public void showAnalytics() {
-
-        setPage(
-                "Analytics",
-                "Track your partner business performance.",
-                new PartnerAnalyticsView(this)
-        );
-    }
-
-    // =========================================================
-    // NOTIFICATIONS
-    // =========================================================
-
-    public void showNotifications() {
-
-        title.setText(
-                "Notifications"
-        );
-
-        subtitle.setText(
-                "Recent partner updates and activity."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new PartnerNotificationView(this)
-        );
-    }
-
-    // =========================================================
-    // PROFILE
-    // =========================================================
-
-    public void showProfile() {
-
-        title.setText(
-                "Profile"
-        );
-
-        subtitle.setText(
-                "View and manage your partner account."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new PartnerProfileView(this)
-        );
-    }
-
-    // =========================================================
-    // SETTINGS
-    // =========================================================
-
-    public void showSettings() {
-
-        setPage(
-                "Settings",
-                "Manage your partner account and workspace settings.",
-                new PartnerSettingsView(this)
-        );
-    }
-
-    // =========================================================
-    // SUPPORT
-    // =========================================================
-
-    public void showSupport() {
-
-        title.setText(
-                "Support"
-        );
-
-        subtitle.setText(
-                "Get help from YatraSetu support."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new PartnerSupportView(this)
-        );
-    }
-
-    // =========================================================
-    // LOGOUT
-    // =========================================================
-
-    public void showLogout() {
-
-        title.setText(
-                "Logout"
-        );
-
-        subtitle.setText(
-                "Sign out from your partner account."
-        );
-
-        clearNavSelection();
-
-        content.getChildren().setAll(
-                new PartnerLogoutView(this)
-        );
-    }
-
-    // =========================================================
-    // SET PAGE
-    // =========================================================
-
-    private void setPage(
-            String page,
-            String sub,
-            Node view
-    ) {
-
-        title.setText(page);
-        subtitle.setText(sub);
-
-        for (
-                Map.Entry<String, Button> entry :
-                navButtons.entrySet()
-        ) {
-
-            boolean active =
-                    entry.getKey().equals(page);
-
-            applyNavStyle(
-                    entry.getValue(),
-                    active
-            );
-        }
-
-        content.getChildren().setAll(view);
-    }
-
-    // =========================================================
-    // CLEAR NAV SELECTION
-    // =========================================================
-
-    private void clearNavSelection() {
-
-        for (Button button : navButtons.values()) {
-
-            applyNavStyle(
-                    button,
-                    false
-            );
-        }
-    }
-
-    // =========================================================
-    // NAV STYLE
-    // =========================================================
-
-    private void applyNavStyle(
-            Button button,
-            boolean active
-    ) {
-
-        if (active) {
-
-            button.setStyle(
-                    "-fx-background-color:" +
-                    ORANGE +
-                    ";" +
-                    "-fx-background-radius:10;" +
-                    "-fx-border-color:" +
-                    ORANGE_LIGHT +
-                    ";" +
-                    "-fx-border-width:0 4 0 0;" +
-                    "-fx-border-radius:10;" +
-                    "-fx-cursor:hand;"
-            );
-
-        } else {
-
-            button.setStyle(
-                    "-fx-background-color:transparent;" +
-                    "-fx-background-radius:10;" +
-                    "-fx-border-color:transparent;" +
-                    "-fx-border-width:0;" +
-                    "-fx-cursor:hand;"
-            );
-        }
-    }
-
-    // =========================================================
-    // LABEL
-    // =========================================================
-
-    public static Label label(
-            String text,
-            double size,
-            String color,
-            boolean bold
-    ) {
-
-        Label label = new Label(text);
-
-        label.setStyle(
-                "-fx-text-fill:" +
-                color +
-                ";" +
-                "-fx-font-size:" +
-                size +
-                "px;" +
-                (
-                        bold
-                                ? "-fx-font-weight:bold;"
-                                : ""
+        exploreButton.setOnAction(
+                e -> navigate(
+                        "Explore Organizer & Brand"
                 )
         );
 
-        label.setWrapText(true);
+        exploreHeader.getChildren().addAll(
+                exploreText,
+                exploreSpacer,
+                exploreButton
+        );
 
-        return label;
-    }
+        exploreCard.getChildren().add(
+                exploreHeader
+        );
 
-    // =========================================================
-    // PAGE
-    // =========================================================
+        // =====================================================
+        // RECENT ACTIVITY
+        // =====================================================
 
-    public static VBox page() {
+        VBox activityCard =
+                card();
 
-        VBox root = new VBox(18);
+        activityCard.getChildren().addAll(
 
-        root.setPadding(
-                new Insets(
-                        24,
-                        32,
-                        80,
-                        36
+                label(
+                        "RECENT ACTIVITY",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                ),
+
+                label(
+                        totalServices == 0
+                                ? "No recent service activity yet."
+                                : activeServices
+                                + " active service"
+                                + (
+                                activeServices == 1
+                                        ? " is"
+                                        : "s are"
+                        )
+                                + " currently available.",
+                        13,
+                        Sidebar.TEXT,
+                        false
                 )
         );
 
-        return root;
-    }
+        // =====================================================
+        // QUICK ACTIONS
+        // =====================================================
 
-    // =========================================================
-    // CARD
-    // =========================================================
+        Label quickTitle =
+                label(
+                        "QUICK ACTIONS",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                );
 
-    public static VBox card() {
+        HBox quickActions =
+                new HBox(10);
 
-        VBox box = new VBox(14);
+        Button servicesButton =
+                actionButton(
+                        "Manage Services"
+                );
 
-        box.setPadding(
-                new Insets(18)
+        servicesButton.setOnAction(
+                e -> navigate(
+                        "Services"
+                )
         );
 
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:18;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:18;"
+        Button exploreQuickButton =
+                actionButton(
+                        "Explore Opportunities"
+                );
+
+        exploreQuickButton.setOnAction(
+                e -> navigate(
+                        "Explore Organizer & Brand"
+                )
         );
 
-        return box;
-    }
+        Button chatButton =
+                actionButton(
+                        "Open Chat"
+                );
 
-    // =========================================================
-    // PRIMARY BUTTON
-    // =========================================================
-
-    public static Button primaryButton(
-            String text
-    ) {
-
-        return actionButton(
-                text,
-                ORANGE,
-                Color.WHITE
-        );
-    }
-
-    // =========================================================
-    // OUTLINE BUTTON
-    // =========================================================
-
-    public static Button outlineButton(
-            String text
-    ) {
-
-        Button button = new Button(text);
-
-        button.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-text-fill:" + ORANGE + ";" +
-                "-fx-border-color:" + ORANGE + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
+        chatButton.setOnAction(
+                e -> navigate(
+                        "Chat"
+                )
         );
 
-        return button;
-    }
+        Button profileQuickButton =
+                actionButton(
+                        "My Profile"
+                );
 
-    // =========================================================
-    // ACTION BUTTON
-    // =========================================================
-
-    public static Button actionButton(
-            String text,
-            String background,
-            Color foreground
-    ) {
-
-        Button button = new Button(text);
-
-        button.setStyle(
-                "-fx-background-color:" +
-                background +
-                ";" +
-                "-fx-text-fill:" +
-                colorString(foreground) +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
+        profileQuickButton.setOnAction(
+                e -> navigate(
+                        "Profile"
+                )
         );
 
-        return button;
+        quickActions.getChildren().addAll(
+                servicesButton,
+                exploreQuickButton,
+                chatButton,
+                profileQuickButton
+        );
+
+        content.getChildren().addAll(
+                welcomeBox,
+                identityCard,
+                statsTitle,
+                stats,
+                servicesCard,
+                exploreCard,
+                activityCard,
+                quickTitle,
+                quickActions
+        );
+
+        return content;
     }
 
     // =========================================================
     // STAT CARD
     // =========================================================
 
-    public static VBox statCard(
+    private VBox statCard(
             String title,
             String value,
-            String sub
+            String note
     ) {
 
-        VBox c = card();
+        VBox box =
+                card();
 
-        c.setPrefWidth(210);
+        box.setMinHeight(115);
 
-        c.getChildren().addAll(
+        box.getChildren().addAll(
 
                 label(
                         title,
-                        10,
-                        MUTED,
+                        11,
+                        Sidebar.MUTED,
                         true
                 ),
 
                 label(
                         value,
-                        28,
-                        TEXT,
+                        25,
+                        Sidebar.WHITE,
                         true
                 ),
 
                 label(
-                        sub,
+                        note,
                         11,
-                        MUTED,
+                        Sidebar.TEXT,
                         false
-                )
-        );
-
-        return c;
-    }
-
-    // =========================================================
-    // SECTION TITLE
-    // =========================================================
-
-    public static VBox sectionTitle(
-            String title,
-            String sub
-    ) {
-
-        return new VBox(
-                4,
-
-                label(
-                        title,
-                        21,
-                        TEXT,
-                        true
-                ),
-
-                label(
-                        sub,
-                        12,
-                        MUTED,
-                        false
-                )
-        );
-    }
-
-    // =========================================================
-    // IMAGE
-    // =========================================================
-
-    public static ImageView image(
-            String path,
-            double width,
-            double height
-    ) {
-
-        InputStream input =
-                PartnerDashboard.class
-                        .getResourceAsStream(path);
-
-        if (input == null) {
-            return new ImageView();
-        }
-
-        Image image = new Image(input);
-
-        ImageView view = new ImageView(image);
-
-        view.setFitWidth(width);
-        view.setFitHeight(height);
-
-        view.setPreserveRatio(true);
-        view.setSmooth(true);
-
-        return view;
-    }
-
-    // =========================================================
-    // INPUT STYLE
-    // =========================================================
-
-    public static String inputStyle() {
-
-        return
-                "-fx-background-color:" +
-                CARD_2 +
-                ";" +
-                "-fx-text-fill:" +
-                TEXT +
-                ";" +
-                "-fx-prompt-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:12;" +
-                "-fx-background-radius:12;" +
-                "-fx-padding:10 13;";
-    }
-
-    private void styleInput(
-            TextInputControl input
-    ) {
-
-        input.setStyle(
-                inputStyle()
-        );
-    }
-
-    // =========================================================
-    // COLOR STRING
-    // =========================================================
-
-    private static String colorString(
-            Color color
-    ) {
-
-        return color
-                .toString()
-                .replace(
-                        "0x",
-                        "#"
-                );
-    }
-
-    // =========================================================
-    // PADDING
-    // =========================================================
-
-    private static VBox padded(
-            Node node,
-            double top,
-            double right,
-            double bottom,
-            double left
-    ) {
-
-        VBox box = new VBox(node);
-
-        box.setPadding(
-                new Insets(
-                        top,
-                        right,
-                        bottom,
-                        left
                 )
         );
 
@@ -1494,11 +672,281 @@ public class PartnerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // CLOSE TOP OVERLAY
+    // CARD
     // =========================================================
 
-    public void closeTopOverlay() {
+    private VBox card() {
 
-        showHome();
+        VBox box =
+                new VBox(10);
+
+        box.setPadding(
+                new Insets(18)
+        );
+
+        box.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        box.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.CARD
+                        + ";"
+                        + "-fx-background-radius:16;"
+                        + "-fx-border-color:"
+                        + Sidebar.BORDER
+                        + ";"
+                        + "-fx-border-radius:16;"
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // BUTTON
+    // =========================================================
+
+    private Button actionButton(
+            String text
+    ) {
+
+        Button button =
+                new Button(text);
+
+        button.setPrefHeight(42);
+
+        button.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.ORANGE
+                        + ";"
+                        + "-fx-text-fill:white;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-background-radius:10;"
+                        + "-fx-padding:8 16;"
+                        + "-fx-cursor:hand;"
+        );
+
+        return button;
+    }
+
+    // =========================================================
+    // LABEL
+    // =========================================================
+
+    private Label label(
+            String text,
+            double size,
+            String color,
+            boolean bold
+    ) {
+
+        Label label =
+                new Label(
+                        text == null
+                                ? ""
+                                : text
+                );
+
+        label.setWrapText(true);
+
+        label.setStyle(
+                "-fx-text-fill:"
+                        + color
+                        + ";"
+                        + "-fx-font-size:"
+                        + size
+                        + "px;"
+                        + "-fx-font-weight:"
+                        + (
+                        bold
+                                ? "bold"
+                                : "normal"
+                )
+                        + ";"
+        );
+
+        return label;
+    }
+
+    // =========================================================
+    // INITIALS
+    // =========================================================
+
+    private String getInitials(
+            String name
+    ) {
+
+        if (
+                name == null
+                        || name.trim().isEmpty()
+        ) {
+
+            return "PA";
+        }
+
+        String[] parts =
+                name.trim().split(
+                        "\\s+"
+                );
+
+        if (parts.length == 1) {
+
+            return parts[0]
+                    .substring(
+                            0,
+                            Math.min(
+                                    2,
+                                    parts[0].length()
+                            )
+                    )
+                    .toUpperCase();
+        }
+
+        return (
+                parts[0].charAt(0)
+                        + ""
+                        + parts[1].charAt(0)
+        ).toUpperCase();
+    }
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+
+    private void navigate(
+            String key
+    ) {
+
+        if (Login.homeStage == null) {
+            return;
+        }
+
+        switch (key) {
+
+            case "Dashboard":
+
+                Login.homeStage.setScene(
+                        getPartnerDashboardScene(
+                                () -> Login.homeStage.setScene(
+                                        scene
+                                )
+                        )
+                );
+
+                break;
+
+            case "Services":
+
+                Login.homeStage.setScene(
+                        new PartnerServicesView()
+                                .getPartnerServicesViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Explore Organizer & Brand":
+
+                Login.homeStage.setScene(
+                        new PartnerExploreServices_Brands()
+                                .getExploreViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Chat":
+
+                Login.homeStage.setScene(
+                        new PartnerChatView()
+                                .getPartnerChatViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Subscription":
+
+                Login.homeStage.setScene(
+                        new PartnerSubscriptionView()
+                                .getPartnerSubscriptionViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Profile":
+
+                Login.homeStage.setScene(
+                        new PartnerProfileView()
+                                .getPartnerProfileViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Notification":
+
+                Login.homeStage.setScene(
+                        new PartnerNotificationView()
+                                .getPartnerNotificationViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Support":
+
+                Login.homeStage.setScene(
+                        new PartnerSupportView()
+                                .getSupportViewScene(
+                                        () -> Login.homeStage.setScene(
+                                                scene
+                                        )
+                                )
+                );
+
+                break;
+
+            case "Logout":
+
+                Login.logout();
+
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    // =========================================================
+    // BACK
+    // =========================================================
+
+    public void back(
+            Runnable callback
+    ) {
+
+        if (callback != null) {
+            callback.run();
+        }
     }
 }

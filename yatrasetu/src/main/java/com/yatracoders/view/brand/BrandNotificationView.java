@@ -1,294 +1,903 @@
-
 package com.yatracoders.view.brand;
 
+import com.yatracoders.view.Login;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 
-public class BrandNotificationView extends VBox {
+public class BrandNotificationView {
 
-    private final BrandDashboard dashboard;
+    private Scene scene;
 
-    public BrandNotificationView(
-            BrandDashboard dashboard
+    // =========================================================
+    // COLORS
+    // =========================================================
+
+    private static final String BG =
+            Sidebar.BG;
+
+    private static final String CARD =
+            Sidebar.CARD;
+
+    private static final String BORDER =
+            Sidebar.BORDER;
+
+    private static final String WHITE =
+            Sidebar.WHITE;
+
+    private static final String TEXT =
+            Sidebar.TEXT;
+
+    private static final String MUTED =
+            Sidebar.MUTED;
+
+    private static final String GREEN =
+            "#39E86A";
+
+    private static final String ORANGE =
+            "#FF841D";
+
+    // =========================================================
+    // SCENE
+    // =========================================================
+
+    public Scene getBrandNotificationViewScene(
+            Runnable callBackScene
     ) {
 
-        this.dashboard = dashboard;
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder();
 
-        setSpacing(12);
-        setPadding(new Insets(20));
-        setPrefWidth(430);
+        sceneHolder.setNavigator(
+                key -> navigate(
+                        key,
+                        callBackScene
+                )
+        );
 
-        buildUI();
-    }
+        BorderPane pageRoot =
+                new BorderPane();
 
-    private void buildUI() {
+        pageRoot.setStyle(
+                "-fx-background-color:" +
+                BG +
+                ";"
+        );
+
+        // =====================================================
+        // SIDEBAR
+        // =====================================================
+
+        Sidebar sidebar =
+                new Sidebar();
+
+        pageRoot.setLeft(
+                sidebar.createSidebar(
+                        sceneHolder,
+                        "Brand",
+                        "Notification"
+                )
+        );
+
+        // =====================================================
+        // TOP BAR
+        // =====================================================
+
+        TopBar topBar =
+                new TopBar();
+
+        pageRoot.setTop(
+                topBar.createTopBar(
+                        sceneHolder,
+                        "Notification",
+                        "Updates about campaigns, organizers, partnerships and your brand"
+                )
+        );
+
+        // =====================================================
+        // CONTENT
+        // =====================================================
+
+        VBox content =
+                new VBox(16);
+
+        content.setPadding(
+                new Insets(28)
+        );
+
+        content.setStyle(
+                "-fx-background-color:" +
+                BG +
+                ";"
+        );
 
         // =====================================================
         // HEADER
         // =====================================================
 
-        HBox header = new HBox();
+        VBox header =
+                createCard();
 
-        header.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        VBox heading = new VBox(3);
-
-        heading.getChildren().addAll(
-
-                BrandDashboard.label(
+        Label title =
+                label(
                         "Notifications",
-                        21,
-                        BrandDashboard.WHITE,
+                        22,
+                        WHITE,
                         true
-                ),
-
-                BrandDashboard.label(
-                        "Recent brand updates",
-                        12,
-                        BrandDashboard.MUTED,
-                        false
-                )
-        );
-
-        javafx.scene.layout.Region spacer =
-                new javafx.scene.layout.Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Button markAll =
-                BrandDashboard.outlineButton(
-                        "Mark all read"
                 );
 
-        markAll.setOnAction(
-                e -> markAllRead()
-        );
+        Label subtitle =
+                label(
+                        "Stay updated with your brand campaigns, organizer collaborations, sponsorship opportunities, payments and account activities.",
+                        12,
+                        MUTED,
+                        false
+                );
 
         header.getChildren().addAll(
-                heading,
-                spacer,
-                markAll
+                title,
+                subtitle
         );
 
         // =====================================================
-        // NOTIFICATION LIST
+        // NEW ORGANIZER REQUEST
         // =====================================================
 
-        VBox notificationList =
-                new VBox(10);
+        VBox organizerRequest =
+                createCard();
 
-        notificationList.getChildren().addAll(
+        organizerRequest.getChildren().addAll(
 
-                notification(
-                        "New Sponsorship Request",
-                        "An organizer wants to hire you for a Manali trek.",
-                        "2 min ago",
+                label(
+                        "ORGANIZER REQUEST",
+                        10,
+                        ORANGE,
                         true
                 ),
 
-                notification(
-                        "Partner Service Request",
-                        "MountainPro sent you a photography project request.",
-                        "18 min ago",
+                label(
+                        "New collaboration request received",
+                        15,
+                        WHITE,
                         true
                 ),
 
-                notification(
-                        "Service Accepted",
-                        "Your Travel Photography service was accepted.",
-                        "1 hour ago",
-                        true
-                ),
-
-                notification(
-                        "New Message",
-                        "You received a message from an organizer.",
-                        "3 hours ago",
+                label(
+                        "An organizer has sent a collaboration request for an upcoming trip or event. Review the opportunity and connect through Chat.",
+                        12,
+                        TEXT,
                         false
                 ),
 
-                notification(
-                        "Payment Received",
-                        "₹8,000 payment was received for your completed project.",
-                        "Yesterday",
-                        false
-                ),
-
-                notification(
-                        "Profile Update",
-                        "Your brand profile is active and visible to organizers.",
-                        "2 days ago",
+                label(
+                        "Today • 10:30 AM",
+                        10,
+                        MUTED,
                         false
                 )
         );
 
         // =====================================================
-        // CLOSE BUTTON
+        // CAMPAIGN UPDATE
         // =====================================================
 
-        Button close =
-                BrandDashboard.outlineButton(
-                        "Close"
+        VBox campaignUpdate =
+                createCard();
+
+        campaignUpdate.getChildren().addAll(
+
+                label(
+                        "CAMPAIGN UPDATE",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "Campaign performance has been updated",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "New engagement and campaign activity data is available. Review your active brand campaign to track its current performance.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "Today • 09:45 AM",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // SPONSORSHIP OPPORTUNITY
+        // =====================================================
+
+        VBox sponsorship =
+                createCard();
+
+        sponsorship.getChildren().addAll(
+
+                label(
+                        "SPONSORSHIP OPPORTUNITY",
+                        10,
+                        ORANGE,
+                        true
+                ),
+
+                label(
+                        "New sponsorship opportunity available",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "A relevant organizer trip or travel activity is looking for brand sponsorship or collaboration. Explore the opportunity for more details.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "Today • 08:20 AM",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // CHAT UPDATE
+        // =====================================================
+
+        VBox chat =
+                createCard();
+
+        chat.getChildren().addAll(
+
+                label(
+                        "CHAT UPDATE",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "New message from an organizer",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "An organizer has sent you a message regarding a possible campaign, collaboration or sponsorship requirement.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "Yesterday • 07:20 PM",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // COLLABORATION CONFIRMED
+        // =====================================================
+
+        VBox collaboration =
+                createCard();
+
+        collaboration.getChildren().addAll(
+
+                label(
+                        "COLLABORATION CONFIRMED",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "Organizer collaboration confirmed",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Your brand collaboration with an organizer has been confirmed. You can coordinate campaign requirements and deliverables through Chat.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "Yesterday • 05:40 PM",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // PAYMENT UPDATE
+        // =====================================================
+
+        VBox payment =
+                createCard();
+
+        payment.getChildren().addAll(
+
+                label(
+                        "PAYMENT UPDATE",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "Brand payment has been successfully processed",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "A payment related to your brand campaign, sponsorship or collaboration has been successfully processed and recorded.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "Yesterday • 03:15 PM",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // CAMPAIGN REMINDER
+        // =====================================================
+
+        VBox campaignReminder =
+                createCard();
+
+        campaignReminder.getChildren().addAll(
+
+                label(
+                        "CAMPAIGN REMINDER",
+                        10,
+                        ORANGE,
+                        true
+                ),
+
+                label(
+                        "Upcoming campaign activity starts soon",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "You have an upcoming campaign or collaboration activity. Review campaign requirements, dates and planned deliverables.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "Tomorrow • 10:00 AM",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // PARTNER CONNECTION
+        // =====================================================
+
+        VBox partnerConnection =
+                createCard();
+
+        partnerConnection.getChildren().addAll(
+
+                label(
+                        "PARTNER CONNECTION",
+                        10,
+                        ORANGE,
+                        true
+                ),
+
+                label(
+                        "New service partner connection available",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "A relevant YatraSetu service partner is available for a potential brand campaign or collaboration opportunity.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "2 days ago",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // BRAND PROFILE UPDATE
+        // =====================================================
+
+        VBox profile =
+                createCard();
+
+        profile.getChildren().addAll(
+
+                label(
+                        "BRAND PROFILE UPDATE",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "Brand profile information updated",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Your brand profile changes have been saved successfully and the updated information is now available on your YatraSetu brand account.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "2 days ago",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // VERIFICATION UPDATE
+        // =====================================================
+
+        VBox verification =
+                createCard();
+
+        verification.getChildren().addAll(
+
+                label(
+                        "VERIFICATION",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "Brand verification status updated",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Your submitted brand or business verification information has received an update. Open your Profile to review the latest status.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "3 days ago",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // SUBSCRIPTION
+        // =====================================================
+
+        VBox subscription =
+                createCard();
+
+        subscription.getChildren().addAll(
+
+                label(
+                        "SUBSCRIPTION",
+                        10,
+                        GREEN,
+                        true
+                ),
+
+                label(
+                        "Brand subscription is active",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Your current brand subscription is active. You can manage your plan, billing and available brand benefits from the Subscription section.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "3 days ago",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // SUPPORT
+        // =====================================================
+
+        VBox support =
+                createCard();
+
+        support.getChildren().addAll(
+
+                label(
+                        "SUPPORT",
+                        10,
+                        ORANGE,
+                        true
+                ),
+
+                label(
+                        "Support ticket update",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Your brand support request has been received. The YatraSetu support team will review your issue and provide an update.",
+                        12,
+                        TEXT,
+                        false
+                ),
+
+                label(
+                        "4 days ago",
+                        10,
+                        MUTED,
+                        false
+                )
+        );
+
+        // =====================================================
+        // ADD ALL NOTIFICATIONS
+        // =====================================================
+
+        content.getChildren().addAll(
+                header,
+                organizerRequest,
+                campaignUpdate,
+                sponsorship,
+                chat,
+                collaboration,
+                payment,
+                campaignReminder,
+                partnerConnection,
+                profile,
+                verification,
+                subscription,
+                support
+        );
+
+        // =====================================================
+        // SCROLL
+        // =====================================================
+
+        ScrollPane scroll =
+                new ScrollPane(
+                        content
                 );
 
-        close.setOnAction(
-                e -> dashboard.closeTopOverlay()
+        scroll.setFitToWidth(
+                true
         );
 
-        HBox bottom = new HBox(close);
+        scroll.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
 
-        bottom.setAlignment(
-                Pos.CENTER_RIGHT
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
+        scroll.setPannable(
+                true
+        );
+
+        scroll.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background:transparent;" +
+                "-fx-border-color:transparent;"
+        );
+
+        pageRoot.setCenter(
+                scroll
         );
 
         // =====================================================
-        // ADD
+        // SCENE
         // =====================================================
 
-        getChildren().addAll(
-                header,
-                notificationList,
-                bottom
-        );
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
     // =========================================================
-    // NOTIFICATION CARD
+    // CARD
     // =========================================================
 
-    private VBox notification(
-            String title,
-            String message,
-            String time,
-            boolean unread
+    private VBox createCard() {
+
+        VBox box =
+                new VBox(7);
+
+        box.setPadding(
+                new Insets(18)
+        );
+
+        box.setStyle(
+                "-fx-background-color:" +
+                CARD +
+                ";" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:" +
+                BORDER +
+                ";" +
+                "-fx-border-radius:16;"
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // LABEL
+    // =========================================================
+
+    private Label label(
+            String text,
+            double size,
+            String color,
+            boolean bold
     ) {
 
-        VBox card = new VBox(5);
+        Label label =
+                new Label(
+                        text
+                );
 
-        card.setPadding(
-                new Insets(13)
+        label.setWrapText(
+                true
         );
 
-        String background =
-                unread
-                        ? "#15251C"
-                        : BrandDashboard.CARD;
-
-        card.setStyle(
-                "-fx-background-color:" +
-                background +
+        label.setStyle(
+                "-fx-text-fill:" +
+                color +
                 ";" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:" +
-                BrandDashboard.BORDER +
-                ";" +
-                "-fx-border-radius:12;"
+                "-fx-font-size:" +
+                size +
+                "px;" +
+                "-fx-font-weight:" +
+                (
+                        bold
+                                ? "bold"
+                                : "normal"
+                ) +
+                ";"
         );
 
-        // =====================================================
-        // TOP ROW
-        // =====================================================
-
-        HBox top = new HBox(8);
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label dot =
-                BrandDashboard.label(
-                        unread ? "●" : "○",
-                        10,
-                        unread
-                                ? BrandDashboard.ORANGE
-                                : BrandDashboard.MUTED,
-                        true
-                );
-
-        Label titleLabel =
-                BrandDashboard.label(
-                        title,
-                        13,
-                        BrandDashboard.WHITE,
-                        true
-                );
-
-        javafx.scene.layout.Region spacer =
-                new javafx.scene.layout.Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label timeLabel =
-                BrandDashboard.label(
-                        time,
-                        10,
-                        BrandDashboard.MUTED,
-                        false
-                );
-
-        top.getChildren().addAll(
-                dot,
-                titleLabel,
-                spacer,
-                timeLabel
-        );
-
-        // =====================================================
-        // MESSAGE
-        // =====================================================
-
-        Label messageLabel =
-                BrandDashboard.label(
-                        message,
-                        11,
-                        BrandDashboard.MUTED,
-                        false
-                );
-
-        card.getChildren().addAll(
-                top,
-                messageLabel
-        );
-
-        return card;
+        return label;
     }
 
     // =========================================================
-    // MARK ALL READ
+    // NAVIGATION
     // =========================================================
 
-    private void markAllRead() {
+    private void navigate(
+            String key,
+            Runnable callback
+    ) {
 
-        Alert alert = new Alert(
-                Alert.AlertType.INFORMATION
-        );
+        switch (key) {
 
-        alert.setTitle(
-                "Notifications"
-        );
+            // =================================================
+            // DASHBOARD
+            // =================================================
 
-        alert.setHeaderText(
-                null
-        );
+            case "Dashboard":
 
-        alert.setContentText(
-                "All notifications marked as read."
-        );
+                Login.homeStage.setScene(
+                        new BrandDashboard()
+                                .getBrandDashboardScene(
+                                        callback
+                                )
+                );
 
-        alert.showAndWait();
+                break;
+
+            // =================================================
+            // CAMPAIGNS
+            // =================================================
+
+            case "Products / Campaigns":
+
+                Login.homeStage.setScene(
+                        new BrandProductsCampaignsView()
+                                .getBrandProductsCampaignsViewScene(
+                                        callback
+                                )
+                );
+
+                break;
+
+            // =================================================
+            // EXPLORE SERVICES & BRANDS
+            // =================================================
+
+            case "Explore Organizer & Brands":
+
+                Login.homeStage.setScene(
+                        new BrandExploreOrganizersPartners()
+                                .getBrandExploreScene(
+                                        callback
+                                )
+                );
+
+                break;
+
+            // =================================================
+            // CHAT
+            // =================================================
+
+            case "Chat":
+
+                Login.homeStage.setScene(
+                        new BrandChatView()
+                                .getBrandChatViewScene(
+                                        callback
+                                )
+                );
+
+                break;
+
+            // =================================================
+            // SUBSCRIPTION
+            // =================================================
+
+            case "Subscription":
+
+                Login.homeStage.setScene(
+                        new BrandSubscriptionView()
+                                .getBrandSubscriptionViewScene(
+                                        callback
+                                )
+                );
+
+                break;
+
+            // =================================================
+            // PROFILE
+            // =================================================
+
+            case "Profile":
+
+                Login.homeStage.setScene(
+                        new BrandProfileView()
+                                .getBrandProfileViewScene(
+                                        callback
+                                )
+                );
+
+                break;
+
+            // =================================================
+            // NOTIFICATION
+            // =================================================
+
+            case "Notification":
+
+                Login.homeStage.setScene(
+                        getBrandNotificationViewScene(
+                                callback
+                        )
+                );
+
+                break;
+
+            // =================================================
+            // SUPPORT
+            // =================================================
+
+            case "Support":
+
+                Login.homeStage.setScene(
+                        new BrandSupportView()
+                                .getSupportViewScene(
+                                        callback
+                                )
+                );
+
+                break;
+
+            // =================================================
+            // LOGOUT
+            // =================================================
+
+            case "Logout":
+
+                Login.logout();
+
+
+                break;
+
+            // =================================================
+            // DEFAULT
+            // =================================================
+
+            default:
+
+                break;
+        }
+    }
+
+    // =========================================================
+    // BACK
+    // =========================================================
+
+    public void back(
+            Runnable callBackScene
+    ) {
+
+        if (callBackScene != null) {
+
+            callBackScene.run();
+        }
     }
 }

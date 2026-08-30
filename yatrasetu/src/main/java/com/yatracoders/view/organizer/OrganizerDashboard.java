@@ -1,1315 +1,563 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.view.Login;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
-import javafx.scene.Node;
-import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
-import java.io.InputStream;
-import java.util.LinkedHashMap;
-import java.util.Map;
+public class OrganizerDashboard {
 
-public class OrganizerDashboard extends BorderPane {
+    private Scene scene;
 
-    // =========================================================
-    // COLORS
-    // =========================================================
+    private final DemoAuthStore.User currentUser;
 
-    public static final String BG = "#080F0C";
-    public static final String SIDEBAR = "#0B1210";
-    public static final String CARD = "#0D1914";
-    public static final String CARD_2 = "#111C18";
-    public static final String BORDER = "#20372A";
+    private final String organizerName;
 
-    public static final String GREEN = "#A8D52A";
-    public static final String GREEN_DARK = "#263D0C";
+    public OrganizerDashboard(String string) {
 
-    public static final String ORANGE = "#FF7818";
-    public static final String ORANGE_LIGHT = "#FF9A4D";
+        currentUser = Login.getCurrentUser();
 
-    public static final String WHITE = "#F2EAE1";
-    public static final String TEXT = "#F2EAE1";
-    public static final String MUTED = "#A69E95";
+        if (currentUser != null
+                && currentUser.getDisplayName() != null
+                && !currentUser.getDisplayName().trim().isEmpty()) {
 
-    // =========================================================
-    // CONTENT
-    // =========================================================
+            organizerName = currentUser.getDisplayName().trim();
 
-    private final StackPane content =
-            new StackPane();
+        } else {
 
-    private final Label title =
-            new Label();
-
-    private final Label subtitle =
-            new Label();
-
-    private final Map<String, Button> navButtons =
-            new LinkedHashMap<>();
-
-    // =========================================================
-    // PREVIOUS VIEW
-    // =========================================================
-
-    private Node previousView;
-
-    private String previousTitle =
-            "Dashboard";
-
-    private String previousSubtitle =
-            "Manage your adventures, operations and community.";
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
-    public OrganizerDashboard() {
-
-        setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";"
-        );
-
-        setLeft(
-                createSidebar()
-        );
-
-        setCenter(
-                createWorkspace()
-        );
-
-        showHome();
+            organizerName = "Organizer";
+        }
     }
 
     // =========================================================
-    // SIDEBAR
+    // SCENE
     // =========================================================
 
-    private VBox createSidebar() {
+    public Scene getOrganizerDashboardScene(Runnable callback) {
 
-        VBox sidebar =
-                new VBox(6);
+        Sidebar.SceneHolder holder =
+                new Sidebar.SceneHolder();
 
-        sidebar.setPrefWidth(
-                275
-        );
+        holder.setNavigator(this::navigate);
 
-        sidebar.setMinWidth(
-                275
-        );
-
-        sidebar.setMaxWidth(
-                275
-        );
-
-        sidebar.setPadding(
-                new Insets(
-                        26,
-                        18,
-                        20,
-                        18
-                )
-        );
-
-        sidebar.setStyle(
-                "-fx-background-color:" +
-                SIDEBAR +
-                ";" +
-                "-fx-border-color:#18251F;" +
-                "-fx-border-width:0 1 0 0;"
-        );
-
-        // =====================================================
-        // LOGO
-        // =====================================================
-
-        StackPane logoBox =
-                new StackPane();
-
-        logoBox.setPrefHeight(
-                100
-        );
-
-        ImageView logo =
-                image(
-                        "/assets/images/logo-yt.png",
-                        220,
-                        80
-                );
-
-        logoBox.getChildren().add(
-                logo
-        );
-
-        sidebar.getChildren().add(
-                logoBox
-        );
-
-        // =====================================================
-        // CREATE TREK
-        // =====================================================
-
-        Button create =
-                actionButton(
-                        "+   Create New Trek",
-                        ORANGE,
-                        Color.WHITE
-                );
-
-        create.setPrefHeight(
-                52
-        );
-
-        create.setOnAction(
-                e -> showCreateTrek()
-        );
-
-        sidebar.getChildren().add(
-                padded(
-                        create,
-                        8,
-                        10,
-                        24,
-                        10
-                )
-        );
-
-        // =====================================================
-        // SECTION TITLE
-        // =====================================================
-
-        Label section =
-                label(
-                        "ORGANIZER",
-                        10,
-                        "#66736C",
-                        true
-                );
-
-        section.setPadding(
-                new Insets(
-                        12,
-                        0,
-                        6,
-                        12
-                )
-        );
-
-        sidebar.getChildren().add(
-                section
-        );
-
-        // =====================================================
-        // MAIN NAVIGATION
-        // =====================================================
-
-        addNav(
-                sidebar,
-                "Dashboard",
-                "▦"
-        );
-
-        addNav(
-                sidebar,
-                "My Treks",
-                "▣"
-        );
-
-        addNav(
-                sidebar,
-                "Bookings",
-                "◈"
-        );
-
-        addNav(
-                sidebar,
-                "Community",
-                "♧"
-        );
-
-        // =====================================================
-        // TRIP OPERATIONS
-        // =====================================================
-
-        addNav(
-                sidebar,
-                "Trip Operations",
-                "▤"
-        );
-
-        // =====================================================
-        // MARKETING & BRANDS
-        // =====================================================
-
-        addNav(
-                sidebar,
-                "Marketing & Brands",
-                "◆"
-        );
-
-        // =====================================================
-        // UNIFIED CHATS
-        // =====================================================
-
-        addNav(
-                sidebar,
-                "Chats",
-                "◉"
-        );
-
-        // =====================================================
-        // SUBSCRIPTION
-        // =====================================================
-
-        addNav(
-                sidebar,
-                "Subscription",
-                "★"
-        );
-
-        // =====================================================
-        // ANALYTICS
-        // =====================================================
-
-        addNav(
-                sidebar,
-                "Analytics",
-                "▥"
-        );
-
-        // =====================================================
-        // SPACER
-        // =====================================================
-
-        Region spacer =
-                new Region();
-
-        VBox.setVgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        sidebar.getChildren().add(
-                spacer
-        );
-
-        // =====================================================
-        // SETTINGS
-        // =====================================================
-
-        Button settings =
-                navButton(
-                        "⚙",
-                        "Settings"
-                );
-
-        navButtons.put(
-                "Settings",
-                settings
-        );
-
-        settings.setOnAction(
-                e -> showSettings()
-        );
-
-        sidebar.getChildren().add(
-                settings
-        );
-
-        // =====================================================
-        // SUPPORT
-        // =====================================================
-
-        Button support =
-                navButton(
-                        "?",
-                        "Support"
-                );
-
-        navButtons.put(
-                "Support",
-                support
-        );
-
-        support.setOnAction(
-                e -> showSupport()
-        );
-
-        sidebar.getChildren().add(
-                support
-        );
-
-        // =====================================================
-        // LOGOUT
-        // =====================================================
-
-        Button logout =
-                navButton(
-                        "↪",
-                        "Logout"
-                );
-
-        logout.setOnAction(
-                e -> showLogout()
-        );
-
-        sidebar.getChildren().add(
-                logout
-        );
-
-        // =====================================================
-        // FOOTER
-        // =====================================================
-
-        sidebar.getChildren().add(
-                label(
-                        "YatraSetu • Organizer Workspace",
-                        10,
-                        "#66736C",
-                        false
-                )
-        );
-
-        return sidebar;
-    }
-
-    // =========================================================
-    // ADD NAVIGATION
-    // =========================================================
-
-    private void addNav(
-            VBox sidebar,
-            String text,
-            String icon
-    ) {
-
-        Button button =
-                navButton(
-                        icon,
-                        text
-                );
-
-        navButtons.put(
-                text,
-                button
-        );
-
-        sidebar.getChildren().add(
-                button
-        );
-    }
-
-    // =========================================================
-    // NAVIGATION BUTTON
-    // =========================================================
-
-    private Button navButton(
-            String icon,
-            String text
-    ) {
-
-        Button button =
-                new Button();
-
-        button.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        button.setPrefHeight(
-                47
-        );
-
-        button.setCursor(
-                Cursor.HAND
-        );
-
-        HBox row =
-                new HBox(15);
-
-        row.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label iconLabel =
-                label(
-                        icon,
-                        18,
-                        MUTED,
-                        true
-                );
-
-        iconLabel.setMinWidth(
-                28
-        );
-
-        iconLabel.setAlignment(
-                Pos.CENTER
-        );
-
-        Label textLabel =
-                label(
-                        text,
-                        14,
-                        TEXT,
-                        true
-                );
-
-        row.getChildren().addAll(
-                iconLabel,
-                textLabel
-        );
-
-        button.setGraphic(
-                row
-        );
-
-        button.setOnAction(
-                e -> navigate(text)
-        );
-
-        applyNavStyle(
-                button,
-                false
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // WORKSPACE
-    // =========================================================
-
-    private Node createWorkspace() {
-
-        BorderPane workspace =
+        BorderPane root =
                 new BorderPane();
 
-        workspace.setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";"
+        root.setStyle(
+                "-fx-background-color:" + Sidebar.BG + ";"
         );
 
-        workspace.setTop(
-                createTopBar()
+        root.setLeft(
+                new Sidebar().createSidebar(
+                        holder,
+                        "Organizer",
+                        "Dashboard"
+                )
         );
+
+        root.setTop(
+                new TopBar().createTopBar(
+                        holder,
+                        "Dashboard",
+                        "Welcome, " + organizerName
+                )
+        );
+
+        VBox content =
+                createDashboardContent();
 
         ScrollPane scroll =
-                new ScrollPane(
-                        content
-                );
+                new ScrollPane(content);
 
-        scroll.setFitToWidth(
-                true
-        );
-
-        scroll.setFitToHeight(
-                true
-        );
+        scroll.setFitToWidth(true);
 
         scroll.setHbarPolicy(
                 ScrollPane.ScrollBarPolicy.NEVER
         );
 
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
+        scroll.setPannable(true);
+
         scroll.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background:transparent;" +
-                "-fx-border-color:transparent;"
+                "-fx-background-color:transparent;"
+                        + "-fx-background:transparent;"
+                        + "-fx-border-color:transparent;"
         );
 
-        workspace.setCenter(
-                scroll
+        root.setCenter(scroll);
+
+        scene = new Scene(
+                root,
+                1400,
+                850
         );
 
-        return workspace;
+        return scene;
     }
 
     // =========================================================
-    // TOP BAR
+    // CONTENT
     // =========================================================
 
-    private HBox createTopBar() {
+    private VBox createDashboardContent() {
 
-        HBox top =
-                new HBox(18);
+        VBox content =
+                new VBox(20);
 
-        top.setAlignment(
-                Pos.CENTER_LEFT
+        content.setPadding(
+                new Insets(24, 28, 40, 28)
         );
 
-        top.setPadding(
-                new Insets(
-                        24,
-                        32,
+        content.setFillWidth(true);
+
+        content.setStyle(
+                "-fx-background-color:" + Sidebar.BG + ";"
+        );
+
+        // =====================================================
+        // WELCOME
+        // =====================================================
+
+        Label heading =
+                label(
+                        "Welcome back, " + organizerName,
+                        26,
+                        Sidebar.WHITE,
+                        true
+                );
+
+        Label subtitle =
+                label(
+                        "Manage your trips and grow your travel business.",
+                        12,
+                        Sidebar.MUTED,
+                        false
+                );
+
+        // =====================================================
+        // PROFILE CARD
+        // =====================================================
+
+        VBox identityCard = card();
+
+        HBox identity = new HBox(15);
+
+        identity.setAlignment(Pos.CENTER_LEFT);
+
+        Label avatar =
+                new Label(getInitials(organizerName));
+
+        avatar.setPrefSize(58, 58);
+
+        avatar.setAlignment(Pos.CENTER);
+
+        avatar.setStyle(
+                "-fx-background-color:" + Sidebar.ORANGE + ";"
+                        + "-fx-text-fill:white;"
+                        + "-fx-font-size:19px;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-background-radius:30;"
+        );
+
+        VBox organizerInfo = new VBox(5);
+
+        Label nameLabel =
+                label(
+                        organizerName,
                         18,
-                        36
-                )
+                        Sidebar.WHITE,
+                        true
+                );
+
+        String email = currentUser != null
+                && currentUser.getEmail() != null
+                ? currentUser.getEmail()
+                : "";
+
+        Label emailLabel =
+                label(
+                        email,
+                        11,
+                        Sidebar.MUTED,
+                        false
+                );
+
+        Label roleLabel =
+                label(
+                        "Organizer",
+                        11,
+                        Sidebar.GREEN,
+                        true
+                );
+
+        organizerInfo.getChildren().addAll(
+                nameLabel,
+                roleLabel,
+                emailLabel
         );
 
-        top.setStyle(
-                "-fx-background-color:" +
-                BG +
-                ";" +
-                "-fx-border-color:#17241F;" +
-                "-fx-border-width:0 0 1 0;"
-        );
-
-        // =====================================================
-        // HEADING
-        // =====================================================
-
-        VBox heading =
-                new VBox(4);
-
-        title.setStyle(
-                "-fx-text-fill:" +
-                TEXT +
-                ";" +
-                "-fx-font-size:22px;" +
-                "-fx-font-weight:bold;"
-        );
-
-        subtitle.setStyle(
-                "-fx-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-font-size:13px;"
-        );
-
-        heading.getChildren().addAll(
-                title,
-                subtitle
-        );
-
-        // =====================================================
-        // SPACER
-        // =====================================================
-
-        Region spacer =
-                new Region();
+        Region spacer = new Region();
 
         HBox.setHgrow(
                 spacer,
                 Priority.ALWAYS
         );
 
-        // =====================================================
-        // SEARCH
-        // =====================================================
+        Button profile =
+                actionButton("View Profile");
 
-        TextField search =
-                new TextField();
-
-        search.setPromptText(
-                "Search treks, travelers, brands..."
+        profile.setOnAction(
+                e -> navigate("Profile")
         );
 
-        search.setPrefWidth(
-                310
-        );
-
-        search.setPrefHeight(
-                44
-        );
-
-        styleInput(
-                search
-        );
-
-        // =====================================================
-        // NOTIFICATION
-        // =====================================================
-
-        Button notification =
-                actionButton(
-                        "◔",
-                        CARD_2,
-                        Color.web(TEXT)
-                );
-
-        notification.setPrefSize(
-                44,
-                44
-        );
-
-        notification.setCursor(
-                Cursor.HAND
-        );
-
-        notification.setOnAction(
-                e -> showNotificationView()
-        );
-
-        // =====================================================
-        // AVATAR
-        // =====================================================
-
-        Label avatar =
-                label(
-                        "A",
-                        14,
-                        WHITE,
-                        true
-                );
-
-        StackPane avatarBox =
-                new StackPane();
-
-        avatarBox.setPrefSize(
-                42,
-                42
-        );
-
-        avatarBox.setMinSize(
-                42,
-                42
-        );
-
-        avatarBox.setMaxSize(
-                42,
-                42
-        );
-
-        avatarBox.setStyle(
-                "-fx-background-color:" +
-                ORANGE +
-                ";" +
-                "-fx-background-radius:50%;" +
-                "-fx-cursor:hand;"
-        );
-
-        avatarBox.getChildren().add(
-                avatar
-        );
-
-        Label userName =
-                label(
-                        "Aniket",
-                        12,
-                        TEXT,
-                        true
-                );
-
-        Label userRole =
-                label(
-                        "Organizer",
-                        10,
-                        MUTED,
-                        false
-                );
-
-        VBox user =
-                new VBox(
-                        1,
-                        userName,
-                        userRole
-                );
-
-        HBox profile =
-                new HBox(
-                        9,
-                        avatarBox,
-                        user
-                );
-
-        profile.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        profile.setCursor(
-                Cursor.HAND
-        );
-
-        profile.setOnMouseClicked(
-                e -> showProfileView()
-        );
-
-        avatarBox.setOnMouseClicked(
-                e -> showProfileView()
-        );
-
-        top.getChildren().addAll(
-                heading,
+        identity.getChildren().addAll(
+                avatar,
+                organizerInfo,
                 spacer,
-                search,
-                notification,
                 profile
         );
 
-        return top;
-    }
+        identityCard.getChildren().add(identity);
 
-    // =========================================================
-    // NOTIFICATION VIEW
-    // =========================================================
+        // =====================================================
+        // STATS
+        // Database नंतर dynamic होतील
+        // =====================================================
 
-    private void showNotificationView() {
+        GridPane stats = new GridPane();
 
-        saveCurrentPage();
+        stats.setHgap(14);
+        stats.setVgap(14);
 
-        title.setText(
-                "Notifications"
-        );
+        VBox activeTrips =
+                statCard(
+                        "Active Trips",
+                        "--",
+                        "No live data yet"
+                );
 
-        subtitle.setText(
-                "Recent organizer updates."
-        );
+        VBox travelers =
+                statCard(
+                        "Confirmed Travelers",
+                        "--",
+                        "No live data yet"
+                );
 
-        content.getChildren().setAll(
-                new OrganizerNotificationView(this)
-        );
-    }
+        VBox requests =
+                statCard(
+                        "Pending Requests",
+                        "--",
+                        "No live data yet"
+                );
 
-    // =========================================================
-    // PROFILE VIEW
-    // =========================================================
+        VBox earnings =
+                statCard(
+                        "Earnings",
+                        "--",
+                        "No live data yet"
+                );
 
-    private void showProfileView() {
+        stats.add(activeTrips, 0, 0);
+        stats.add(travelers, 1, 0);
+        stats.add(requests, 2, 0);
+        stats.add(earnings, 3, 0);
 
-        saveCurrentPage();
+        for (int i = 0; i < 4; i++) {
 
-        title.setText(
-                "Organizer Profile"
-        );
-
-        subtitle.setText(
-                "View and manage your organizer account information."
-        );
-
-        content.getChildren().setAll(
-                new OrganizerProfileView(this)
-        );
-    }
-
-    // =========================================================
-    // SAVE CURRENT PAGE
-    // =========================================================
-
-    private void saveCurrentPage() {
-
-        previousView =
-                content.getChildren().isEmpty()
-                        ? null
-                        : content.getChildren().get(0);
-
-        previousTitle =
-                title.getText();
-
-        previousSubtitle =
-                subtitle.getText();
-    }
-
-    // =========================================================
-    // CLOSE TOP OVERLAY
-    // =========================================================
-
-    public void closeTopOverlay() {
-
-        if (
-                previousView != null
-        ) {
-
-            title.setText(
-                    previousTitle
+            GridPane.setHgrow(
+                    stats.getChildren().get(i),
+                    Priority.ALWAYS
             );
-
-            subtitle.setText(
-                    previousSubtitle
-            );
-
-            content.getChildren().setAll(
-                    previousView
-            );
-
-            previousView = null;
-
-            return;
         }
 
-        showHome();
-    }
+        // =====================================================
+        // TRIPS
+        // =====================================================
 
-    // =========================================================
-    // NAVIGATION
-    // =========================================================
+        VBox tripsCard = card();
 
-    private void navigate(
-            String page
-    ) {
+        Label tripsTitle =
+                label(
+                        "TRIPS",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                );
 
-        switch (page) {
+        Label tripsEmpty =
+                label(
+                        "Your active and upcoming trips will appear here.",
+                        13,
+                        Sidebar.TEXT,
+                        false
+                );
 
-            case "Dashboard":
+        Button manageTrips =
+                actionButton("Manage Trips");
 
-                showHome();
-
-                break;
-
-            case "My Treks":
-
-                showMyTreks();
-
-                break;
-
-            case "Bookings":
-
-                showBookings();
-
-                break;
-
-            case "Community":
-
-                showCommunity();
-
-                break;
-
-            // =================================================
-            // TRIP OPERATIONS
-            // =================================================
-
-            case "Trip Operations":
-
-                showTripOperations();
-
-                break;
-
-            // =================================================
-            // MARKETING & BRANDS
-            // =================================================
-
-            case "Marketing & Brands":
-
-                showMarketingBrands();
-
-                break;
-
-            // =================================================
-            // UNIFIED CHATS
-            // =================================================
-
-            case "Chats":
-
-                showChats();
-
-                break;
-
-            case "Subscription":
-
-                showSubscription();
-
-                break;
-
-            case "Analytics":
-
-                showAnalytics();
-
-                break;
-
-            case "Settings":
-
-                showSettings();
-
-                break;
-
-            case "Support":
-
-                showSupport();
-
-                break;
-
-            case "Logout":
-
-                showLogout();
-
-                break;
-
-            default:
-
-                showHome();
-
-                break;
-        }
-    }
-
-    // =========================================================
-    // HOME
-    // =========================================================
-
-    public void showHome() {
-
-        setPage(
-                "Dashboard",
-                "Manage your adventures, operations, marketing and community.",
-                new OrganizerHomeView(this)
+        manageTrips.setOnAction(
+                e -> navigate("Trips")
         );
-    }
 
-    // =========================================================
-    // CREATE TREK
-    // =========================================================
-
-    public void showCreateTrek() {
-
-        setPage(
-                "Create New Trek",
-                "Create, upload images and publish your next adventure.",
-                new CreateTrekView(this)
+        tripsCard.getChildren().addAll(
+                tripsTitle,
+                tripsEmpty,
+                manageTrips
         );
-    }
 
-    // =========================================================
-    // MY TREKS
-    // =========================================================
+        // =====================================================
+        // CUSTOM REQUESTS
+        // =====================================================
 
-    public void showMyTreks() {
+        VBox requestsCard = card();
 
-        setPage(
-                "My Treks",
-                "Manage published and upcoming adventures.",
-                new MyTreksView(this)
-        );
-    }
+        Label requestsTitle =
+                label(
+                        "CUSTOM TRIP REQUESTS",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                );
 
-    // =========================================================
-    // BOOKINGS
-    // =========================================================
+        Label requestsEmpty =
+                label(
+                        "New traveler requests will appear here.",
+                        13,
+                        Sidebar.TEXT,
+                        false
+                );
 
-    public void showBookings() {
+        Button exploreServices =
+                actionButton(
+                        "Explore Services & Brands"
+                );
 
-        setPage(
-                "Bookings",
-                "Manage confirmed travelers and payments.",
-                new OrganizerBookingsView(this)
-        );
-    }
-
-    // =========================================================
-    // COMMUNITY
-    // =========================================================
-
-    public void showCommunity() {
-
-        setPage(
-                "Community",
-                "Your community is created and managed by you.",
-                new OrganizerCommunityView(this)
-        );
-    }
-
-    // =========================================================
-    // TRIP OPERATIONS
-    // =========================================================
-
-    public void showTripOperations() {
-
-        setPage(
-                "Trip Operations",
-                "Manage active trips, explorers and custom trip requests.",
-                new TripOperationsView(this)
-        );
-    }
-
-    // =========================================================
-    // USER MANAGEMENT
-    // =========================================================
-
-    public void showUserManagement() {
-
-        setPage(
-                "User Management",
-                "Manage explorers and custom trip requests.",
-                new UserManagementView(this)
-        );
-    }
-
-    // =========================================================
-    // CUSTOM REQUESTS
-    // =========================================================
-
-    public void showCustomRequests() {
-
-        setPage(
-                "Custom Requests",
-                "Review requests and start private negotiations.",
-                new CustomTripRequestsView(this)
-        );
-    }
-
-    // =========================================================
-    // BRAND REQUESTS
-    // =========================================================
-
-    public void showRequests() {
-
-        setPage(
-                "Brand Requests",
-                "Review sponsorship and collaboration requests from brands.",
-                new BrandRequestsView(this)
-        );
-    }
-
-    // =========================================================
-    // MARKETING & BRANDS
-    // =========================================================
-
-    public void showMarketingBrands() {
-
-        setPage(
-                "Marketing & Brands",
-                "Create campaigns, manage brand sponsorships and creative partnerships.",
-                new MarketingBrandsView(this)
-        );
-    }
-
-    // =========================================================
-    // UNIFIED CHATS
-    // =========================================================
-
-    public void showChats() {
-
-        setPage(
-                "Chats",
-                "Manage private conversations, active trip groups and public communities.",
-                new OrganizerChatsView(this)
-        );
-    }
-
-    // =========================================================
-    // PRIVATE CHATS
-    // =========================================================
-
-    public void showPrivateChats() {
-
-        showChats();
-    }
-
-    // =========================================================
-    // CUSTOM NEGOTIATIONS
-    // =========================================================
-
-    public void showCustomNegotiations() {
-
-        showChats();
-    }
-
-    // =========================================================
-    // TRIP GROUPS
-    // =========================================================
-
-    public void showTripGroups() {
-
-        showChats();
-    }
-
-    // =========================================================
-    // CUSTOM TRIP CHAT
-    // =========================================================
-
-    public void showCustomTripChat(
-            String traveler,
-            String destination,
-            String group,
-            String budget,
-            String status
-    ) {
-
-        setPage(
-                "Chats",
-                "Private custom trip negotiation with " +
-                traveler +
-                ".",
-                new OrganizerChatsView(
-                        this,
-                        traveler,
-                        destination,
-                        group,
-                        budget,
-                        status
+        exploreServices.setOnAction(
+                e -> navigate(
+                        "Explore Services & Brands"
                 )
         );
-    }
 
-    // =========================================================
-    // OLD BRAND COMPATIBILITY
-    // =========================================================
-
-    public void showBrands() {
-
-        showMarketingBrands();
-    }
-
-    // =========================================================
-    // OLD PARTNER COMPATIBILITY
-    // =========================================================
-
-    public void showPartners() {
-
-        showMarketingBrands();
-    }
-
-    // =========================================================
-    // SUBSCRIPTION
-    // =========================================================
-
-    public void showSubscription() {
-
-        setPage(
-                "Subscription",
-                "Manage your Organizer subscription.",
-                new SubscriptionView(this)
-        );
-    }
-
-    // =========================================================
-    // ANALYTICS
-    // =========================================================
-
-    public void showAnalytics() {
-
-        setPage(
-                "Analytics",
-                "Track your organizer business performance.",
-                new OrganizerAnalyticsView(this)
-        );
-    }
-
-    // =========================================================
-    // SETTINGS
-    // =========================================================
-
-    public void showSettings() {
-
-        setPage(
-                "Settings",
-                "Manage your organizer account, preferences and workspace settings.",
-                new OrganizerSettingsView(this)
-        );
-    }
-
-    // =========================================================
-    // SUPPORT
-    // =========================================================
-
-    public void showSupport() {
-
-        setPage(
-                "Support",
-                "Get help, contact YatraSetu support and find useful resources.",
-                new OrganizerSupportView(this)
-        );
-    }
-
-    // =========================================================
-    // LOGOUT
-    // =========================================================
-
-    public void showLogout() {
-
-        title.setText(
-                "Logout"
-        );
-
-        subtitle.setText(
-                "Sign out from your organizer account."
-        );
-
-        content.getChildren().setAll(
-                new OrganizerLogoutView(this)
-        );
-    }
-
-    // =========================================================
-    // SET PAGE
-    // =========================================================
-
-    private void setPage(
-            String page,
-            String sub,
-            Node view
-    ) {
-
-        title.setText(
-                page
-        );
-
-        subtitle.setText(
-                sub
+        requestsCard.getChildren().addAll(
+                requestsTitle,
+                requestsEmpty,
+                exploreServices
         );
 
         // =====================================================
-        // ACTIVE SIDEBAR
+        // RECENT ACTIVITY
         // =====================================================
 
-        for (
-                Map.Entry<String, Button> entry :
-                navButtons.entrySet()
-        ) {
+        VBox activityCard = card();
 
-            boolean active =
-                    entry.getKey().equals(
-                            page
-                    );
+        activityCard.getChildren().addAll(
 
-            applyNavStyle(
-                    entry.getValue(),
-                    active
-            );
-        }
+                label(
+                        "RECENT ACTIVITY",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                ),
 
-        content.getChildren().setAll(
-                view
+                label(
+                        "Your recent bookings, messages and trip updates will appear here.",
+                        13,
+                        Sidebar.TEXT,
+                        false
+                )
         );
 
-        previousView = null;
+        // =====================================================
+        // QUICK ACTIONS
+        // =====================================================
+
+        Label quickTitle =
+                label(
+                        "QUICK ACTIONS",
+                        12,
+                        Sidebar.MUTED,
+                        true
+                );
+
+        HBox quickActions =
+                new HBox(10);
+
+        Button tripsButton =
+                actionButton("Manage Trips");
+
+        tripsButton.setOnAction(
+                e -> navigate("Trips")
+        );
+
+        Button exploreButton =
+                actionButton("Explore Services");
+
+        exploreButton.setOnAction(
+                e -> navigate(
+                        "Explore Services & Brands"
+                )
+        );
+
+        Button chatButton =
+                actionButton("Open Chat");
+
+        chatButton.setOnAction(
+                e -> navigate("Chat")
+        );
+
+        Button subscriptionButton =
+                actionButton("Subscription");
+
+        subscriptionButton.setOnAction(
+                e -> navigate("Subscription")
+        );
+
+        quickActions.getChildren().addAll(
+                tripsButton,
+                exploreButton,
+                chatButton,
+                subscriptionButton
+        );
+
+        // =====================================================
+        // ADD ALL
+        // =====================================================
+
+        content.getChildren().addAll(
+                heading,
+                subtitle,
+                identityCard,
+                stats,
+                tripsCard,
+                requestsCard,
+                activityCard,
+                quickTitle,
+                quickActions
+        );
+
+        return content;
     }
 
     // =========================================================
-    // NAV STYLE
+    // STAT CARD
     // =========================================================
 
-    private void applyNavStyle(
-            Button button,
-            boolean active
+    private VBox statCard(
+            String title,
+            String value,
+            String note
     ) {
 
-        if (active) {
+        VBox box = card();
 
-            button.setStyle(
-                    "-fx-background-color:" +
-                    ORANGE +
-                    ";" +
-                    "-fx-background-radius:10;" +
-                    "-fx-border-color:" +
-                    ORANGE_LIGHT +
-                    ";" +
-                    "-fx-border-width:0 4 0 0;" +
-                    "-fx-border-radius:10;" +
-                    "-fx-cursor:hand;"
-            );
+        box.setMinHeight(115);
 
-        } else {
+        box.getChildren().addAll(
 
-            button.setStyle(
-                    "-fx-background-color:transparent;" +
-                    "-fx-background-radius:10;" +
-                    "-fx-border-color:transparent;" +
-                    "-fx-border-width:0;" +
-                    "-fx-cursor:hand;"
-            );
-        }
+                label(
+                        title,
+                        11,
+                        Sidebar.MUTED,
+                        true
+                ),
+
+                label(
+                        value,
+                        25,
+                        Sidebar.WHITE,
+                        true
+                ),
+
+                label(
+                        note,
+                        11,
+                        Sidebar.TEXT,
+                        false
+                )
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // CARD
+    // =========================================================
+
+    private VBox card() {
+
+        VBox box =
+                new VBox(10);
+
+        box.setPadding(
+                new Insets(18)
+        );
+
+        box.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        box.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.CARD
+                        + ";"
+                        + "-fx-background-radius:16;"
+                        + "-fx-border-color:"
+                        + Sidebar.BORDER
+                        + ";"
+                        + "-fx-border-radius:16;"
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // BUTTON
+    // =========================================================
+
+    private Button actionButton(
+            String text
+    ) {
+
+        Button button =
+                new Button(text);
+
+        button.setPrefHeight(42);
+
+        button.setStyle(
+                "-fx-background-color:"
+                        + Sidebar.ORANGE
+                        + ";"
+                        + "-fx-text-fill:white;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-background-radius:10;"
+                        + "-fx-padding:8 16;"
+                        + "-fx-cursor:hand;"
+        );
+
+        return button;
     }
 
     // =========================================================
     // LABEL
     // =========================================================
 
-    public static Label label(
+    private Label label(
             String text,
             double size,
             String color,
@@ -1317,499 +565,191 @@ public class OrganizerDashboard extends BorderPane {
     ) {
 
         Label label =
-                new Label(text);
+                new Label(
+                        text == null ? "" : text
+                );
+
+        label.setWrapText(true);
 
         label.setStyle(
-                "-fx-text-fill:" +
-                color +
-                ";" +
-                "-fx-font-size:" +
-                size +
-                "px;" +
-                (
-                        bold
-                                ? "-fx-font-weight:bold;"
-                                : ""
-                )
-        );
-
-        label.setWrapText(
-                true
+                "-fx-text-fill:"
+                        + color
+                        + ";"
+                        + "-fx-font-size:"
+                        + size
+                        + "px;"
+                        + "-fx-font-weight:"
+                        + (bold
+                        ? "bold"
+                        : "normal")
+                        + ";"
         );
 
         return label;
     }
 
     // =========================================================
-    // PAGE
+    // INITIALS
     // =========================================================
 
-    public static VBox page() {
-
-        VBox root =
-                new VBox(18);
-
-        root.setPadding(
-                new Insets(
-                        24,
-                        32,
-                        80,
-                        36
-                )
-        );
-
-        return root;
-    }
-
-    // =========================================================
-    // CARD
-    // =========================================================
-
-    public static VBox card() {
-
-        VBox box =
-                new VBox(14);
-
-        box.setPadding(
-                new Insets(18)
-        );
-
-        box.setStyle(
-                "-fx-background-color:" +
-                CARD +
-                ";" +
-                "-fx-background-radius:18;" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:18;"
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // PRIMARY BUTTON
-    // =========================================================
-
-    public static Button primaryButton(
-            String text
+    private String getInitials(
+            String name
     ) {
-
-        Button button =
-                actionButton(
-                        text,
-                        ORANGE,
-                        Color.WHITE
-                );
-
-        addOrangeHover(
-                button
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // OUTLINE BUTTON
-    // =========================================================
-
-    public static Button outlineButton(
-            String text
-    ) {
-
-        Button button =
-                new Button(text);
-
-        String normal =
-                "-fx-background-color:transparent;" +
-                "-fx-text-fill:" + ORANGE + ";" +
-                "-fx-border-color:" + ORANGE + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;";
-
-        button.setStyle(
-                normal
-        );
-
-        addOrangeHover(
-                button
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // ACTION BUTTON
-    // =========================================================
-
-    public static Button actionButton(
-            String text,
-            String background,
-            Color foreground
-    ) {
-
-        Button button =
-                new Button(text);
-
-        button.setStyle(
-                "-fx-background-color:" +
-                background +
-                ";" +
-                "-fx-text-fill:" +
-                colorString(foreground) +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // ORANGE HOVER
-    // =========================================================
-
-    private static void addOrangeHover(
-            Button button
-    ) {
-
-        String normal =
-                "-fx-background-color:transparent;" +
-                "-fx-text-fill:" + ORANGE + ";" +
-                "-fx-border-color:" + ORANGE + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;";
-
-        String hover =
-                "-fx-background-color:" + ORANGE + ";" +
-                "-fx-text-fill:#FFFFFF;" +
-                "-fx-border-color:" + ORANGE_LIGHT + ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;";
-
-        button.setStyle(
-                normal
-        );
-
-        button.setOnMouseEntered(
-                e -> button.setStyle(
-                        hover
-                )
-        );
-
-        button.setOnMouseExited(
-                e -> button.setStyle(
-                        normal
-                )
-        );
-
-        button.setOnMousePressed(
-                e -> button.setStyle(
-                        hover
-                )
-        );
-
-        button.setOnMouseReleased(
-                e -> {
-
-                    if (
-                            button.isHover()
-                    ) {
-
-                        button.setStyle(
-                                hover
-                        );
-
-                    } else {
-
-                        button.setStyle(
-                                normal
-                        );
-                    }
-                }
-        );
-    }
-
-    // =========================================================
-    // STAT CARD
-    // =========================================================
-
-    public static VBox statCard(
-            String title,
-            String value,
-            String sub
-    ) {
-
-        VBox c =
-                card();
-
-        c.setPrefWidth(
-                210
-        );
-
-        c.getChildren().addAll(
-
-                label(
-                        title,
-                        10,
-                        MUTED,
-                        true
-                ),
-
-                label(
-                        value,
-                        28,
-                        TEXT,
-                        true
-                ),
-
-                label(
-                        sub,
-                        11,
-                        MUTED,
-                        false
-                )
-        );
-
-        return c;
-    }
-
-    // =========================================================
-    // SECTION TITLE
-    // =========================================================
-
-    public static VBox sectionTitle(
-            String title,
-            String sub
-    ) {
-
-        return new VBox(
-                4,
-
-                label(
-                        title,
-                        21,
-                        TEXT,
-                        true
-                ),
-
-                label(
-                        sub,
-                        12,
-                        MUTED,
-                        false
-                )
-        );
-    }
-
-    // =========================================================
-    // IMAGE
-    // =========================================================
-
-    public static ImageView image(
-            String path,
-            double width,
-            double height
-    ) {
-
-        InputStream input =
-                OrganizerDashboard.class
-                        .getResourceAsStream(
-                                path
-                        );
 
         if (
-                input == null
+                name == null
+                        || name.trim().isEmpty()
         ) {
 
-            return new ImageView();
+            return "OR";
         }
 
-        Image image =
-                new Image(
-                        input
-                );
+        String[] parts =
+                name.trim().split("\\s+");
 
-        ImageView view =
-                new ImageView(
-                        image
-                );
+        if (parts.length == 1) {
 
-        view.setFitWidth(
-                width
-        );
-
-        view.setFitHeight(
-                height
-        );
-
-        view.setPreserveRatio(
-                true
-        );
-
-        view.setSmooth(
-                true
-        );
-
-        return view;
-    }
-
-    // =========================================================
-    // TRIP IMAGE
-    // =========================================================
-
-    public static StackPane tripImage(
-            String path,
-            double width,
-            double height
-    ) {
-
-        StackPane wrapper =
-                new StackPane();
-
-        wrapper.setPrefSize(
-                width,
-                height
-        );
-
-        InputStream input =
-                OrganizerDashboard.class
-                        .getResourceAsStream(
-                                path
-                        );
-
-        if (
-                input == null
-        ) {
-
-            wrapper.getChildren().add(
-                    label(
-                            "IMAGE NOT FOUND",
-                            11,
-                            MUTED,
-                            true
+            return parts[0]
+                    .substring(
+                            0,
+                            Math.min(
+                                    2,
+                                    parts[0].length()
+                            )
                     )
-            );
-
-            wrapper.setStyle(
-                    "-fx-background-color:#172B21;" +
-                    "-fx-background-radius:14;"
-            );
-
-            return wrapper;
+                    .toUpperCase();
         }
 
-        ImageView view =
-                new ImageView(
-                        new Image(input)
-                );
-
-        view.setFitWidth(
-                width
-        );
-
-        view.setFitHeight(
-                height
-        );
-
-        view.setPreserveRatio(
-                false
-        );
-
-        wrapper.getChildren().add(
-                view
-        );
-
-        return wrapper;
+        return (
+                parts[0].charAt(0)
+                        + ""
+                        + parts[1].charAt(0)
+        ).toUpperCase();
     }
 
     // =========================================================
-    // INPUT STYLE
+    // NAVIGATION
     // =========================================================
 
-    public static String inputStyle() {
-
-        return
-                "-fx-background-color:" +
-                CARD_2 +
-                ";" +
-                "-fx-text-fill:" +
-                TEXT +
-                ";" +
-                "-fx-prompt-text-fill:" +
-                MUTED +
-                ";" +
-                "-fx-border-color:" +
-                BORDER +
-                ";" +
-                "-fx-border-radius:12;" +
-                "-fx-background-radius:12;" +
-                "-fx-padding:10 13;";
-    }
-
-    // =========================================================
-    // STYLE INPUT
-    // =========================================================
-
-    private void styleInput(
-            TextInputControl input
+    private void navigate(
+            String key
     ) {
 
-        input.setStyle(
-                inputStyle()
-        );
+        if (Login.homeStage == null) {
+            return;
+        }
+
+        switch (key) {
+
+            case "Dashboard":
+
+                Login.homeStage.setScene(
+                        getOrganizerDashboardScene(
+                                () -> Login.homeStage.setScene(scene)
+                        )
+                );
+
+                break;
+
+            case "Trips":
+
+                Login.homeStage.setScene(
+                        new OrganizerTripsView()
+                                .getOrganizerTripsViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Explore Services & Brands":
+
+                Login.homeStage.setScene(
+                        new OrganizerExploreServices_Brands()
+                                .getExploreViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Chat":
+
+                Login.homeStage.setScene(
+                        new OrganizerChatView()
+                                .getOrganizerChatViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Subscription":
+
+                Login.homeStage.setScene(
+                        new OrganizerSubscriptionView()
+                                .getOrganizerSubscriptionViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Profile":
+
+                Login.homeStage.setScene(
+                        new OrganizerProfileView()
+                                .getOrganizerProfileViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Notification":
+
+                Login.homeStage.setScene(
+                        new OrganizerNotificationView()
+                                .getOrganizerNotificationViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Support":
+
+                Login.homeStage.setScene(
+                        new OrganizerSupportView()
+                                .getSupportViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
+
+                break;
+
+            case "Logout":
+
+                 Login.logout();
+
+
+                break;
+
+            default:
+                break;
+        }
     }
 
     // =========================================================
-    // COLOR STRING
+    // BACK
     // =========================================================
 
-    private static String colorString(
-            Color color
+    public void back(
+            Runnable callback
     ) {
 
-        return color
-                .toString()
-                .replace(
-                        "0x",
-                        "#"
-                );
-    }
-
-    // =========================================================
-    // PADDING
-    // =========================================================
-
-    private static VBox padded(
-            Node node,
-            double top,
-            double right,
-            double bottom,
-            double left
-    ) {
-
-        VBox box =
-                new VBox(
-                        node
-                );
-
-        box.setPadding(
-                new Insets(
-                        top,
-                        right,
-                        bottom,
-                        left
-                )
-        );
-
-        return box;
+        if (callback != null) {
+            callback.run();
+        }
     }
 }

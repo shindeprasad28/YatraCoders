@@ -1,25 +1,35 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.view.Login;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
-import javafx.scene.control.*;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
-public class TravelerDashboard extends BorderPane {
+public class TravelerDashboard {
 
     // =========================================================
     // COLORS
     // =========================================================
 
     public static final String BG = "#050B09";
-    public static final String SIDEBAR = "#071B14";
     public static final String CARD = "#0B241B";
     public static final String CARD_2 = "#0E2B21";
     public static final String BORDER = "#164B38";
@@ -34,75 +44,80 @@ public class TravelerDashboard extends BorderPane {
     public static final String TEXT = "#D7D4C9";
     public static final String MUTED = "#8A9A92";
 
-    private final StackPane content = new StackPane();
-
-    private Label pageTitle;
-
-    // =========================================================
-    // ACTIVE SIDEBAR BUTTON
-    // =========================================================
-
-    private Button activeButton;
-
-    private Button dashboardButton;
-    private Button exploreButton;
-    private Button bookingsButton;
-    private Button marketplaceButton;
-    private Button communityButton;
-
-    private Button aiButton;
-    private Button settingsButton;
-    private Button supportButton;
+    private Scene scene;
+    private Runnable dashboardCallback;
 
     // =========================================================
-    // CONSTRUCTOR
+    // CURRENT USER
     // =========================================================
 
-    public TravelerDashboard() {
+    private DemoAuthStore.User getCurrentUser() {
+        return Login.getCurrentUser();
+    }
 
-        setStyle(
-                "-fx-background-color:" + BG + ";"
-        );
+    private String getTravelerName() {
 
-        buildSidebar();
-        buildMain();
+        DemoAuthStore.User user = getCurrentUser();
 
-        showDashboard();
+        if (user == null ||
+                user.getDisplayName() == null ||
+                user.getDisplayName().trim().isEmpty()) {
 
-        // Dashboard default active
-        setActiveButton(dashboardButton);
+            return "Traveler";
+        }
+
+        return user.getDisplayName().trim();
     }
 
     // =========================================================
-    // MAIN
+    // SCENE
     // =========================================================
 
-    private void buildMain() {
+    public Scene getTravelerDashboardScene(Runnable callBackScene) {
 
-        VBox main = new VBox();
+        this.dashboardCallback = callBackScene;
 
-        main.setStyle(
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder();
+
+        sceneHolder.setNavigator(this::navigate);
+
+        BorderPane pageRoot =
+                new BorderPane();
+
+        pageRoot.setStyle(
                 "-fx-background-color:" + BG + ";"
         );
 
-        Node topBar = createTopBar();
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        "Traveler",
+                        "Dashboard"
+                )
+        );
 
-        /*
-         * Content area itself doesn't scroll.
-         * Every page which needs scrolling provides its own ScrollPane.
-         */
+        pageRoot.setTop(
+                new TopBar().createTopBar(
+                        sceneHolder,
+                        "Dashboard",
+                        "Welcome, " + getTravelerName()
+                                + " • Your next adventure is waiting"
+                )
+        );
+
+        VBox contentWrapper =
+                new VBox();
+
+        contentWrapper.setStyle(
+                "-fx-background-color:" + BG + ";"
+        );
+
+        StackPane content =
+                new StackPane();
 
         content.setStyle(
-                "-fx-background-color:" + BG + ";"
-        );
-
-        content.setPadding(
-                Insets.EMPTY
-        );
-
-        main.getChildren().addAll(
-                topBar,
-                content
+                "-fx-background-color:#071B14;"
         );
 
         VBox.setVgrow(
@@ -110,686 +125,29 @@ public class TravelerDashboard extends BorderPane {
                 Priority.ALWAYS
         );
 
-        setCenter(main);
-    }
-
-    // =========================================================
-    // SIDEBAR
-    // =========================================================
-
-    private void buildSidebar() {
-
-        VBox sidebar = new VBox(8);
-
-        sidebar.setPrefWidth(245);
-        sidebar.setMinWidth(245);
-        sidebar.setMaxWidth(245);
-
-        sidebar.setPadding(
-                new Insets(30, 16, 20, 16)
-        );
-
-        sidebar.setStyle(
-                "-fx-background-color:" + SIDEBAR + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-width:0 1 0 0;"
-        );
-
-        // -----------------------------------------------------
-        // LOGO
-        // -----------------------------------------------------
-
-        ImageView logo = loadImage(
-                "/assets/images/logo-yt.png",
-                200,
-                300
-        );
-
-        VBox brand = new VBox(3);
-
-        Label brandName = new Label(
-                "YatraSetu"
-        );
-
-        brandName.setFont(
-                Font.font(
-                        "System",
-                        FontWeight.BOLD,
-                        22
-                )
-        );
-
-        brandName.setTextFill(
-                Color.web(WHITE)
-        );
-
-        Label tagline = new Label(
-                "Let's Explore Together"
-        );
-
-        tagline.setFont(
-                Font.font(
-                        "System",
-                        11
-                )
-        );
-
-        tagline.setTextFill(
-                Color.web(MUTED)
-        );
-
-        brand.getChildren().addAll(
-                brandName,
-                tagline
-        );
-
-        VBox logoBox = new VBox(
-                2,
-                logo
-        );
-
-        logoBox.setPadding(
-                new Insets(0, 0, 32, 10)
-        );
-
-        sidebar.getChildren().add(
-                logoBox
-        );
-
-        // -----------------------------------------------------
-        // TRAVEL
-        // -----------------------------------------------------
-
-        sidebar.getChildren().add(
-                sectionLabel("TRAVEL")
-        );
-
-        dashboardButton =
-                navButton("⌂", "Dashboard");
-
-        exploreButton =
-                navButton("⌕", "Explore");
-
-        bookingsButton =
-                navButton("▣", "My Bookings");
-
-        marketplaceButton =
-                navButton("▣", "Marketplace");
-
-        communityButton =
-                navButton("◎", "Community");
-
-        dashboardButton.setOnAction(
-                e -> {
-                    setActiveButton(dashboardButton);
-                    showDashboard();
-                }
-        );
-
-        exploreButton.setOnAction(
-                e -> {
-                    setActiveButton(exploreButton);
-                    showExplore();
-                }
-        );
-
-        bookingsButton.setOnAction(
-                e -> {
-                    setActiveButton(bookingsButton);
-                    showBookings();
-                }
-        );
-
-        marketplaceButton.setOnAction(
-                e -> {
-                    setActiveButton(marketplaceButton);
-                    showMarketplace();
-                }
-        );
-
-        communityButton.setOnAction(
-                e -> {
-                    setActiveButton(communityButton);
-                    showCommunity();
-                }
-        );
-
-        sidebar.getChildren().addAll(
-                dashboardButton,
-                exploreButton,
-                bookingsButton,
-                marketplaceButton,
-                communityButton
-        );
-
-        // -----------------------------------------------------
-        // SPACER
-        // -----------------------------------------------------
-
-        Region spacer = new Region();
-
-        VBox.setVgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        sidebar.getChildren().add(
-                spacer
-        );
-
-        // -----------------------------------------------------
-        // PLAN & SUPPORT
-        // -----------------------------------------------------
-
-        sidebar.getChildren().add(
-                sectionLabel("PLAN & SUPPORT")
-        );
-
-        aiButton =
-                navButton("✦", "AI Assistant");
-
-        settingsButton =
-                navButton("⚙", "Settings");
-
-        supportButton =
-                navButton("?", "Support");
-
-        aiButton.setOnAction(
-                e -> {
-                    setActiveButton(aiButton);
-                    showAI();
-                }
-        );
-
-        settingsButton.setOnAction(
-                e -> {
-                    setActiveButton(settingsButton);
-                    showSettings();
-                }
-        );
-
-        supportButton.setOnAction(
-                e -> {
-                    setActiveButton(supportButton);
-                    showSupport();
-                }
-        );
-
-        sidebar.getChildren().addAll(
-                aiButton,
-                settingsButton,
-                supportButton
-        );
-
-        // -----------------------------------------------------
-        // PROFILE
-        // -----------------------------------------------------
-
-        VBox profile = new VBox(4);
-
-        Label traveler = new Label(
-                "Traveler"
-        );
-
-        traveler.setFont(
-                Font.font(
-                        "System",
-                        FontWeight.BOLD,
-                        14
-                )
-        );
-
-        traveler.setTextFill(
-                Color.web(WHITE)
-        );
-
-        Label account = new Label(
-                "●  Explorer account"
-        );
-
-        account.setFont(
-                Font.font(
-                        "System",
-                        11
-                )
-        );
-
-        account.setTextFill(
-                Color.web(GREEN_BRIGHT)
-        );
-
-        profile.getChildren().addAll(
-                traveler,
-                account
-        );
-
-        profile.setPadding(
-                new Insets(15)
-        );
-
-        profile.setStyle(
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:16;" +
-                "-fx-background-radius:16;"
-        );
-
-        sidebar.getChildren().add(
-                profile
-        );
-
-        setLeft(sidebar);
-    }
-
-    // =========================================================
-    // SECTION LABEL
-    // =========================================================
-
-    private Label sectionLabel(
-            String text
-    ) {
-
-        Label label =
-                new Label(text);
-
-        label.setFont(
-                Font.font(
-                        "System",
-                        FontWeight.BOLD,
-                        10
-                )
-        );
-
-        label.setTextFill(
-                Color.web("#6B9B88")
-        );
-
-        label.setPadding(
-                new Insets(0, 10, 8, 10)
-        );
-
-        return label;
-    }
-
-    // =========================================================
-    // NAV BUTTON
-    // =========================================================
-
-    private Button navButton(
-            String icon,
-            String text
-    ) {
-
-        Label iconLabel =
-                new Label(icon);
-
-        iconLabel.setFont(
-                Font.font(
-                        "System",
-                        20
-                )
-        );
-
-        iconLabel.setMinWidth(28);
-
-        iconLabel.setTextFill(
-                Color.web("#A8C2B8")
-        );
-
-        Label textLabel =
-                new Label(text);
-
-        textLabel.setFont(
-                Font.font(
-                        "System",
-                        15
-                )
-        );
-
-        textLabel.setTextFill(
-                Color.web(TEXT)
-        );
-
-        HBox box =
-                new HBox(
-                        10,
-                        iconLabel,
-                        textLabel
-                );
-
-        box.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Button button =
-                new Button();
-
-        button.setGraphic(box);
-
-        button.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        button.setPrefHeight(50);
-
-        button.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        String normalStyle =
-                "-fx-background-color:transparent;" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:transparent;" +
-                "-fx-padding:8 12;" +
-                "-fx-cursor:hand;";
-
-        String hoverStyle =
-                "-fx-background-color:" + CARD_2 + ";" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:12;" +
-                "-fx-padding:8 12;" +
-                "-fx-cursor:hand;";
-
-        button.setStyle(
-                normalStyle
-        );
-
-        // -----------------------------------------------------
-        // HOVER
-        // -----------------------------------------------------
-
-        button.setOnMouseEntered(
-                e -> {
-
-                    if (button != activeButton) {
-
-                        button.setStyle(
-                                hoverStyle
-                        );
-                    }
-                }
-        );
-
-        button.setOnMouseExited(
-                e -> {
-
-                    if (button != activeButton) {
-
-                        button.setStyle(
-                                normalStyle
-                        );
-                    }
-                }
-        );
-
-        return button;
-    }
-
-    // =========================================================
-    // SET ACTIVE SIDEBAR BUTTON
-    // =========================================================
-
-    private void setActiveButton(
-            Button newActiveButton
-    ) {
-
-        // -----------------------------------------------------
-        // Remove old active state
-        // -----------------------------------------------------
-
-        if (activeButton != null) {
-
-            resetNavButton(
-                    activeButton
-            );
-        }
-
-        // -----------------------------------------------------
-        // Set new active
-        // -----------------------------------------------------
-
-        activeButton =
-                newActiveButton;
-
-        if (activeButton == null) {
-            return;
-        }
-
-        activeButton.setStyle(
-                "-fx-background-color:" + ORANGE + ";" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:" + ORANGE_LIGHT + ";" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:12;" +
-                "-fx-padding:8 12;" +
-                "-fx-cursor:hand;"
-        );
-
-        // Make icon + text white
-        if (activeButton.getGraphic() instanceof HBox box) {
-
-            for (Node child : box.getChildren()) {
-
-                if (child instanceof Label label) {
-
-                    label.setTextFill(
-                            Color.web("#FFFFFF")
-                    );
-                }
-            }
-        }
-    }
-
-    // =========================================================
-    // RESET NAV BUTTON
-    // =========================================================
-
-    private void resetNavButton(
-            Button button
-    ) {
-
-        button.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:transparent;" +
-                "-fx-padding:8 12;" +
-                "-fx-cursor:hand;"
+        contentWrapper.getChildren().add(
+                content
         );
-
-        if (button.getGraphic() instanceof HBox box) {
-
-            for (Node child : box.getChildren()) {
-
-                if (child instanceof Label label) {
-
-                    String text =
-                            label.getText();
-
-                    // First label = icon
-                    if (text != null &&
-                            text.length() <= 2) {
-
-                        label.setTextFill(
-                                Color.web("#A8C2B8")
-                        );
-
-                    } else {
-
-                        label.setTextFill(
-                                Color.web(TEXT)
-                        );
-                    }
-                }
-            }
-        }
-    }
-
-    // =========================================================
-    // TOP BAR
-    // =========================================================
-
-    private Node createTopBar() {
-
-        HBox bar =
-                new HBox();
-
-        bar.setPadding(
-                new Insets(
-                        28,
-                        30,
-                        22,
-                        30
-                )
-        );
-
-        bar.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        VBox titleBox =
-                new VBox(4);
-
-        pageTitle =
-                new Label(
-                        "Good to see you again, Rohan"
-                );
-
-        pageTitle.setFont(
-                Font.font(
-                        "System",
-                        FontWeight.BOLD,
-                        25
-                )
-        );
-
-        pageTitle.setTextFill(
-                Color.web(WHITE)
-        );
-
-        Label stats =
-                new Label(
-                        "Trips: 12   •   Elevation Gained: 4,500m   •   Next Trip: in 3 days"
-                );
-
-        stats.setFont(
-                Font.font(
-                        "System",
-                        13
-                )
-        );
-
-        stats.setTextFill(
-                Color.web(MUTED)
-        );
-
-        titleBox.getChildren().addAll(
-                pageTitle,
-                stats
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        TextField search =
-                new TextField();
-
-        search.setPromptText(
-                "Search..."
-        );
-
-        search.setPrefWidth(275);
-        search.setPrefHeight(44);
-
-        search.setStyle(
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-background-radius:24;" +
-                "-fx-border-color:#4C443C;" +
-                "-fx-border-radius:24;" +
-                "-fx-text-fill:" + WHITE + ";" +
-                "-fx-prompt-text-fill:#7D8983;" +
-                "-fx-padding:0 18;"
-        );
-
-        Button notification =
-                new Button("♧");
-
-        notification.setPrefSize(
-                46,
-                46
-        );
-
-        notification.setStyle(
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-background-radius:50;" +
-                "-fx-border-color:#4C443C;" +
-                "-fx-border-radius:50;" +
-                "-fx-text-fill:" + WHITE + ";" +
-                "-fx-font-size:20;" +
-                "-fx-cursor:hand;"
-        );
-
-        Circle online =
-                new Circle(
-                        4,
-                        Color.web(ORANGE)
-                );
-
-        StackPane notificationBox =
-                new StackPane(
-                        notification,
-                        online
-                );
-
-        StackPane.setAlignment(
-                online,
-                Pos.TOP_RIGHT
-        );
-
-        StackPane.setMargin(
-                online,
-                new Insets(
-                        8,
-                        5,
-                        0,
-                        0
-                )
-        );
-
-        bar.getChildren().addAll(
-                titleBox,
-                spacer,
-                search,
-                new Region(),
-                notificationBox
-        );
-
-        return bar;
-    }
-
-    // =========================================================
-    // DASHBOARD
-    // =========================================================
-
-    private void showDashboard() {
 
-        pageTitle.setText(
-                "Good to see you again, Rohan"
+        pageRoot.setCenter(
+                contentWrapper
         );
 
         content.getChildren().setAll(
                 createDashboard()
         );
+
+        scene = new Scene(
+                pageRoot,
+                1400,
+                850
+        );
+
+        return scene;
     }
 
     // =========================================================
-    // DASHBOARD WITH SCROLL
+    // DASHBOARD
     // =========================================================
 
     private ScrollPane createDashboard() {
@@ -798,12 +156,7 @@ public class TravelerDashboard extends BorderPane {
                 new VBox(28);
 
         root.setPadding(
-                new Insets(
-                        0,
-                        10,
-                        40,
-                        10
-                )
+                new Insets(0, 10, 40, 10)
         );
 
         root.setFillWidth(true);
@@ -830,14 +183,13 @@ public class TravelerDashboard extends BorderPane {
         hero.setStyle(
                 cardStyle()
         );
-        
 
         VBox heroText =
                 new VBox(13);
 
         Label small =
                 label(
-                        "GOOD TO SEE YOU AGAIN",
+                        "WELCOME BACK",
                         12,
                         GREEN_BRIGHT,
                         true
@@ -845,7 +197,7 @@ public class TravelerDashboard extends BorderPane {
 
         Label heading =
                 label(
-                        "Ready for your\nnext adventure?",
+                        "Hello, " + getTravelerName() + "\nReady for your next adventure?",
                         34,
                         WHITE,
                         true
@@ -853,7 +205,7 @@ public class TravelerDashboard extends BorderPane {
 
         Label description =
                 label(
-                        "Discover hidden trails, connect with travelers and plan unforgettable journeys.",
+                        "Explore trips, manage your bookings and connect with the YatraSetu community.",
                         14,
                         MUTED,
                         false
@@ -865,10 +217,7 @@ public class TravelerDashboard extends BorderPane {
                 );
 
         explore.setOnAction(
-                e -> {
-                    setActiveButton(exploreButton);
-                    showExplore();
-                }
+                e -> navigate("Explore")
         );
 
         heroText.getChildren().addAll(
@@ -885,14 +234,10 @@ public class TravelerDashboard extends BorderPane {
                         205
                 );
 
-        heroImage.setPreserveRatio(
-                false
-        );
+        heroImage.setPreserveRatio(false);
 
         StackPane imagePane =
-                new StackPane(
-                        heroImage
-                );
+                new StackPane(heroImage);
 
         imagePane.setPrefSize(
                 420,
@@ -915,7 +260,7 @@ public class TravelerDashboard extends BorderPane {
         );
 
         // =====================================================
-        // STATS
+        // STATS - DATABASE READY EMPTY STATE
         // =====================================================
 
         HBox stats =
@@ -924,26 +269,30 @@ public class TravelerDashboard extends BorderPane {
         stats.setFillHeight(true);
 
         stats.getChildren().addAll(
+
                 statCard(
-                        "12",
+                        "—",
                         "Trips Completed"
                 ),
+
                 statCard(
-                        "4",
+                        "—",
                         "Upcoming Trips"
                 ),
+
                 statCard(
-                        "18",
+                        "—",
                         "Saved Places"
                 ),
+
                 statCard(
-                        "26",
-                        "Community Posts"
+                        "—",
+                        "Community Activity"
                 )
         );
 
         // =====================================================
-        // LOWER GRID
+        // LOWER SECTION
         // =====================================================
 
         HBox lower =
@@ -973,15 +322,15 @@ public class TravelerDashboard extends BorderPane {
         VBox right =
                 new VBox(22);
 
-        VBox weather =
-                createWeatherCard();
+        VBox bookingStatus =
+                createBookingStatusCard();
 
-        VBox checklist =
-                createChecklist();
+        VBox quickActions =
+                createQuickActions();
 
         right.getChildren().addAll(
-                weather,
-                checklist
+                bookingStatus,
+                quickActions
         );
 
         right.setPrefWidth(330);
@@ -992,16 +341,8 @@ public class TravelerDashboard extends BorderPane {
                 right
         );
 
-        // =====================================================
-        // EXTRA DASHBOARD SECTION
-        // =====================================================
-
         VBox travelInsights =
                 createTravelInsights();
-
-        // =====================================================
-        // ADD EVERYTHING
-        // =====================================================
 
         root.getChildren().addAll(
                 hero,
@@ -1010,28 +351,14 @@ public class TravelerDashboard extends BorderPane {
                 travelInsights
         );
 
-        // =====================================================
-        // SCROLL PANE
-        // =====================================================
-
         ScrollPane scroll =
                 new ScrollPane();
 
-        scroll.setContent(
-                root
-        );
+        scroll.setContent(root);
 
-        scroll.setFitToWidth(
-                true
-        );
-
-        scroll.setFitToHeight(
-                false
-        );
-
-        scroll.setPannable(
-                false
-        );
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(false);
+        scroll.setPannable(false);
 
         scroll.setHbarPolicy(
                 ScrollPane.ScrollBarPolicy.NEVER
@@ -1041,25 +368,290 @@ public class TravelerDashboard extends BorderPane {
                 ScrollPane.ScrollBarPolicy.AS_NEEDED
         );
 
-        scroll.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        scroll.setMaxHeight(
-                Double.MAX_VALUE
-        );
-
         scroll.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background:transparent;" +
-                "-fx-border-color:transparent;"
+                "-fx-background-color:transparent;"
+                        + "-fx-background:transparent;"
+                        + "-fx-border-color:transparent;"
         );
 
         return scroll;
     }
 
     // =========================================================
-    // EXTRA TRAVEL INSIGHTS
+    // UPCOMING TRIP
+    // =========================================================
+
+    private VBox createUpcomingCard() {
+
+        VBox box =
+                new VBox(16);
+
+        Label heading =
+                label(
+                        "UPCOMING ADVENTURE",
+                        13,
+                        WHITE,
+                        true
+                );
+
+        Label emptyTitle =
+                label(
+                        "No upcoming trips yet",
+                        18,
+                        WHITE,
+                        true
+                );
+
+        Label emptyDescription =
+                label(
+                        "Your confirmed trips will appear here after you make a booking.",
+                        12,
+                        MUTED,
+                        false
+                );
+
+        Button explore =
+                outlineButton(
+                        "Explore Trips"
+                );
+
+        explore.setOnAction(
+                e -> navigate("Explore")
+        );
+
+        box.getChildren().addAll(
+                heading,
+                emptyTitle,
+                emptyDescription,
+                explore
+        );
+
+        box.setPadding(
+                new Insets(25)
+        );
+
+        box.setStyle(
+                cardStyle()
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // RECOMMENDATIONS
+    // =========================================================
+
+    private VBox createRecommendations() {
+
+        VBox root =
+                new VBox(15);
+
+        HBox header =
+                new HBox();
+
+        Label title =
+                label(
+                        "RECOMMENDED FOR YOU",
+                        13,
+                        WHITE,
+                        true
+                );
+
+        Region spacer =
+                new Region();
+
+        HBox.setHgrow(
+                spacer,
+                Priority.ALWAYS
+        );
+
+        Label viewAll =
+                label(
+                        "Explore all →",
+                        13,
+                        GREEN,
+                        true
+                );
+
+        viewAll.setOnMouseClicked(
+                e -> navigate("Explore")
+        );
+
+        header.getChildren().addAll(
+                title,
+                spacer,
+                viewAll
+        );
+
+        VBox emptyCard =
+                new VBox(8);
+
+        emptyCard.setPadding(
+                new Insets(20)
+        );
+
+        emptyCard.setStyle(
+                cardStyle()
+        );
+
+        emptyCard.getChildren().addAll(
+
+                label(
+                        "Recommendations will appear here",
+                        15,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Trip recommendations will be personalized when travel data is connected.",
+                        11,
+                        MUTED,
+                        false
+                )
+        );
+
+        root.getChildren().addAll(
+                header,
+                emptyCard
+        );
+
+        return root;
+    }
+
+    // =========================================================
+    // BOOKING STATUS
+    // =========================================================
+
+    private VBox createBookingStatusCard() {
+
+        VBox box =
+                new VBox(15);
+
+        box.getChildren().addAll(
+
+                label(
+                        "BOOKING STATUS",
+                        13,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "No active bookings",
+                        17,
+                        WHITE,
+                        true
+                ),
+
+                label(
+                        "Your booking details and trip updates will appear here.",
+                        12,
+                        MUTED,
+                        false
+                )
+        );
+
+        Button bookings =
+                outlineButton(
+                        "My Bookings"
+                );
+
+        bookings.setOnAction(
+                e -> navigate("My Bookings")
+        );
+
+        box.getChildren().add(
+                bookings
+        );
+
+        box.setPadding(
+                new Insets(25)
+        );
+
+        box.setStyle(
+                cardStyle()
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // QUICK ACTIONS
+    // =========================================================
+
+    private VBox createQuickActions() {
+
+        VBox box =
+                new VBox(12);
+
+        Label title =
+                label(
+                        "QUICK ACTIONS",
+                        13,
+                        WHITE,
+                        true
+                );
+
+        Button explore =
+                primaryButton(
+                        "Explore Trips"
+                );
+
+        explore.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        explore.setOnAction(
+                e -> navigate("Explore")
+        );
+
+        Button marketplace =
+                outlineButton(
+                        "Open Marketplace"
+                );
+
+        marketplace.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        marketplace.setOnAction(
+                e -> navigate("Marketplace")
+        );
+
+        Button chat =
+                outlineButton(
+                        "Open Chat"
+                );
+
+        chat.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        chat.setOnAction(
+                e -> navigate("Chat")
+        );
+
+        box.getChildren().addAll(
+                title,
+                explore,
+                marketplace,
+                chat
+        );
+
+        box.setPadding(
+                new Insets(25)
+        );
+
+        box.setStyle(
+                cardStyle()
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // TRAVEL INSIGHTS
     // =========================================================
 
     private VBox createTravelInsights() {
@@ -1079,23 +671,26 @@ public class TravelerDashboard extends BorderPane {
                 new HBox(18);
 
         cards.getChildren().addAll(
+
                 insightCard(
                         "↗",
-                        "Best Season",
-                        "Monsoon",
-                        "Perfect for waterfalls & green trails"
+                        "Travel History",
+                        "No data yet",
+                        "Completed trips will appear here"
                 ),
+
                 insightCard(
                         "⌖",
-                        "Favorite Region",
-                        "Sahyadri",
-                        "18 saved destinations"
+                        "Saved Places",
+                        "No data yet",
+                        "Your saved destinations will appear here"
                 ),
+
                 insightCard(
                         "★",
-                        "Adventure Level",
-                        "Explorer",
-                        "12 successful adventures"
+                        "Traveler Profile",
+                        getTravelerName(),
+                        "Your activity will build your travel profile"
                 )
         );
 
@@ -1107,6 +702,10 @@ public class TravelerDashboard extends BorderPane {
         return root;
     }
 
+    // =========================================================
+    // INSIGHT CARD
+    // =========================================================
+
     private VBox insightCard(
             String icon,
             String title,
@@ -1117,43 +716,35 @@ public class TravelerDashboard extends BorderPane {
         VBox box =
                 new VBox(9);
 
-        Label iconLabel =
+        box.getChildren().addAll(
+
                 label(
                         icon,
                         22,
                         GREEN_BRIGHT,
                         true
-                );
+                ),
 
-        Label titleLabel =
                 label(
                         title,
                         11,
                         MUTED,
                         false
-                );
+                ),
 
-        Label valueLabel =
                 label(
                         value,
                         17,
                         WHITE,
                         true
-                );
+                ),
 
-        Label subtitleLabel =
                 label(
                         subtitle,
                         11,
                         MUTED,
                         false
-                );
-
-        box.getChildren().addAll(
-                iconLabel,
-                titleLabel,
-                valueLabel,
-                subtitleLabel
+                )
         );
 
         box.setPadding(
@@ -1209,9 +800,7 @@ public class TravelerDashboard extends BorderPane {
                 new Insets(22)
         );
 
-        box.setMinHeight(
-                100
-        );
+        box.setMinHeight(100);
 
         box.setStyle(
                 cardStyle()
@@ -1226,489 +815,133 @@ public class TravelerDashboard extends BorderPane {
     }
 
     // =========================================================
-    // UPCOMING
-    // =========================================================
-
-    private VBox createUpcomingCard() {
-
-        VBox box =
-                new VBox(20);
-
-        Label heading =
-                label(
-                        "UPCOMING ADVENTURE",
-                        13,
-                        WHITE,
-                        true
-                );
-
-        HBox trip =
-                new HBox(22);
-
-        ImageView image =
-                loadImage(
-                        "/assets/images/harihar.jpeg",
-                        275,
-                        165
-                );
-
-        VBox details =
-                new VBox(10);
-
-        Label name =
-                label(
-                        "Harihar Fort Trek",
-                        23,
-                        WHITE,
-                        true
-                );
-
-        Label date =
-                label(
-                        "Saturday, 24 August   •   2 Days",
-                        13,
-                        MUTED,
-                        false
-                );
-
-        Label location =
-                label(
-                        "⌖  Nashik, Maharashtra",
-                        13,
-                        TEXT,
-                        false
-                );
-
-        Label countdown =
-                label(
-                        "2 DAYS TO GO",
-                        13,
-                        ORANGE_LIGHT,
-                        true
-                );
-
-        Button detailsButton =
-                outlineButton(
-                        "View Trip Details"
-                );
-
-        detailsButton.setOnAction(
-                e -> showTripDetails()
-        );
-
-        details.getChildren().addAll(
-                name,
-                date,
-                location,
-                countdown,
-                detailsButton
-        );
-
-        trip.getChildren().addAll(
-                image,
-                details
-        );
-
-        box.getChildren().addAll(
-                heading,
-                trip
-        );
-
-        box.setPadding(
-                new Insets(25)
-        );
-
-        box.setStyle(
-                cardStyle()
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // RECOMMENDATIONS
-    // =========================================================
-
-    private VBox createRecommendations() {
-
-        VBox root =
-                new VBox(15);
-
-        HBox header =
-                new HBox();
-
-        Label title =
-                label(
-                        "RECOMMENDED FOR YOU",
-                        13,
-                        WHITE,
-                        true
-                );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label viewAll =
-                label(
-                        "View all →",
-                        13,
-                        GREEN,
-                        true
-                );
-
-        header.getChildren().addAll(
-                title,
-                spacer,
-                viewAll
-        );
-
-        HBox cards =
-                new HBox(18);
-
-        cards.getChildren().addAll(
-                recommendation(
-                        "/assets/images/rajmachi.jpeg",
-                        "Rajmachi Night Trek",
-                        "₹1,499"
-                ),
-                recommendation(
-                        "/assets/images/konkan.jpeg",
-                        "Konkan Coastal Camp",
-                        "₹2,199"
-                ),
-                recommendation(
-                        "/assets/images/harihar.jpeg",
-                        "Harihar Monsoon Trek",
-                        "₹1,299"
-                )
-        );
-
-        root.getChildren().addAll(
-                header,
-                cards
-        );
-
-        return root;
-    }
-
-    private VBox recommendation(
-            String imagePath,
-            String name,
-            String price
-    ) {
-
-        VBox card =
-                new VBox();
-
-        ImageView image =
-                loadImage(
-                        imagePath,
-                        180,
-                        115
-                );
-
-        Label n =
-                label(
-                        name,
-                        14,
-                        WHITE,
-                        true
-                );
-
-        Label p =
-                label(
-                        price,
-                        13,
-                        ORANGE_LIGHT,
-                        true
-                );
-
-        VBox info =
-                new VBox(
-                        7,
-                        n,
-                        p
-                );
-
-        info.setPadding(
-                new Insets(12)
-        );
-
-        card.getChildren().addAll(
-                image,
-                info
-        );
-
-        card.setStyle(
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:14;" +
-                "-fx-background-radius:14;"
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // WEATHER
-    // =========================================================
-
-    private VBox createWeatherCard() {
-
-        VBox box =
-                new VBox(15);
-
-        Label title =
-                label(
-                        "TRIP WEATHER",
-                        13,
-                        WHITE,
-                        true
-                );
-
-        Label place =
-                label(
-                        "Nashik • Maharashtra",
-                        12,
-                        MUTED,
-                        false
-                );
-
-        Label temp =
-                label(
-                        "27°",
-                        44,
-                        WHITE,
-                        true
-                );
-
-        Label condition =
-                label(
-                        "☀  Mostly Sunny",
-                        13,
-                        GREEN_BRIGHT,
-                        true
-                );
-
-        HBox stats =
-                new HBox(28);
-
-        VBox humidity =
-                new VBox(
-                        3,
-                        label(
-                                "Humidity",
-                                10,
-                                MUTED,
-                                false
-                        ),
-                        label(
-                                "64%",
-                                12,
-                                WHITE,
-                                true
-                        )
-                );
-
-        VBox wind =
-                new VBox(
-                        3,
-                        label(
-                                "Wind",
-                                10,
-                                MUTED,
-                                false
-                        ),
-                        label(
-                                "12 km/h",
-                                12,
-                                WHITE,
-                                true
-                        )
-                );
-
-        stats.getChildren().addAll(
-                humidity,
-                wind
-        );
-
-        box.getChildren().addAll(
-                title,
-                place,
-                temp,
-                condition,
-                stats
-        );
-
-        box.setPadding(
-                new Insets(25)
-        );
-
-        box.setStyle(
-                cardStyle()
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // CHECKLIST
-    // =========================================================
-
-    private VBox createChecklist() {
-
-        VBox box =
-                new VBox(13);
-
-        Label title =
-                label(
-                        "ESSENTIAL CHECKLIST",
-                        13,
-                        WHITE,
-                        true
-                );
-
-        String[] items = {
-                "✓  Trekking Shoes",
-                "✓  Water Bottle",
-                "✓  Rain Jacket",
-                "✓  Headlamp",
-                "✓  First Aid Kit"
-        };
-
-        box.getChildren().add(
-                title
-        );
-
-        for (String item : items) {
-
-            Label l =
-                    label(
-                            item,
-                            13,
-                            GREEN_BRIGHT,
-                            false
-                    );
-
-            box.getChildren().add(
-                    l
-            );
-        }
-
-        box.setPadding(
-                new Insets(25)
-        );
-
-        box.setStyle(
-                cardStyle()
-        );
-
-        return box;
-    }
-
-    // =========================================================
     // NAVIGATION
     // =========================================================
 
-    private void showExplore() {
+    private void navigate(String key) {
 
-        pageTitle.setText(
-                "Explore"
-        );
+        if (Login.homeStage == null) {
+            return;
+        }
 
-        content.getChildren().setAll(
-                new ExploreView(
-                        this::showTripDetails
-                )
-        );
-    }
+        switch (key) {
 
-    private void showBookings() {
+            case "Dashboard" ->
+                    Login.homeStage.setScene(
+                            getTravelerDashboardScene(
+                                    dashboardCallback
+                            )
+                    );
 
-        pageTitle.setText(
-                "My Bookings"
-        );
+            case "Explore" ->
+                    Login.homeStage.setScene(
+                            new ExploreView()
+                                    .getExploreViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-        content.getChildren().setAll(
-                new MyBookingsView(
-                        this::showTripDetails
-                )
-        );
-    }
+            case "My Bookings" ->
+                    Login.homeStage.setScene(
+                            new MyBookingsView()
+                                    .getMyBookingsViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-    private void showMarketplace() {
+            case "Marketplace" ->
+                    Login.homeStage.setScene(
+                            new MarketplaceView()
+                                    .getMarketplaceViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-        pageTitle.setText(
-                "Adventure Gear Marketplace"
-        );
+            case "Chat" ->
+                    Login.homeStage.setScene(
+                            new ChatView()
+                                    .getChatViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-        content.getChildren().setAll(
-                new MarketplaceView()
-        );
-    }
+            case "AI Assistant" ->
+                    Login.homeStage.setScene(
+                            new AIAssistantView()
+                                    .getAIAssistantViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-    private void showCommunity() {
+            case "Support" ->
+                    Login.homeStage.setScene(
+                            new SupportView()
+                                    .getSupportViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-        pageTitle.setText(
-                "Traveler Community"
-        );
+            case "Profile" ->
+                    Login.homeStage.setScene(
+                            new TravelerProfileView()
+                                    .getTravelerProfileViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-        content.getChildren().setAll(
-                new CommunityView()
-        );
-    }
+            case "Notification" ->
+                    Login.homeStage.setScene(
+                            new TravelerNotificationView()
+                                    .getTravelerNotificationViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-    private void showAI() {
+            case "Trip Details" ->
+                    Login.homeStage.setScene(
+                            new TripDetailsView()
+                                    .getTripDetailsViewScene(
+                                            () ->
+                                                    Login.homeStage.setScene(
+                                                            scene
+                                                    )
+                                    )
+                    );
 
-        pageTitle.setText(
-                "AI Travel Assistant"
-        );
+            case "Logout" ->
+                     Login.logout();
 
-        content.getChildren().setAll(
-                new AIAssistantView()
-        );
-    }
 
-    private void showSettings() {
-
-        pageTitle.setText(
-                "Settings"
-        );
-
-        content.getChildren().setAll(
-                new SettingsView()
-        );
-    }
-
-    private void showSupport() {
-
-        pageTitle.setText(
-                "Support Center"
-        );
-
-        content.getChildren().setAll(
-                new SupportView()
-        );
-    }
-
-    private void showTripDetails() {
-
-        pageTitle.setText(
-                "Trip Details"
-        );
-
-        content.getChildren().setAll(
-                new TripDetailsView(
-                        this::showBookings,
-                        this::showExplore
-                )
-        );
+            default ->
+                    System.out.println(
+                            "Unknown Traveler navigation key: "
+                                    + key
+                    );
+        }
     }
 
     // =========================================================
@@ -1739,9 +972,7 @@ public class TravelerDashboard extends BorderPane {
                 Color.web(color)
         );
 
-        l.setWrapText(
-                true
-        );
+        l.setWrapText(true);
 
         return l;
     }
@@ -1757,17 +988,10 @@ public class TravelerDashboard extends BorderPane {
         Button b =
                 new Button(text);
 
-        b.setPrefHeight(
-                48
-        );
+        b.setPrefHeight(48);
 
         b.setPadding(
-                new Insets(
-                        0,
-                        23,
-                        0,
-                        23
-                )
+                new Insets(0, 23, 0, 23)
         );
 
         b.setFont(
@@ -1779,20 +1003,18 @@ public class TravelerDashboard extends BorderPane {
         );
 
         String normal =
-                "-fx-background-color:" + ORANGE + ";" +
-                "-fx-background-radius:12;" +
-                "-fx-text-fill:white;" +
-                "-fx-cursor:hand;";
+                "-fx-background-color:" + ORANGE + ";"
+                        + "-fx-background-radius:12;"
+                        + "-fx-text-fill:white;"
+                        + "-fx-cursor:hand;";
 
         String hover =
-                "-fx-background-color:" + ORANGE_LIGHT + ";" +
-                "-fx-background-radius:12;" +
-                "-fx-text-fill:white;" +
-                "-fx-cursor:hand;";
+                "-fx-background-color:" + ORANGE_LIGHT + ";"
+                        + "-fx-background-radius:12;"
+                        + "-fx-text-fill:white;"
+                        + "-fx-cursor:hand;";
 
-        b.setStyle(
-                normal
-        );
+        b.setStyle(normal);
 
         b.setOnMouseEntered(
                 e -> b.setStyle(hover)
@@ -1816,17 +1038,10 @@ public class TravelerDashboard extends BorderPane {
         Button b =
                 new Button(text);
 
-        b.setPrefHeight(
-                43
-        );
+        b.setPrefHeight(43);
 
         b.setPadding(
-                new Insets(
-                        0,
-                        18,
-                        0,
-                        18
-                )
+                new Insets(0, 18, 0, 18)
         );
 
         b.setFont(
@@ -1838,13 +1053,13 @@ public class TravelerDashboard extends BorderPane {
         );
 
         b.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-border-color:" + GREEN_BRIGHT + ";" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-text-fill:" + GREEN_BRIGHT + ";" +
-                "-fx-cursor:hand;"
+                "-fx-background-color:transparent;"
+                        + "-fx-border-color:" + GREEN_BRIGHT + ";"
+                        + "-fx-border-width:1;"
+                        + "-fx-border-radius:9;"
+                        + "-fx-background-radius:9;"
+                        + "-fx-text-fill:" + GREEN_BRIGHT + ";"
+                        + "-fx-cursor:hand;"
         );
 
         return b;
@@ -1856,12 +1071,11 @@ public class TravelerDashboard extends BorderPane {
 
     public static String cardStyle() {
 
-        return
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:18;" +
-                "-fx-background-radius:18;";
+        return "-fx-background-color:" + CARD + ";"
+                + "-fx-border-color:" + BORDER + ";"
+                + "-fx-border-width:1;"
+                + "-fx-border-radius:18;"
+                + "-fx-background-radius:18;";
     }
 
     // =========================================================
@@ -1882,10 +1096,6 @@ public class TravelerDashboard extends BorderPane {
 
             if (stream == null) {
 
-                System.out.println(
-                        "IMAGE NOT FOUND: " + path
-                );
-
                 return new ImageView();
             }
 
@@ -1895,23 +1105,13 @@ public class TravelerDashboard extends BorderPane {
             ImageView view =
                     new ImageView(image);
 
-            view.setFitWidth(
-                    width
-            );
-
-            view.setFitHeight(
-                    height
-            );
-
-            view.setPreserveRatio(
-                    true
-            );
+            view.setFitWidth(width);
+            view.setFitHeight(height);
+            view.setPreserveRatio(true);
 
             return view;
 
         } catch (Exception e) {
-
-            e.printStackTrace();
 
             return new ImageView();
         }
