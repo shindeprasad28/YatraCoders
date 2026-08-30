@@ -1,468 +1,748 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.Login;
+import com.yatracoders.view.common.ExploreCard;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.*;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 
-public class ExploreView extends ScrollPane {
+public class ExploreView {
 
-    private final VBox root = new VBox(25);
 
-    public ExploreView(Runnable openTrip) {
+private Scene scene;
 
-        // =====================================================
-        // ROOT CONTENT
-        // =====================================================
+private Runnable callBackScene;
 
-        root.setPadding(
-                new Insets(5, 10, 40, 10)
-        );
+// =========================================================
+// EXPLORE SCENE
+// =========================================================
 
-        root.setSpacing(25);
+public Scene getExploreViewScene(
+        Runnable callBackScene
+) {
 
-        root.setFillWidth(true);
+    this.callBackScene =
+            callBackScene;
 
-        root.setStyle(
-                "-fx-background-color:" +
-                TravelerDashboard.BG + ";"
-        );
+    Sidebar.SceneHolder sceneHolder =
+            new Sidebar.SceneHolder();
 
-        // =====================================================
-        // SEARCH
-        // =====================================================
+    sceneHolder.setNavigator(
+            this::navigate
+    );
 
-        TextField search = new TextField();
+    BorderPane pageRoot =
+            new BorderPane();
 
-        search.setPromptText(
-                "Search treks, tours, destinations..."
-        );
+    pageRoot.setStyle(
+            "-fx-background-color:" +
+                    Sidebar.BG +
+                    ";"
+    );
 
-        search.setPrefHeight(48);
+    pageRoot.setLeft(
+            new Sidebar()
+                    .createSidebar(
+                            sceneHolder,
+                            "Traveler",
+                            "Explore"
+                    )
+    );
 
-        search.setMaxWidth(
-                Double.MAX_VALUE
-        );
+    pageRoot.setTop(
+            new TopBar()
+                    .createTopBar(
+                            sceneHolder,
+                            "Explore",
+                            "Trips, tours, treks and adventure experiences"
+                    )
+    );
 
-        search.setStyle(
-                "-fx-background-color:#0B241B;" +
-                "-fx-background-radius:12;" +
-                "-fx-border-color:#164B38;" +
-                "-fx-border-radius:12;" +
-                "-fx-text-fill:#F5F4EE;" +
-                "-fx-prompt-text-fill:#71847B;" +
-                "-fx-padding:0 18;"
-        );
+    VBox contentWrapper =
+            new VBox();
 
-        // =====================================================
-        // FILTERS
-        // =====================================================
+    contentWrapper.setFillWidth(true);
 
-        HBox filters = new HBox(10);
+    contentWrapper.setMaxWidth(
+            Double.MAX_VALUE
+    );
 
-        filters.setAlignment(
-                Pos.CENTER_LEFT
-        );
+    contentWrapper.setMaxHeight(
+            Double.MAX_VALUE
+    );
 
-        filters.getChildren().addAll(
-                chip("All"),
-                chip("Treks"),
-                chip("Tours"),
-                chip("Camping"),
-                chip("Weekend"),
-                chip("Monsoon")
-        );
+    contentWrapper.setStyle(
+            "-fx-background-color:" +
+                    Sidebar.BG +
+                    ";"
+    );
 
-        // =====================================================
-        // FEATURED ADVENTURE
-        // =====================================================
+    VBox root =
+            createExploreContent();
 
-        VBox featured =
-                featuredTrip(openTrip);
+    ScrollPane scrollPane =
+            new ScrollPane(
+                    root
+            );
 
-        // =====================================================
-        // POPULAR ADVENTURES
-        // =====================================================
+    scrollPane.setFitToWidth(true);
 
-        Label heading =
-                TravelerDashboard.label(
-                        "Popular Adventures",
-                        22,
-                        TravelerDashboard.WHITE,
-                        true
-                );
+    scrollPane.setFitToHeight(false);
 
-        // =====================================================
-        // CARDS
-        // =====================================================
+    scrollPane.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+    );
 
-        FlowPane cards = new FlowPane();
+    scrollPane.setVbarPolicy(
+            ScrollPane.ScrollBarPolicy.AS_NEEDED
+    );
 
-        cards.setHgap(50);
-        cards.setVgap(18);
+    scrollPane.setPannable(true);
 
-        cards.setPrefWrapLength(900);
+    scrollPane.setStyle(
+            "-fx-background-color:" +
+                    Sidebar.BG +
+                    ";" +
+                    "-fx-background:" +
+                    Sidebar.BG +
+                    ";" +
+                    "-fx-border-color:transparent;"
+    );
 
-        cards.getChildren().addAll(
+    VBox.setVgrow(
+            scrollPane,
+            Priority.ALWAYS
+    );
 
-                tripCard(
-                        "/assets/images/rajmachi.jpeg",
-                        "Rajmachi Night Trek",
-                        "Lonavala",
-                        "₹1,499",
-                        openTrip
-                ),
+    contentWrapper.getChildren().add(
+            scrollPane
+    );
 
-                tripCard(
-                        "/assets/images/harihar.jpeg",
-                        "Harihar Fort Trek",
-                        "Nashik",
-                        "₹1,299",
-                        openTrip
-                ),
+    pageRoot.setCenter(
+            contentWrapper
+    );
 
-                tripCard(
-                        "/assets/images/konkan.jpeg",
-                        "Konkan Coastal Camp",
-                        "Konkan",
-                        "₹2,199",
-                        openTrip
-                )
-        );
+    scene =
+            new Scene(
+                    pageRoot,
+                    1400,
+                    850
+            );
 
-        root.getChildren().addAll(
-                search,
-                filters,
-                featured,
-                heading,
-                cards
-        );
+    return scene;
+}
 
-        // =====================================================
-        // SCROLLPANE
-        // =====================================================
+// =========================================================
+// EXPLORE CONTENT
+// =========================================================
 
-        setContent(root);
+private VBox createExploreContent() {
 
-        setFitToWidth(true);
-        setFitToHeight(false);
+    VBox root =
+            new VBox(25);
 
-        setHbarPolicy(
-                ScrollBarPolicy.NEVER
-        );
+    root.setPadding(
+            new Insets(
+                    5,
+                    10,
+                    40,
+                    10
+            )
+    );
 
-        setVbarPolicy(
-                ScrollBarPolicy.AS_NEEDED
-        );
+    root.setFillWidth(true);
 
-        setPannable(true);
+    root.setMinHeight(1000);
 
-        setMaxWidth(
-                Double.MAX_VALUE
-        );
+    root.setStyle(
+            "-fx-background-color:" +
+                    Sidebar.BG +
+                    ";"
+    );
 
-        setMaxHeight(
-                Double.MAX_VALUE
-        );
+    HBox searchBox =
+            new HBox(10);
 
-        setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background:transparent;" +
-                "-fx-border-color:transparent;"
-        );
+    searchBox.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    TextField search =
+            new TextField();
+
+    search.setPromptText(
+            "Search treks, tours, destinations..."
+    );
+
+    search.setPrefHeight(46);
+
+    search.setPrefWidth(520);
+
+    search.setStyle(
+            inputStyle()
+    );
+
+    Button searchButton =
+            new Button(
+                    "Search"
+            );
+
+    searchButton.setPrefHeight(46);
+
+    searchButton.setPrefWidth(105);
+
+    searchButton.setStyle(
+            primarySearchButtonStyle()
+    );
+
+    searchButton.setOnAction(
+            e -> System.out.println(
+                    "Searching for: " +
+                            search.getText()
+                                    .trim()
+            )
+    );
+
+    search.setOnAction(
+            e -> searchButton.fire()
+    );
+
+    searchBox.getChildren().addAll(
+            search,
+            searchButton
+    );
+
+    HBox filters =
+            new HBox(10);
+
+    filters.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    filters.getChildren().addAll(
+            chip("All"),
+            chip("Treks"),
+            chip("Tours"),
+            chip("Camping"),
+            chip("Weekend"),
+            chip("Monsoon")
+    );
+
+    VBox featured =
+            featuredTrip();
+
+    Label heading =
+            ExploreCard.label(
+                    "Popular Adventures",
+                    22,
+                    Sidebar.WHITE,
+                    true
+            );
+
+    FlowPane cards =
+            new FlowPane();
+
+    cards.setHgap(30);
+
+    cards.setVgap(18);
+
+    cards.setPrefWrapLength(900);
+
+    // =====================================================
+    // COMMON CARDS
+    // =====================================================
+
+    cards.getChildren().add(
+            createTripCard(
+                    "/assets/images/rajmachi.jpeg",
+                    "FEATURED TREK",
+                    "Rajmachi Night Trek",
+                    "Lonavala",
+                    "₹1,499",
+                    "2 Days",
+                    "Sahyadri Trails",
+                    "Organizer"
+            )
+    );
+
+    cards.getChildren().add(
+            createTripCard(
+                    "/assets/images/harihar.jpeg",
+                    "TREK",
+                    "Harihar Fort Trek",
+                    "Nashik",
+                    "₹1,299",
+                    "1 Day",
+                    "Nashik Adventure",
+                    "Organizer"
+            )
+    );
+
+    cards.getChildren().add(
+            createTripCard(
+                    "/assets/images/konkan.jpeg",
+                    "CAMPING",
+                    "Konkan Coastal Camp",
+                    "Konkan",
+                    "₹2,199",
+                    "3 Days",
+                    "Konkan Explorers",
+                    "Organizer"
+            )
+    );
+
+    cards.getChildren().add(
+            createTripCard(
+                    "/assets/images/goa_image.jpeg",
+                    "TOUR",
+                    "Goa Beach",
+                    "Goa",
+                    "₹10,000",
+                    "10 Days",
+                    "Sky Venture",
+                    "Organizer"
+            )
+    );
+
+    root.getChildren().addAll(
+            searchBox,
+            filters,
+            featured,
+            heading,
+            cards
+    );
+
+    return root;
+}
+
+// =========================================================
+// COMMON TRIP CARD
+// =========================================================
+
+private VBox createTripCard(
+        String imagePath,
+        String badge,
+        String name,
+        String location,
+        String price,
+        String duration,
+        String organizerName,
+        String organizerType
+) {
+
+    return ExploreCard.createCard(
+            imagePath,
+            badge,
+            name,
+            location,
+            price,
+            duration,
+            "View Details",
+            () -> openTripDetails(
+                    imagePath,
+                    name,
+                    location,
+                    price,
+                    duration,
+                    organizerName,
+                    organizerType
+            ),
+            "View Profile",
+            () -> openOrganizerProfile(
+                    organizerName,
+                    organizerType,
+                    name
+            )
+    );
+}
+
+// =========================================================
+// FILTER CHIP
+// =========================================================
+
+private Label chip(
+        String text
+) {
+
+    Label chip =
+            ExploreCard.label(
+                    text,
+                    12,
+                    Sidebar.TEXT,
+                    true
+            );
+
+    chip.setPadding(
+            new Insets(
+                    11,
+                    18,
+                    11,
+                    18
+            )
+    );
+
+    chip.setStyle(
+            "-fx-background-color:#0B241B;" +
+                    "-fx-border-color:#164B38;" +
+                    "-fx-border-radius:20;" +
+                    "-fx-background-radius:20;" +
+                    "-fx-cursor:hand;" +
+                    "-fx-text-fill:" +
+                    Sidebar.TEXT +
+                    ";"
+    );
+
+    return chip;
+}
+
+// =========================================================
+// FEATURED TRIP
+// =========================================================
+
+private VBox featuredTrip() {
+
+    VBox box =
+            new VBox();
+
+    box.setPrefHeight(260);
+
+    ImageView image =
+            ExploreCard.loadImage(
+                    "/assets/images/rajmachi.jpeg",
+                    1000,
+                    260
+            );
+
+    StackPane imagePane =
+            new StackPane();
+
+    imagePane.setPrefHeight(260);
+
+    image.fitWidthProperty().bind(
+            imagePane.widthProperty()
+    );
+
+    image.fitHeightProperty().bind(
+            imagePane.heightProperty()
+    );
+
+    Region overlay =
+            new Region();
+
+    overlay.setStyle(
+            "-fx-background-color:rgba(0,0,0,0.48);"
+    );
+
+    overlay.setMaxSize(
+            Double.MAX_VALUE,
+            Double.MAX_VALUE
+    );
+
+    VBox text =
+            new VBox(9);
+
+    text.setPadding(
+            new Insets(28)
+    );
+
+    text.setAlignment(
+            Pos.BOTTOM_LEFT
+    );
+
+    Label tag =
+            ExploreCard.label(
+                    "FEATURED ADVENTURE",
+                    11,
+                    Sidebar.GREEN,
+                    true
+            );
+
+    Label title =
+            ExploreCard.label(
+                    "Rajmachi Night Trek",
+                    29,
+                    Sidebar.WHITE,
+                    true
+            );
+
+    Label desc =
+            ExploreCard.label(
+                    "A misty night adventure through the Sahyadri ranges.",
+                    13,
+                    Sidebar.TEXT,
+                    false
+            );
+
+    Button button =
+            ExploreCard.createPrimaryButton(
+                    "View Adventure  →"
+            );
+
+    button.setOnAction(
+            e -> openTripDetails(
+                    "/assets/images/rajmachi.jpeg",
+                    "Rajmachi Night Trek",
+                    "Lonavala",
+                    "₹1,499",
+                    "2 Days",
+                    "Sahyadri Trails",
+                    "Organizer"
+            )
+    );
+
+    text.getChildren().addAll(
+            tag,
+            title,
+            desc,
+            button
+    );
+
+    imagePane.getChildren().addAll(
+            image,
+            overlay,
+            text
+    );
+
+    StackPane.setAlignment(
+            text,
+            Pos.BOTTOM_LEFT
+    );
+
+    box.getChildren().add(
+            imagePane
+    );
+
+    box.setStyle(
+            "-fx-background-color:" +
+                    Sidebar.CARD +
+                    ";" +
+                    "-fx-border-color:" +
+                    Sidebar.BORDER +
+                    ";" +
+                    "-fx-border-radius:18;" +
+                    "-fx-background-radius:18;"
+    );
+
+    return box;
+}
+
+// =========================================================
+// OPEN TRIP DETAILS
+// =========================================================
+
+private void openTripDetails(
+        String imagePath,
+        String tripName,
+        String location,
+        String price,
+        String duration,
+        String organizerName,
+        String organizerType
+) {
+
+    if (Login.homeStage == null) {
+        return;
     }
 
-    // =========================================================
-    // FILTER CHIP
-    // =========================================================
+    Login.homeStage.setScene(
+            new TripDetailsView()
+                    .getTripDetailsViewScene(
+                            imagePath,
+                            tripName,
+                            location,
+                            price,
+                            duration,
+                            organizerName,
+                            organizerType,
+                            () -> Login.homeStage.setScene(
+                                    scene
+                            )
+                    )
+    );
+}
 
-    private Label chip(String text) {
+// =========================================================
+// OPEN ORGANIZER PROFILE
+// =========================================================
 
-        Label l =
-                TravelerDashboard.label(
-                        text,
-                        12,
-                        TravelerDashboard.TEXT,
-                        true
-                );
+private void openOrganizerProfile(
+        String organizerName,
+        String organizerType,
+        String tripName
+) {
 
-        l.setPadding(
-                new Insets(
-                        11,
-                        18,
-                        11,
-                        18
-                )
-        );
-
-        l.setStyle(
-                "-fx-background-color:#0B241B;" +
-                "-fx-border-color:#164B38;" +
-                "-fx-border-radius:20;" +
-                "-fx-background-radius:20;" +
-                "-fx-cursor:hand;"
-        );
-
-        return l;
+    if (Login.homeStage == null) {
+        return;
     }
 
-    // =========================================================
-    // FEATURED TRIP
-    // =========================================================
+    TravelerPublicProfileView profileView =
+            new TravelerPublicProfileView(
+                    organizerName,
+                    organizerType,
+                    tripName,
+                    () -> Login.homeStage.setScene(
+                            scene
+                    )
+            );
 
-    private VBox featuredTrip(
-            Runnable openTrip
-    ) {
+    Login.homeStage.setScene(
+            profileView.getScene()
+    );
+}
 
-        VBox box = new VBox();
+// =========================================================
+// STYLES
+// =========================================================
 
-        box.setMaxWidth(
-                Double.MAX_VALUE
-        );
+private String inputStyle() {
 
-        box.setPrefHeight(260);
+    return
+            "-fx-background-color:#0B241B;" +
+                    "-fx-background-radius:12;" +
+                    "-fx-border-color:#164B38;" +
+                    "-fx-border-radius:12;" +
+                    "-fx-text-fill:#F5F4EE;" +
+                    "-fx-prompt-text-fill:#71847B;" +
+                    "-fx-padding:0 16;" +
+                    "-fx-font-size:13px;";
+}
 
-        box.setMinHeight(260);
+private String primarySearchButtonStyle() {
 
-        box.setMaxHeight(260);
+    return
+            "-fx-background-color:" +
+                    Sidebar.ORANGE +
+                    ";" +
+                    "-fx-text-fill:white;" +
+                    "-fx-font-size:13px;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-background-radius:12;" +
+                    "-fx-padding:0 18;" +
+                    "-fx-cursor:hand;";
+}
 
-        // -----------------------------------------------------
-        // IMAGE
-        // -----------------------------------------------------
+// =========================================================
+// NAVIGATION
+// =========================================================
 
-        ImageView image =
-                TravelerDashboard.loadImage(
-                        "/assets/images/rajmachi.jpeg",
-                        1000,
-                        260
-                );
+private void navigate(
+        String key
+) {
 
-        image.setPreserveRatio(false);
-
-        // IMPORTANT:
-        // Image full featured-card width घेईल
-
-        StackPane imagePane =
-                new StackPane();
-
-        imagePane.setPrefHeight(260);
-        imagePane.setMinHeight(260);
-
-        imagePane.setMaxHeight(260);
-
-        imagePane.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        image.fitWidthProperty().bind(
-                imagePane.widthProperty()
-        );
-
-        image.fitHeightProperty().bind(
-                imagePane.heightProperty()
-        );
-
-        image.setPreserveRatio(false);
-
-        // -----------------------------------------------------
-        // DARK OVERLAY
-        // -----------------------------------------------------
-
-        Region darkOverlay =
-                new Region();
-
-        darkOverlay.setStyle(
-                "-fx-background-color:" +
-                "rgba(0,0,0,0.48);"
-        );
-
-        darkOverlay.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        darkOverlay.setMaxHeight(
-                Double.MAX_VALUE
-        );
-
-        // -----------------------------------------------------
-        // TEXT
-        // -----------------------------------------------------
-
-        VBox text =
-                new VBox(9);
-
-        text.setPadding(
-                new Insets(28)
-        );
-
-        text.setAlignment(
-                Pos.BOTTOM_LEFT
-        );
-
-        text.setMaxWidth(
-                600
-        );
-
-        Label tag =
-                TravelerDashboard.label(
-                        "FEATURED ADVENTURE",
-                        11,
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                );
-
-        Label title =
-                TravelerDashboard.label(
-                        "Rajmachi Night Trek",
-                        29,
-                        TravelerDashboard.WHITE,
-                        true
-                );
-
-        Label desc =
-                TravelerDashboard.label(
-                        "A misty night adventure through the Sahyadri ranges.",
-                        13,
-                        TravelerDashboard.TEXT,
-                        false
-                );
-
-        Button button =
-                TravelerDashboard.primaryButton(
-                        "View Adventure  →"
-                );
-
-        button.setOnAction(
-                e -> openTrip.run()
-        );
-
-        text.getChildren().addAll(
-                tag,
-                title,
-                desc,
-                button
-        );
-
-        // -----------------------------------------------------
-        // ADD TO IMAGE
-        // -----------------------------------------------------
-
-        imagePane.getChildren().addAll(
-                image,
-                darkOverlay,
-                text
-        );
-
-        StackPane.setAlignment(
-                text,
-                Pos.BOTTOM_LEFT
-        );
-
-        // -----------------------------------------------------
-        // CARD
-        // -----------------------------------------------------
-
-        box.getChildren().add(
-                imagePane
-        );
-
-        box.setStyle(
-                "-fx-background-color:#0B241B;" +
-                "-fx-border-color:#164B38;" +
-                "-fx-border-width:1;" +
-                "-fx-border-radius:18;" +
-                "-fx-background-radius:18;"
-        );
-
-        return box;
+    if (Login.homeStage == null) {
+        return;
     }
 
-    // =========================================================
-    // TRIP CARD
-    // =========================================================
+    switch (key) {
 
-    private VBox tripCard(
-            String imagePath,
-            String name,
-            String location,
-            String price,
-            Runnable action
-    ) {
-
-        VBox card =
-                new VBox(12);
-
-        ImageView img =
-                TravelerDashboard.loadImage(
-                        imagePath,
-                        280,
-                        160
+        case "Dashboard" ->
+                Login.homeStage.setScene(
+                        new TravelerDashboard()
+                                .getTravelerDashboardScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
                 );
 
-        img.setFitWidth(280);
-        img.setFitHeight(160);
+        case "Explore" -> {
+        }
 
-        img.setPreserveRatio(false);
-
-        Label n =
-                TravelerDashboard.label(
-                        name,
-                        16,
-                        TravelerDashboard.WHITE,
-                        true
+        case "My Bookings" ->
+                Login.homeStage.setScene(
+                        new MyBookingsView()
+                                .getMyBookingsViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
                 );
 
-        Label loc =
-                TravelerDashboard.label(
-                        "⌖ " + location,
-                        12,
-                        TravelerDashboard.MUTED,
-                        false
+        case "Marketplace" ->
+                Login.homeStage.setScene(
+                        new MarketplaceView()
+                                .getMarketplaceViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
                 );
 
-        Label p =
-                TravelerDashboard.label(
-                        price,
-                        15,
-                        TravelerDashboard.ORANGE_LIGHT,
-                        true
+        case "Chat" ->
+                Login.homeStage.setScene(
+                        new ChatView()
+                                .getChatViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
                 );
 
-        Button b =
-                TravelerDashboard.outlineButton(
-                        "View Details"
+        case "Map" ->
+                Login.homeStage.setScene(
+                        new MapView()
+                                .getMapViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
                 );
 
-        b.setOnAction(
-                e -> action.run()
-        );
-
-        VBox details =
-                new VBox(
-                        6,
-                        n,
-                        loc,
-                        p,
-                        b
+        case "AI Assistant" ->
+                Login.homeStage.setScene(
+                        new AIAssistantView()
+                                .getAIAssistantViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
                 );
 
-        details.setPadding(
-                new Insets(15)
-        );
+        case "Support" ->
+                Login.homeStage.setScene(
+                        new SupportView()
+                                .getSupportViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
 
-        card.getChildren().addAll(
-                img,
-                details
-        );
+        case "Profile" ->
+                Login.homeStage.setScene(
+                        new TravelerProfileView()
+                                .getTravelerProfileViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
 
-        card.setPrefWidth(280);
-        card.setMinWidth(280);
+        case "Notification" ->
+                Login.homeStage.setScene(
+                        new TravelerNotificationView()
+                                .getTravelerNotificationViewScene(
+                                        () -> Login.homeStage.setScene(scene)
+                                )
+                );
 
-        card.setStyle(
-                TravelerDashboard.cardStyle()
-        );
+        case "Logout" ->
+                 Login.logout();
 
-        return card;
+        default ->
+                System.out.println(
+                        "Unknown Explore navigation key: " + key
+                );
     }
+}
+
+public void back(
+        Runnable callBackScene
+) {
+
+    if (callBackScene != null) {
+        callBackScene.run();
+    }
+}
+
+
 }

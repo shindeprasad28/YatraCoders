@@ -1,315 +1,1656 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.Login;
+import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 
-public class OrganizerProfileView extends VBox {
+import java.io.File;
 
-    private final OrganizerDashboard dashboard;
+public class OrganizerProfileView {
 
-    private final TextField nameField =
-            new TextField();
+    private Scene scene;
 
-    private final TextField emailField =
-            new TextField();
+    private Runnable callbackScene;
 
-    private final TextField phoneField =
-            new TextField();
+    // =========================================================
+    // ORGANIZER PROFILE DATA
+    // =========================================================
 
-    private final TextField roleField =
-            new TextField();
+    private static String organizationName =
+            "Sahyadri Adventure Tours";
 
-    private final TextField organizerIdField =
-            new TextField();
+    private static String ownerName =
+            "Rajesh Patil";
 
-    public OrganizerProfileView(
-            OrganizerDashboard dashboard
-    ) {
+    private static String email =
+            "sahyadriadventure@example.com";
 
-        this.dashboard = dashboard;
+    private static String phone =
+            "+91 98765 43210";
 
-        setSpacing(18);
-        setPadding(new Insets(24));
-        setMaxWidth(650);
+    private static String location =
+            "Pune, Maharashtra";
 
-        buildUI();
+    private static String organizationType =
+            "Adventure Travel Organizer";
+
+    private static String specialization =
+            "Trekking • Camping • Adventure Tours";
+
+    private static String experience =
+            "8 Years";
+
+    private static String registrationNumber =
+            "YTS-ORG-2026-00124";
+
+    private static String bio =
+            "Professional adventure travel organizer specializing in trekking, camping and customized group trips across Maharashtra.";
+
+    // =========================================================
+    // PAYMENT DETAILS
+    // =========================================================
+
+    private static String accountHolderName =
+            "Sahyadri Adventure Tours";
+
+    private static String bankName =
+            "State Bank of India";
+
+    private static String accountNumber =
+            "XXXX XXXX 4821";
+
+    private static String ifscCode =
+            "SBIN0001234";
+
+    private static String upiId =
+            "sahyadriadventure@upi";
+
+    private static String paymentStatus =
+            "Verified";
+
+    private static Image profileImage;
+
+    public static Image getProfileImage() {
+        return profileImage;
     }
 
-    private void buildUI() {
+    // =========================================================
+    // COLORS
+    // =========================================================
 
-        Label title =
-                OrganizerDashboard.label(
-                        "Organizer Profile",
-                        22,
-                        OrganizerDashboard.WHITE,
+    private static final String BG = Sidebar.BG;
+    private static final String CARD = Sidebar.CARD;
+    private static final String BORDER = Sidebar.BORDER;
+    private static final String WHITE = Sidebar.WHITE;
+    private static final String TEXT = Sidebar.TEXT;
+    private static final String MUTED = Sidebar.MUTED;
+
+    private static final String GREEN = "#39E86A";
+    private static final String ORANGE = "#FF841D";
+
+    // =========================================================
+    // SCENE
+    // =========================================================
+
+    public Scene getOrganizerProfileViewScene(
+            Runnable callBackScene
+    ) {
+
+        this.callbackScene = callBackScene;
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder();
+
+        sceneHolder.setNavigator(
+                key -> navigate(key, callBackScene)
+        );
+
+        BorderPane pageRoot =
+                new BorderPane();
+
+        pageRoot.setStyle(
+                "-fx-background-color:" + BG + ";"
+        );
+
+        // =====================================================
+        // SIDEBAR
+        // =====================================================
+
+        Sidebar sidebar =
+                new Sidebar();
+
+        pageRoot.setLeft(
+                sidebar.createSidebar(
+                        sceneHolder,
+                        "Organizer",
+                        "Profile"
+                )
+        );
+
+        // =====================================================
+        // TOP BAR
+        // =====================================================
+
+        TopBar topBar =
+                new TopBar();
+
+        pageRoot.setTop(
+                topBar.createTopBar(
+                        sceneHolder,
+                        "Profile",
+                        "Manage your YatraSetu organizer profile"
+                )
+        );
+
+        // =====================================================
+        // CONTENT
+        // =====================================================
+
+        VBox content =
+                createProfileContent();
+
+        ScrollPane scroll =
+                new ScrollPane(content);
+
+        scroll.setFitToWidth(true);
+
+        scroll.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
+
+        scroll.setVbarPolicy(
+                ScrollPane.ScrollBarPolicy.AS_NEEDED
+        );
+
+        scroll.setPannable(true);
+
+        scroll.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background:transparent;" +
+                "-fx-border-color:transparent;"
+        );
+
+        pageRoot.setCenter(scroll);
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
+    }
+
+    // =========================================================
+    // AUTH STORE SYNC
+    // =========================================================
+
+    private void syncFromCurrentUser() {
+
+        DemoAuthStore.User user =
+                Login.getCurrentUser();
+
+        if (user == null ||
+                user.getRole() != DemoAuthStore.Role.ORGANIZER) {
+            return;
+        }
+
+        organizationName =
+                DemoAuthStore.profileValue(
+                        user,
+                        "organizationName",
+                        user.getDisplayName()
+                );
+
+        ownerName =
+                DemoAuthStore.profileValue(
+                        user,
+                        "ownerName",
+                        ownerName
+                );
+
+        email =
+                DemoAuthStore.profileValue(
+                        user,
+                        "email",
+                        user.getEmail()
+                );
+
+        phone =
+                DemoAuthStore.profileValue(
+                        user,
+                        "phone",
+                        phone
+                );
+
+        location =
+                DemoAuthStore.profileValue(
+                        user,
+                        "location",
+                        location
+                );
+
+        organizationType =
+                DemoAuthStore.profileValue(
+                        user,
+                        "organizationType",
+                        organizationType
+                );
+
+        specialization =
+                DemoAuthStore.profileValue(
+                        user,
+                        "specialization",
+                        specialization
+                );
+
+        experience =
+                DemoAuthStore.profileValue(
+                        user,
+                        "experience",
+                        experience
+                );
+
+        registrationNumber =
+                DemoAuthStore.profileValue(
+                        user,
+                        "registrationNumber",
+                        registrationNumber
+                );
+
+        bio =
+                DemoAuthStore.profileValue(
+                        user,
+                        "bio",
+                        bio
+                );
+
+        accountHolderName =
+                DemoAuthStore.profileValue(
+                        user,
+                        "accountHolderName",
+                        accountHolderName
+                );
+
+        bankName =
+                DemoAuthStore.profileValue(
+                        user,
+                        "bankName",
+                        bankName
+                );
+
+        accountNumber =
+                DemoAuthStore.profileValue(
+                        user,
+                        "accountNumber",
+                        accountNumber
+                );
+
+        ifscCode =
+                DemoAuthStore.profileValue(
+                        user,
+                        "ifscCode",
+                        ifscCode
+                );
+
+        upiId =
+                DemoAuthStore.profileValue(
+                        user,
+                        "upiId",
+                        upiId
+                );
+
+        paymentStatus =
+                DemoAuthStore.profileValue(
+                        user,
+                        "paymentStatus",
+                        paymentStatus
+                );
+    }
+
+    private void syncToCurrentUser() {
+
+        DemoAuthStore.User user =
+                Login.getCurrentUser();
+
+        if (user == null ||
+                user.getRole() != DemoAuthStore.Role.ORGANIZER) {
+            return;
+        }
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "organizationName",
+                organizationName
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "ownerName",
+                ownerName
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "email",
+                email
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "phone",
+                phone
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "location",
+                location
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "organizationType",
+                organizationType
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "specialization",
+                specialization
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "experience",
+                experience
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "registrationNumber",
+                registrationNumber
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "bio",
+                bio
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "accountHolderName",
+                accountHolderName
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "bankName",
+                bankName
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "accountNumber",
+                accountNumber
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "ifscCode",
+                ifscCode
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "upiId",
+                upiId
+        );
+
+        DemoAuthStore.setProfileValue(
+                user,
+                "paymentStatus",
+                paymentStatus
+        );
+
+        user.setDisplayName(
+                organizationName
+        );
+    }
+
+    // =========================================================
+    // PROFILE CONTENT
+    // =========================================================
+
+    private VBox createProfileContent() {
+
+        syncFromCurrentUser();
+
+        VBox content =
+                new VBox(18);
+
+        content.setPadding(
+                new Insets(28)
+        );
+
+        content.setStyle(
+                "-fx-background-color:" + BG + ";"
+        );
+
+        // =====================================================
+        // PROFILE HEADER
+        // =====================================================
+
+        VBox profileCard =
+                new VBox(18);
+
+        profileCard.setPadding(
+                new Insets(24)
+        );
+
+        profileCard.setStyle(
+                "-fx-background-color:" + CARD + ";" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:16;"
+        );
+
+        HBox header =
+                new HBox(20);
+
+        header.setAlignment(
+                Pos.CENTER_LEFT
+        );
+
+        StackPane imageContainer =
+                new StackPane();
+
+        imageContainer.setPrefSize(
+                110,
+                110
+        );
+
+        imageContainer.setMinSize(
+                110,
+                110
+        );
+
+        imageContainer.setMaxSize(
+                110,
+                110
+        );
+
+        imageContainer.setStyle(
+                "-fx-background-color:" + ORANGE + ";" +
+                "-fx-background-radius:55;"
+        );
+
+        ImageView imageView =
+                new ImageView();
+
+        imageView.setFitWidth(110);
+        imageView.setFitHeight(110);
+        imageView.setPreserveRatio(false);
+
+        Label initials =
+                new Label(
+                        getInitials(
+                                organizationName
+                        )
+                );
+
+        initials.setStyle(
+                "-fx-text-fill:white;" +
+                "-fx-font-size:30px;" +
+                "-fx-font-weight:bold;"
+        );
+
+        if (profileImage != null) {
+
+            imageView.setImage(
+                    profileImage
+            );
+
+            imageContainer.getChildren().add(
+                    imageView
+            );
+
+            imageContainer.setStyle(
+                    "-fx-background-color:" + BG + ";" +
+                    "-fx-background-radius:55;"
+            );
+
+        } else {
+
+            imageContainer.getChildren().add(
+                    initials
+            );
+        }
+
+        Button changePhoto =
+                new Button(
+                        "Change Photo"
+                );
+
+        changePhoto.setStyle(
+                "-fx-background-color:" + BG + ";" +
+                "-fx-text-fill:" + GREEN + ";" +
+                "-fx-border-color:" + GREEN + ";" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;" +
+                "-fx-padding:7 12;" +
+                "-fx-font-weight:bold;" +
+                "-fx-cursor:hand;"
+        );
+
+        changePhoto.setOnAction(
+                e -> selectProfileImage(
+                        imageContainer,
+                        imageView,
+                        initials
+                )
+        );
+
+        VBox photoBox =
+                new VBox(8);
+
+        photoBox.setAlignment(
+                Pos.CENTER
+        );
+
+        photoBox.getChildren().addAll(
+                imageContainer,
+                changePhoto
+        );
+
+        VBox identity =
+                new VBox(7);
+
+        Label name =
+                createLabel(
+                        organizationName,
+                        25,
+                        WHITE,
                         true
                 );
 
-        Label subtitle =
-                OrganizerDashboard.label(
-                        "View and manage your organizer account information.",
+        Label role =
+                createLabel(
+                        organizationType,
+                        13,
+                        GREEN,
+                        true
+                );
+
+        Label locationLabel =
+                createLabel(
+                        "📍 " + location,
                         12,
-                        OrganizerDashboard.MUTED,
+                        MUTED,
                         false
                 );
 
-        VBox header =
-                new VBox(5);
+        Label specializationLabel =
+                createLabel(
+                        specialization,
+                        12,
+                        TEXT,
+                        false
+                );
+
+        identity.getChildren().addAll(
+                name,
+                role,
+                locationLabel,
+                specializationLabel
+        );
+
+        HBox.setHgrow(
+                identity,
+                Priority.ALWAYS
+        );
+
+        Button edit =
+                new Button(
+                        "✎ Edit Profile"
+                );
+
+        edit.setStyle(
+                "-fx-background-color:" + ORANGE + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:10;" +
+                "-fx-padding:10 16;" +
+                "-fx-cursor:hand;"
+        );
+
+        edit.setOnAction(
+                e -> showEditProfileDialog(
+                        imageContainer,
+                        imageView,
+                        initials
+                )
+        );
 
         header.getChildren().addAll(
-                title,
-                subtitle
+                photoBox,
+                identity,
+                edit
         );
-
-        VBox profileCard =
-                OrganizerDashboard.card();
 
         profileCard.getChildren().add(
-                OrganizerDashboard.label(
-                        "Account Information",
-                        18,
-                        OrganizerDashboard.WHITE,
-                        true
-                )
+                header
         );
 
-        nameField.setText(
-                "Aniket"
-        );
+        // =====================================================
+        // ORGANIZER INFORMATION
+        // =====================================================
 
-        emailField.setText(
-                "organizer@yatracoders.com"
-        );
+        VBox organizerCard =
+                createCard();
 
-        phoneField.setText(
-                "+91 9876543210"
-        );
+        organizerCard.getChildren().addAll(
 
-        roleField.setText(
-                "Organizer"
-        );
-
-        organizerIdField.setText(
-                "ORG-001"
-        );
-
-        profileCard.getChildren().addAll(
-
-                field(
-                        "Full Name",
-                        nameField
-                ),
-
-                field(
-                        "Email Address",
-                        emailField
-                ),
-
-                field(
-                        "Phone Number",
-                        phoneField
-                ),
-
-                field(
-                        "Role",
-                        roleField
-                ),
-
-                field(
-                        "Organizer ID",
-                        organizerIdField
-                )
-        );
-
-        roleField.setEditable(false);
-        organizerIdField.setEditable(false);
-
-        HBox statusRow =
-                new HBox(10);
-
-        statusRow.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label statusTitle =
-                OrganizerDashboard.label(
-                        "Account Status",
+                createLabel(
+                        "ORGANIZER INFORMATION",
                         12,
-                        OrganizerDashboard.MUTED,
+                        MUTED,
+                        true
+                ),
+
+                createInfoGroup(
+                        "Owner / Contact Person",
+                        ownerName
+                ),
+
+                createInfoGroup(
+                        "Organization Type",
+                        organizationType
+                ),
+
+                createInfoGroup(
+                        "Specialization",
+                        specialization
+                ),
+
+                createInfoGroup(
+                        "Experience",
+                        experience
+                )
+        );
+
+        // =====================================================
+        // CONTACT INFORMATION
+        // =====================================================
+
+        VBox contactCard =
+                createCard();
+
+        contactCard.getChildren().addAll(
+
+                createLabel(
+                        "CONTACT INFORMATION",
+                        12,
+                        MUTED,
+                        true
+                ),
+
+                createInfoGroup(
+                        "Email",
+                        email
+                ),
+
+                createInfoGroup(
+                        "Phone",
+                        phone
+                ),
+
+                createInfoGroup(
+                        "Location",
+                        location
+                )
+        );
+
+        // =====================================================
+        // REGISTRATION / VERIFICATION
+        // =====================================================
+
+        VBox registrationCard =
+                createCard();
+
+        registrationCard.getChildren().addAll(
+
+                createLabel(
+                        "ORGANIZER VERIFICATION",
+                        12,
+                        MUTED,
+                        true
+                ),
+
+                createInfoGroup(
+                        "Registration Number",
+                        registrationNumber
+                ),
+
+                createLabel(
+                        "Verification Status",
+                        11,
+                        MUTED,
+                        false
+                ),
+
+                createLabel(
+                        "✓ Verified Organizer",
+                        14,
+                        GREEN,
+                        true
+                )
+        );
+
+        // =====================================================
+        // PAYMENT DETAILS
+        // =====================================================
+
+        VBox paymentCard =
+                createCard();
+
+        Label paymentTitle =
+                createLabel(
+                        "PAYMENT DETAILS",
+                        12,
+                        MUTED,
                         true
                 );
 
-        Label status =
-                OrganizerDashboard.label(
-                        "● Active",
+        Label paymentSubtitle =
+                createLabel(
+                        "Manage your account details for trip settlements and payouts",
+                        11,
+                        TEXT,
+                        false
+                );
+
+        Label paymentVerificationTitle =
+                createLabel(
+                        "Payment Verification Status",
+                        11,
+                        MUTED,
+                        false
+                );
+
+        Label paymentVerification =
+                createLabel(
+                        "✓ " + paymentStatus,
+                        14,
+                        GREEN,
+                        true
+                );
+
+        paymentCard.getChildren().addAll(
+                paymentTitle,
+                paymentSubtitle,
+                createInfoGroup(
+                        "Account Holder Name",
+                        accountHolderName
+                ),
+                createInfoGroup(
+                        "Bank Name",
+                        bankName
+                ),
+                createInfoGroup(
+                        "Account Number",
+                        accountNumber
+                ),
+                createInfoGroup(
+                        "IFSC Code",
+                        ifscCode
+                ),
+                createInfoGroup(
+                        "UPI ID",
+                        upiId
+                ),
+                paymentVerificationTitle,
+                paymentVerification
+        );
+
+        // =====================================================
+        // ORGANIZER STATS
+        // =====================================================
+
+        HBox stats =
+                new HBox(14);
+
+        stats.getChildren().addAll(
+
+                statCard(
+                        "48",
+                        "Trips Created"
+                ),
+
+                statCard(
+                        "1,240",
+                        "Travelers Served"
+                ),
+
+                statCard(
+                        "4.8 ★",
+                        "Organizer Rating"
+                ),
+
+                statCard(
+                        "96%",
+                        "Success Rate"
+                )
+        );
+
+        // =====================================================
+        // ABOUT
+        // =====================================================
+
+        VBox aboutCard =
+                createCard();
+
+        aboutCard.getChildren().addAll(
+
+                createLabel(
+                        "ABOUT ORGANIZER",
+                        12,
+                        MUTED,
+                        true
+                ),
+
+                createLabel(
+                        bio,
                         13,
-                        OrganizerDashboard.GREEN,
-                        true
-                );
-
-        statusRow.getChildren().addAll(
-                statusTitle,
-                status
+                        TEXT,
+                        false
+                )
         );
 
-        profileCard.getChildren().add(
-                statusRow
-        );
-
-        Button saveButton =
-                OrganizerDashboard.primaryButton(
-                        "Save Profile"
-                );
-
-        Button closeButton =
-                OrganizerDashboard.outlineButton(
-                        "Close"
-                );
-
-        saveButton.setOnAction(
-                e -> saveProfile()
-        );
-
-        closeButton.setOnAction(
-                e -> closeProfile()
-        );
-
-        HBox actions =
-                new HBox(10);
-
-        actions.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        actions.getChildren().addAll(
-                saveButton,
-                closeButton
-        );
-
-        getChildren().addAll(
-                header,
+        content.getChildren().addAll(
                 profileCard,
-                actions
+                organizerCard,
+                contactCard,
+                registrationCard,
+                paymentCard,
+                stats,
+                aboutCard
         );
+
+        return content;
     }
 
-    private VBox field(
-            String labelText,
-            TextField field
+    // =========================================================
+    // INFO GROUP
+    // =========================================================
+
+    private VBox createInfoGroup(
+            String title,
+            String value
     ) {
 
         VBox box =
-                new VBox(6);
-
-        Label label =
-                OrganizerDashboard.label(
-                        labelText,
-                        11,
-                        OrganizerDashboard.MUTED,
-                        true
-                );
-
-        field.setPrefHeight(
-                40
-        );
-
-        field.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        field.setStyle(
-                "-fx-background-color:" +
-                        OrganizerDashboard.CARD_2 +
-                        ";" +
-                        "-fx-text-fill:" +
-                        OrganizerDashboard.WHITE +
-                        ";" +
-                        "-fx-prompt-text-fill:" +
-                        OrganizerDashboard.MUTED +
-                        ";" +
-                        "-fx-border-color:" +
-                        OrganizerDashboard.BORDER +
-                        ";" +
-                        "-fx-border-radius:9;" +
-                        "-fx-background-radius:9;" +
-                        "-fx-padding:10;"
-        );
+                new VBox(4);
 
         box.getChildren().addAll(
-                label,
-                field
+
+                createLabel(
+                        title,
+                        11,
+                        MUTED,
+                        false
+                ),
+
+                createLabel(
+                        value,
+                        14,
+                        WHITE,
+                        true
+                )
         );
 
         return box;
     }
 
-    private void saveProfile() {
+    // =========================================================
+    // SELECT PROFILE IMAGE
+    // =========================================================
 
-        String name =
-                nameField.getText().trim();
-
-        String email =
-                emailField.getText().trim();
-
-        if (name.isEmpty()) {
-
-            showAlert(
-                    "Profile",
-                    "Name cannot be empty."
-            );
-
-            return;
-        }
-
-        if (
-                email.isEmpty()
-                        ||
-                !email.contains("@")
-        ) {
-
-            showAlert(
-                    "Profile",
-                    "Please enter a valid email address."
-            );
-
-            return;
-        }
-
-        showAlert(
-                "Profile Updated",
-                "Your organizer profile has been updated successfully."
-        );
-    }
-
-    private void closeProfile() {
-
-        dashboard.closeTopOverlay();
-    }
-
-    private void showAlert(
-            String title,
-            String message
+    private void selectProfileImage(
+            StackPane imageContainer,
+            ImageView imageView,
+            Label initials
     ) {
 
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
+        FileChooser chooser =
+                new FileChooser();
+
+        chooser.setTitle(
+                "Select Organizer Profile Photo"
+        );
+
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(
+                        "Image Files",
+                        "*.png",
+                        "*.jpg",
+                        "*.jpeg",
+                        "*.webp"
+                )
+        );
+
+        File file =
+                chooser.showOpenDialog(
+                        Login.homeStage
                 );
 
-        alert.setTitle(
-                title
+        if (file == null) {
+            return;
+        }
+
+        Image image =
+                new Image(
+                        file.toURI().toString()
+                );
+
+        profileImage =
+                image;
+
+        TopBar.setProfileImage(
+                image
         );
 
-        alert.setHeaderText(
-                null
+        imageView.setImage(
+                image
         );
 
-        alert.setContentText(
-                message
+        imageView.setFitWidth(110);
+        imageView.setFitHeight(110);
+        imageView.setPreserveRatio(false);
+
+        imageContainer.getChildren().clear();
+
+        imageContainer.getChildren().add(
+                imageView
         );
 
-        alert.showAndWait();
+        imageContainer.setStyle(
+                "-fx-background-color:" + BG + ";" +
+                "-fx-background-radius:55;"
+        );
+    }
+
+    // =========================================================
+    // EDIT PROFILE
+    // =========================================================
+
+    private void showEditProfileDialog(
+            StackPane imageContainer,
+            ImageView imageView,
+            Label initials
+    ) {
+
+        Dialog<ButtonType> dialog =
+                new Dialog<>();
+
+        dialog.setTitle(
+                "Edit Organizer Profile"
+        );
+
+        dialog.setHeaderText(
+                "Update your organizer and payment information"
+        );
+
+        ButtonType saveButton =
+                new ButtonType(
+                        "Save Changes",
+                        ButtonBar.ButtonData.OK_DONE
+                );
+
+        dialog.getDialogPane()
+                .getButtonTypes()
+                .addAll(
+                        saveButton,
+                        ButtonType.CANCEL
+                );
+
+        VBox form =
+                new VBox(12);
+
+        form.setPadding(
+                new Insets(20)
+        );
+
+        TextField organizationField =
+                new TextField(
+                        organizationName
+                );
+
+        TextField ownerField =
+                new TextField(
+                        ownerName
+                );
+
+        TextField emailField =
+                new TextField(
+                        email
+                );
+
+        TextField phoneField =
+                new TextField(
+                        phone
+                );
+
+        TextField locationField =
+                new TextField(
+                        location
+                );
+
+        TextField typeField =
+                new TextField(
+                        organizationType
+                );
+
+        TextField specializationField =
+                new TextField(
+                        specialization
+                );
+
+        TextField experienceField =
+                new TextField(
+                        experience
+                );
+
+        TextField registrationField =
+                new TextField(
+                        registrationNumber
+                );
+
+        TextArea bioField =
+                new TextArea(
+                        bio
+                );
+
+        bioField.setPrefRowCount(4);
+        bioField.setWrapText(true);
+
+        // =====================================================
+        // PAYMENT FIELDS
+        // =====================================================
+
+        TextField accountHolderField =
+                new TextField(
+                        accountHolderName
+                );
+
+        TextField bankNameField =
+                new TextField(
+                        bankName
+                );
+
+        TextField accountNumberField =
+                new TextField(
+                        accountNumber
+                );
+
+        TextField ifscField =
+                new TextField(
+                        ifscCode
+                );
+
+        TextField upiField =
+                new TextField(
+                        upiId
+                );
+
+        form.getChildren().addAll(
+
+                createFormLabel(
+                        "Organization Name"
+                ),
+                organizationField,
+
+                createFormLabel(
+                        "Owner / Contact Person"
+                ),
+                ownerField,
+
+                createFormLabel(
+                        "Business Email"
+                ),
+                emailField,
+
+                createFormLabel(
+                        "Business Phone"
+                ),
+                phoneField,
+
+                createFormLabel(
+                        "Location"
+                ),
+                locationField,
+
+                createFormLabel(
+                        "Organization Type"
+                ),
+                typeField,
+
+                createFormLabel(
+                        "Specialization"
+                ),
+                specializationField,
+
+                createFormLabel(
+                        "Experience"
+                ),
+                experienceField,
+
+                createFormLabel(
+                        "Registration Number"
+                ),
+                registrationField,
+
+                createFormLabel(
+                        "About Organizer"
+                ),
+                bioField,
+
+                new Separator(),
+
+                createLabel(
+                        "PAYMENT DETAILS",
+                        13,
+                        GREEN,
+                        true
+                ),
+
+                createFormLabel(
+                        "Account Holder Name"
+                ),
+                accountHolderField,
+
+                createFormLabel(
+                        "Bank Name"
+                ),
+                bankNameField,
+
+                createFormLabel(
+                        "Account Number"
+                ),
+                accountNumberField,
+
+                createFormLabel(
+                        "IFSC Code"
+                ),
+                ifscField,
+
+                createFormLabel(
+                        "UPI ID"
+                ),
+                upiField
+        );
+
+        ScrollPane formScroll =
+                new ScrollPane(form);
+
+        formScroll.setFitToWidth(true);
+
+        formScroll.setPrefHeight(600);
+
+        formScroll.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-border-color:transparent;"
+        );
+
+        dialog.getDialogPane()
+                .setContent(
+                        formScroll
+                );
+
+        dialog.getDialogPane()
+                .setStyle(
+                        "-fx-background-color:" +
+                        CARD +
+                        ";"
+        );
+
+        Button save =
+                (Button) dialog
+                        .getDialogPane()
+                        .lookupButton(
+                                saveButton
+                        );
+
+        save.setStyle(
+                "-fx-background-color:" +
+                ORANGE +
+                ";" +
+                "-fx-text-fill:white;" +
+                "-fx-font-weight:bold;"
+        );
+
+        dialog.setResultConverter(
+                button -> {
+
+                    if (button == saveButton) {
+
+                        organizationName =
+                                getValue(
+                                        organizationField,
+                                        organizationName
+                                );
+
+                        ownerName =
+                                getValue(
+                                        ownerField,
+                                        ownerName
+                                );
+
+                        email =
+                                getValue(
+                                        emailField,
+                                        email
+                                );
+
+                        phone =
+                                getValue(
+                                        phoneField,
+                                        phone
+                                );
+
+                        location =
+                                getValue(
+                                        locationField,
+                                        location
+                                );
+
+                        organizationType =
+                                getValue(
+                                        typeField,
+                                        organizationType
+                                );
+
+                        specialization =
+                                getValue(
+                                        specializationField,
+                                        specialization
+                                );
+
+                        experience =
+                                getValue(
+                                        experienceField,
+                                        experience
+                                );
+
+                        registrationNumber =
+                                getValue(
+                                        registrationField,
+                                        registrationNumber
+                                );
+
+                        bio =
+                                bioField
+                                        .getText()
+                                        .trim();
+
+                        accountHolderName =
+                                getValue(
+                                        accountHolderField,
+                                        accountHolderName
+                                );
+
+                        bankName =
+                                getValue(
+                                        bankNameField,
+                                        bankName
+                                );
+
+                        accountNumber =
+                                getValue(
+                                        accountNumberField,
+                                        accountNumber
+                                );
+
+                        ifscCode =
+                                getValue(
+                                        ifscField,
+                                        ifscCode
+                                );
+
+                        upiId =
+                                getValue(
+                                        upiField,
+                                        upiId
+                                );
+
+                        paymentStatus =
+                                "Verified";
+
+                        syncToCurrentUser();
+
+                        refreshProfile();
+                    }
+
+                    return button;
+                }
+        );
+
+        dialog.showAndWait();
+    }
+
+    // =========================================================
+    // GET FIELD VALUE
+    // =========================================================
+
+    private String getValue(
+            TextField field,
+            String oldValue
+    ) {
+
+        String value =
+                field.getText().trim();
+
+        return value.isEmpty()
+                ? oldValue
+                : value;
+    }
+
+    private Label createFormLabel(
+            String text
+    ) {
+
+        return createLabel(
+                text,
+                11,
+                MUTED,
+                true
+        );
+    }
+
+    // =========================================================
+    // REFRESH
+    // =========================================================
+
+    private void refreshProfile() {
+
+        if (scene == null ||
+                Login.homeStage == null) {
+            return;
+        }
+
+        scene =
+                getOrganizerProfileViewScene(
+                        callbackScene
+                );
+
+        Login.homeStage.setScene(
+                scene
+        );
+    }
+
+    // =========================================================
+    // STAT CARD
+    // =========================================================
+
+    private VBox statCard(
+            String value,
+            String title
+    ) {
+
+        VBox card =
+                createCard();
+
+        HBox.setHgrow(
+                card,
+                Priority.ALWAYS
+        );
+
+        card.setMaxWidth(
+                Double.MAX_VALUE
+        );
+
+        card.getChildren().addAll(
+
+                createLabel(
+                        value,
+                        22,
+                        ORANGE,
+                        true
+                ),
+
+                createLabel(
+                        title,
+                        11,
+                        MUTED,
+                        false
+                )
+        );
+
+        return card;
+    }
+
+    // =========================================================
+    // CARD
+    // =========================================================
+
+    private VBox createCard() {
+
+        VBox box =
+                new VBox(10);
+
+        box.setPadding(
+                new Insets(20)
+        );
+
+        box.setStyle(
+                "-fx-background-color:" + CARD + ";" +
+                "-fx-background-radius:16;" +
+                "-fx-border-color:" + BORDER + ";" +
+                "-fx-border-radius:16;"
+        );
+
+        return box;
+    }
+
+    // =========================================================
+    // LABEL
+    // =========================================================
+
+    private Label createLabel(
+            String text,
+            double size,
+            String color,
+            boolean bold
+    ) {
+
+        Label label =
+                new Label(
+                        text == null
+                                ? ""
+                                : text
+                );
+
+        label.setWrapText(true);
+
+        label.setStyle(
+                "-fx-text-fill:" + color + ";" +
+                "-fx-font-size:" + size + "px;" +
+                "-fx-font-weight:" +
+                (
+                        bold
+                                ? "bold"
+                                : "normal"
+                ) +
+                ";"
+        );
+
+        return label;
+    }
+
+    // =========================================================
+    // INITIALS
+    // =========================================================
+
+    private String getInitials(
+            String name
+    ) {
+
+        if (name == null ||
+                name.trim().isEmpty()) {
+            return "OR";
+        }
+
+        String[] parts =
+                name.trim()
+                        .split("\\s+");
+
+        if (parts.length == 1) {
+
+            return parts[0]
+                    .substring(
+                            0,
+                            Math.min(
+                                    2,
+                                    parts[0].length()
+                            )
+                    )
+                    .toUpperCase();
+        }
+
+        return (
+                parts[0].charAt(0)
+                        + ""
+                        + parts[1].charAt(0)
+        ).toUpperCase();
+    }
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+
+    private void navigate(
+            String key,
+            Runnable callback
+    ) {
+
+        if (Login.homeStage == null) {
+            return;
+        }
+
+        switch (key) {
+
+            case "Dashboard":
+
+                Login.homeStage.setScene(
+                        new OrganizerDashboard(key)
+                                .getOrganizerDashboardScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Trips":
+
+                Login.homeStage.setScene(
+                        new OrganizerTripsView()
+                                .getOrganizerTripsViewScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Explore Services & Brands":
+
+                Login.homeStage.setScene(
+                        new OrganizerExploreServices_Brands()
+                                .getExploreViewScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Chat":
+
+                Login.homeStage.setScene(
+                        new OrganizerChatView()
+                                .getOrganizerChatViewScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Subscription":
+
+                Login.homeStage.setScene(
+                        new OrganizerSubscriptionView()
+                                .getOrganizerSubscriptionViewScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Profile":
+
+                Login.homeStage.setScene(
+                        getOrganizerProfileViewScene(
+                                callback
+                        )
+                );
+                break;
+
+            case "Notification":
+
+                Login.homeStage.setScene(
+                        new OrganizerNotificationView()
+                                .getOrganizerNotificationViewScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Support":
+
+                Login.homeStage.setScene(
+                        new OrganizerSupportView()
+                                .getSupportViewScene(
+                                        callback
+                                )
+                );
+                break;
+
+            case "Logout":
+
+                 Login.logout();
+
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    // =========================================================
+    // BACK
+    // =========================================================
+
+    public void back(
+            Runnable callBackScene
+    ) {
+
+        if (callBackScene != null) {
+            callBackScene.run();
+        }
     }
 }

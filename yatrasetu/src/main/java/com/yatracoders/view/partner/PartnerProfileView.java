@@ -1,1033 +1,1344 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.view.Login;
+import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.view.common.TopBar;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
+import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 
 import java.io.File;
 
-public class PartnerProfileView extends VBox {
+public class PartnerProfileView {
 
-    private final PartnerDashboard dashboard;
 
-    // =========================================================
+private Scene scene;
+private Runnable callbackScene;
+
+// =========================================================
+// PARTNER PROFILE DATA
+// These fields exactly match Partner fields in SignupView
+// =========================================================
+
+private static String businessName =
+        "YatraSetu Travel Services";
+
+private static String contactName =
+        "";
+
+private static String email =
+        "";
+
+private static String phone =
+        "";
+
+private static String location =
+        "";
+
+private static String description =
+        "";
+
+private static Image profileImage;
+
+public static Image getProfileImage() {
+    return profileImage;
+}
+
+// =========================================================
+// COLORS
+// =========================================================
+
+private static final String BG =
+        Sidebar.BG;
+
+private static final String CARD =
+        Sidebar.CARD;
+
+private static final String BORDER =
+        Sidebar.BORDER;
+
+private static final String WHITE =
+        Sidebar.WHITE;
+
+private static final String TEXT =
+        Sidebar.TEXT;
+
+private static final String MUTED =
+        Sidebar.MUTED;
+
+private static final String GREEN =
+        "#39E86A";
+
+private static final String ORANGE =
+        "#FF841D";
+
+// =========================================================
+// SCENE
+// =========================================================
+
+public Scene getPartnerProfileViewScene(
+        Runnable callBackScene
+) {
+
+    this.callbackScene =
+            callBackScene;
+
+    Sidebar.SceneHolder sceneHolder =
+            new Sidebar.SceneHolder();
+
+    sceneHolder.setNavigator(
+            key -> navigate(
+                    key,
+                    callBackScene
+            )
+    );
+
+    BorderPane pageRoot =
+            new BorderPane();
+
+    pageRoot.setStyle(
+            "-fx-background-color:" +
+                    BG +
+                    ";"
+    );
+
+    // =====================================================
+    // SIDEBAR
+    // =====================================================
+
+    Sidebar sidebar =
+            new Sidebar();
+
+    pageRoot.setLeft(
+            sidebar.createSidebar(
+                    sceneHolder,
+                    "Partner",
+                    "Profile"
+            )
+    );
+
+    // =====================================================
+    // TOP BAR
+    // =====================================================
+
+    TopBar topBar =
+            new TopBar();
+
+    pageRoot.setTop(
+            topBar.createTopBar(
+                    sceneHolder,
+                    "Profile",
+                    "Manage your YatraSetu partner profile"
+            )
+    );
+
+    // =====================================================
+    // CONTENT
+    // =====================================================
+
+    VBox content =
+            createProfileContent();
+
+    ScrollPane scroll =
+            new ScrollPane(content);
+
+    scroll.setFitToWidth(true);
+
+    scroll.setHbarPolicy(
+            ScrollPane.ScrollBarPolicy.NEVER
+    );
+
+    scroll.setVbarPolicy(
+            ScrollPane.ScrollBarPolicy.AS_NEEDED
+    );
+
+    scroll.setPannable(true);
+
+    scroll.setStyle(
+            "-fx-background-color:transparent;" +
+                    "-fx-background:transparent;" +
+                    "-fx-border-color:transparent;"
+    );
+
+    pageRoot.setCenter(scroll);
+
+    scene =
+            new Scene(
+                    pageRoot,
+                    1400,
+                    850
+            );
+
+    return scene;
+}
+
+// =========================================================
+// SYNC FROM CURRENT USER
+// Exact keys from SignupView Partner registration
+// =========================================================
+
+private void syncFromCurrentUser() {
+
+    DemoAuthStore.User user =
+            Login.getCurrentUser();
+
+    if (user == null
+            || user.getRole() != DemoAuthStore.Role.PARTNER) {
+
+        return;
+    }
+
+    businessName =
+            DemoAuthStore.profileValue(
+                    user,
+                    "businessName",
+                    user.getDisplayName()
+            );
+
+    contactName =
+            DemoAuthStore.profileValue(
+                    user,
+                    "contactName",
+                    ""
+            );
+
+    email =
+            DemoAuthStore.profileValue(
+                    user,
+                    "email",
+                    user.getEmail()
+            );
+
+    phone =
+            DemoAuthStore.profileValue(
+                    user,
+                    "phone",
+                    ""
+            );
+
+    location =
+            DemoAuthStore.profileValue(
+                    user,
+                    "location",
+                    ""
+            );
+
+    description =
+            DemoAuthStore.profileValue(
+                    user,
+                    "description",
+                    ""
+            );
+}
+
+// =========================================================
+// SYNC TO CURRENT USER
+// Exact keys from SignupView Partner registration
+// =========================================================
+
+private void syncToCurrentUser() {
+
+    DemoAuthStore.User user =
+            Login.getCurrentUser();
+
+    if (user == null
+            || user.getRole() != DemoAuthStore.Role.PARTNER) {
+
+        return;
+    }
+
+    DemoAuthStore.setProfileValue(
+            user,
+            "businessName",
+            businessName
+    );
+
+    DemoAuthStore.setProfileValue(
+            user,
+            "contactName",
+            contactName
+    );
+
+    DemoAuthStore.setProfileValue(
+            user,
+            "email",
+            email
+    );
+
+    DemoAuthStore.setProfileValue(
+            user,
+            "phone",
+            phone
+    );
+
+    DemoAuthStore.setProfileValue(
+            user,
+            "location",
+            location
+    );
+
+    DemoAuthStore.setProfileValue(
+            user,
+            "description",
+            description
+    );
+
+    user.setDisplayName(
+            businessName
+    );
+}
+
+// =========================================================
+// CREATE PROFILE CONTENT
+// =========================================================
+
+private VBox createProfileContent() {
+
+    syncFromCurrentUser();
+
+    VBox content =
+            new VBox(18);
+
+    content.setPadding(
+            new Insets(28)
+    );
+
+    content.setStyle(
+            "-fx-background-color:" +
+                    BG +
+                    ";"
+    );
+
+    // =====================================================
+    // PROFILE HEADER CARD
+    // =====================================================
+
+    VBox profileCard =
+            new VBox(18);
+
+    profileCard.setPadding(
+            new Insets(24)
+    );
+
+    profileCard.setStyle(
+            "-fx-background-color:" +
+                    CARD +
+                    ";" +
+                    "-fx-background-radius:16;" +
+                    "-fx-border-color:" +
+                    BORDER +
+                    ";" +
+                    "-fx-border-radius:16;"
+    );
+
+    HBox header =
+            new HBox(20);
+
+    header.setAlignment(
+            Pos.CENTER_LEFT
+    );
+
+    // =====================================================
     // PROFILE IMAGE
-    // =========================================================
+    // =====================================================
 
-    private final StackPane profileImageBox =
+    StackPane imageContainer =
             new StackPane();
 
-    private ImageView profileImageView;
-
-    // =========================================================
-    // BASIC INFORMATION
-    // =========================================================
-
-    private final TextField nameField =
-            new TextField();
-
-    private final TextField emailField =
-            new TextField();
-
-    private final TextField phoneField =
-            new TextField();
-
-    private final TextField locationField =
-            new TextField();
-
-    private final TextField roleField =
-            new TextField();
-
-    private final TextField partnerIdField =
-            new TextField();
-
-    // =========================================================
-    // PROFESSIONAL INFORMATION
-    // =========================================================
-
-    private final TextField categoryField =
-            new TextField();
-
-    private final TextField experienceField =
-            new TextField();
-
-    private final TextField skillsField =
-            new TextField();
-
-    private final TextField languagesField =
-            new TextField();
-
-    private final TextField serviceAreaField =
-            new TextField();
-
-    private final TextArea aboutField =
-            new TextArea();
-
-    // =========================================================
-    // PROFESSIONAL LINKS
-    // =========================================================
-
-    private final TextField websiteField =
-            new TextField();
-
-    private final TextField instagramField =
-            new TextField();
-
-    private final TextField linkedinField =
-            new TextField();
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
-    public PartnerProfileView(
-            PartnerDashboard dashboard
-    ) {
-
-        this.dashboard = dashboard;
-
-        setSpacing(18);
-
-        setPadding(
-                new Insets(
-                        24,
-                        32,
-                        80,
-                        36
-                )
-        );
-
-        setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        buildUI();
-
-        /*
-         * Dashboard मध्ये आधीपासून image असेल
-         * तर Profile page वर दाखव.
-         */
-        refreshProfileImage();
-    }
-
-    // =========================================================
-    // BUILD UI
-    // =========================================================
-
-    private void buildUI() {
-
-        // =====================================================
-        // HEADER
-        // =====================================================
-
-        VBox header = new VBox(5);
-
-        Label title =
-                PartnerDashboard.label(
-                        "Partner Profile",
-                        22,
-                        PartnerDashboard.WHITE,
-                        true
-                );
-
-        Label subtitle =
-                PartnerDashboard.label(
-                        "Manage your personal and professional partner information.",
-                        12,
-                        PartnerDashboard.MUTED,
-                        false
-                );
-
-        header.getChildren().addAll(
-                title,
-                subtitle
-        );
-
-        // =====================================================
-        // PROFILE SUMMARY
-        // =====================================================
-
-        VBox summaryCard =
-                PartnerDashboard.card();
-
-        HBox summary =
-                new HBox(18);
-
-        summary.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        // =====================================================
-        // PROFILE AVATAR
-        // =====================================================
-
-        createProfileImageBox();
-
-        VBox imageSection =
-                new VBox(8);
-
-        imageSection.setAlignment(
-                Pos.CENTER
-        );
-
-        Button changePhoto =
-                PartnerDashboard.outlineButton(
-                        "Change Photo"
-                );
-
-        changePhoto.setPrefHeight(38);
-
-        changePhoto.setOnAction(
-                e -> chooseProfileImage()
-        );
-
-        imageSection.getChildren().addAll(
-                profileImageBox,
-                changePhoto
-        );
-
-        // =====================================================
-        // PROFILE INFORMATION
-        // =====================================================
-
-        VBox profileInfo =
-                new VBox(5);
-
-        Label profileName =
-                PartnerDashboard.label(
-                        "Aniket",
-                        20,
-                        PartnerDashboard.WHITE,
-                        true
-                );
-
-        Label profileRole =
-                PartnerDashboard.label(
-                        "Freelancer Partner",
-                        12,
-                        PartnerDashboard.ORANGE,
-                        true
-                );
-
-        Label profileLocation =
-                PartnerDashboard.label(
-                        "Pune, Maharashtra",
-                        11,
-                        PartnerDashboard.MUTED,
-                        false
-                );
-
-        profileInfo.getChildren().addAll(
-                profileName,
-                profileRole,
-                profileLocation
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        summary.getChildren().addAll(
-                imageSection,
-                profileInfo,
-                spacer
-        );
-
-        // =====================================================
-        // VERIFIED BADGE
-        // =====================================================
-
-        Label verified =
-                PartnerDashboard.label(
-                        "✓ Verified Partner",
-                        11,
-                        PartnerDashboard.GREEN,
-                        true
-                );
-
-        verified.setStyle(
-                "-fx-text-fill:" +
-                PartnerDashboard.GREEN +
-                ";" +
-                "-fx-font-size:11px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-color:" +
-                PartnerDashboard.GREEN_DARK +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-padding:7 12;"
-        );
-
-        summary.getChildren().add(
-                verified
-        );
-
-        summaryCard.getChildren().add(
-                summary
-        );
-
-        // =====================================================
-        // ACCOUNT INFORMATION
-        // =====================================================
-
-        VBox accountCard =
-                PartnerDashboard.card();
-
-        accountCard.getChildren().add(
-                PartnerDashboard.label(
-                        "Account Information",
-                        18,
-                        PartnerDashboard.WHITE,
-                        true
-                )
-        );
-
-        nameField.setText(
-                "Aniket"
-        );
-
-        emailField.setText(
-                "partner@yatracoders.com"
-        );
-
-        phoneField.setText(
-                "+91 9876543210"
-        );
-
-        locationField.setText(
-                "Pune, Maharashtra"
-        );
-
-        roleField.setText(
-                "Freelancer Partner"
-        );
-
-        partnerIdField.setText(
-                "PTR-001"
-        );
-
-        roleField.setEditable(
-                false
-        );
-
-        partnerIdField.setEditable(
-                false
-        );
-
-        accountCard.getChildren().addAll(
-
-                field(
-                        "Full Name *",
-                        nameField
-                ),
-
-                field(
-                        "Email Address *",
-                        emailField
-                ),
-
-                field(
-                        "Phone Number *",
-                        phoneField
-                ),
-
-                field(
-                        "Location",
-                        locationField
-                ),
-
-                field(
-                        "Role",
-                        roleField
-                ),
-
-                field(
-                        "Partner ID",
-                        partnerIdField
-                )
-        );
-
-        // =====================================================
-        // PROFESSIONAL INFORMATION
-        // =====================================================
-
-        VBox professionalCard =
-                PartnerDashboard.card();
-
-        professionalCard.getChildren().add(
-                PartnerDashboard.label(
-                        "Professional Information",
-                        18,
-                        PartnerDashboard.WHITE,
-                        true
-                )
-        );
-
-        categoryField.setText(
-                "Event & Travel Services"
-        );
-
-        experienceField.setText(
-                "3 Years"
-        );
-
-        skillsField.setText(
-                "Event Planning, Travel Planning, Coordination"
-        );
-
-        languagesField.setText(
-                "Marathi, Hindi, English"
-        );
-
-        serviceAreaField.setText(
-                "Pune, Mumbai, Maharashtra"
-        );
-
-        aboutField.setText(
-                "Professional partner helping organizers and brands "
-                + "with event, travel and coordination services."
-        );
-
-        aboutField.setPrefRowCount(
-                5
-        );
-
-        aboutField.setWrapText(
-                true
-        );
-
-        professionalCard.getChildren().addAll(
-
-                field(
-                        "Professional Category",
-                        categoryField
-                ),
-
-                field(
-                        "Years of Experience",
-                        experienceField
-                ),
-
-                field(
-                        "Skills",
-                        skillsField
-                ),
-
-                field(
-                        "Languages",
-                        languagesField
-                ),
-
-                field(
-                        "Service Area",
-                        serviceAreaField
-                ),
-
-                textAreaField(
-                        "About",
-                        aboutField
-                )
-        );
-
-        // =====================================================
-        // PROFESSIONAL LINKS
-        // =====================================================
-
-        VBox linksCard =
-                PartnerDashboard.card();
-
-        linksCard.getChildren().add(
-                PartnerDashboard.label(
-                        "Professional Links",
-                        18,
-                        PartnerDashboard.WHITE,
-                        true
-                )
-        );
-
-        websiteField.setPromptText(
-                "https://yourwebsite.com"
-        );
-
-        instagramField.setPromptText(
-                "https://instagram.com/username"
-        );
-
-        linkedinField.setPromptText(
-                "https://linkedin.com/in/username"
-        );
-
-        linksCard.getChildren().addAll(
-
-                field(
-                        "Website",
-                        websiteField
-                ),
-
-                field(
-                        "Instagram",
-                        instagramField
-                ),
-
-                field(
-                        "LinkedIn",
-                        linkedinField
-                )
-        );
-
-        // =====================================================
-        // ACCOUNT STATUS
-        // =====================================================
-
-        VBox statusCard =
-                PartnerDashboard.card();
-
-        statusCard.getChildren().add(
-                PartnerDashboard.label(
-                        "Account & Verification",
-                        18,
-                        PartnerDashboard.WHITE,
-                        true
-                )
-        );
-
-        statusCard.getChildren().addAll(
-
-                statusRow(
-                        "Account Status",
-                        "● Active",
-                        PartnerDashboard.GREEN
-                ),
-
-                statusRow(
-                        "Email Verification",
-                        "✓ Verified",
-                        PartnerDashboard.GREEN
-                ),
-
-                statusRow(
-                        "Phone Verification",
-                        "✓ Verified",
-                        PartnerDashboard.GREEN
-                ),
-
-                statusRow(
-                        "Identity Verification",
-                        "Pending",
-                        PartnerDashboard.ORANGE
-                ),
-
-                statusRow(
-                        "Service Visibility",
-                        "● Public",
-                        PartnerDashboard.GREEN
-                )
-        );
-
-        // =====================================================
-        // ACTION BUTTONS
-        // =====================================================
-
-        Button saveButton =
-                PartnerDashboard.primaryButton(
-                        "Save Profile"
-                );
-
-        Button closeButton =
-                PartnerDashboard.outlineButton(
-                        "Close"
-                );
-
-        saveButton.setPrefHeight(
-                42
-        );
-
-        closeButton.setPrefHeight(
-                42
-        );
-
-        saveButton.setOnAction(
-                e -> saveProfile()
-        );
-
-        closeButton.setOnAction(
-                e -> closeProfile()
-        );
-
-        HBox actions =
-                new HBox(10);
-
-        actions.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        actions.getChildren().addAll(
-                saveButton,
-                closeButton
-        );
-
-        // =====================================================
-        // ADD EVERYTHING
-        // =====================================================
-
-        getChildren().addAll(
-                header,
-                summaryCard,
-                accountCard,
-                professionalCard,
-                linksCard,
-                statusCard,
-                actions
-        );
-    }
-
-    // =========================================================
-    // CREATE PROFILE IMAGE BOX
-    // =========================================================
-
-    private void createProfileImageBox() {
-
-        profileImageBox.setPrefSize(
-                90,
-                90
-        );
-
-        profileImageBox.setMinSize(
-                90,
-                90
-        );
-
-        profileImageBox.setMaxSize(
-                90,
-                90
-        );
-
-        profileImageBox.setStyle(
-                "-fx-background-color:" +
-                PartnerDashboard.ORANGE +
-                ";" +
-                "-fx-background-radius:50%;"
-        );
-
-        Label defaultAvatar =
-                PartnerDashboard.label(
-                        "A",
-                        28,
-                        PartnerDashboard.WHITE,
-                        true
-                );
-
-        defaultAvatar.setAlignment(
-                Pos.CENTER
-        );
-
-        profileImageBox.getChildren().clear();
-
-        profileImageBox.getChildren().add(
-                defaultAvatar
-        );
-    }
-
-    // =========================================================
-    // REFRESH PROFILE IMAGE
-    // =========================================================
-
-    public void refreshProfileImage() {
-
-        Image image =
-                dashboard.getProfileImage();
-
-        if (image == null) {
-
-            createProfileImageBox();
-
-            return;
-        }
-
-        profileImageView =
-                new ImageView(image);
-
-        profileImageView.setFitWidth(
-                90
-        );
-
-        profileImageView.setFitHeight(
-                90
-        );
-
-        profileImageView.setPreserveRatio(
-                false
-        );
-
-        profileImageView.setSmooth(
-                true
-        );
-
-        Circle clip =
-                new Circle(
-                        45,
-                        45,
-                        45
-                );
-
-        profileImageView.setClip(
-                clip
-        );
-
-        profileImageBox.getChildren().clear();
-
-        profileImageBox.getChildren().add(
-                profileImageView
-        );
-    }
-
-    // =========================================================
-    // CHOOSE PROFILE IMAGE
-    // =========================================================
-
-    private void chooseProfileImage() {
-
-        FileChooser chooser =
-                new FileChooser();
-
-        chooser.setTitle(
-                "Choose Profile Image"
-        );
-
-        chooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter(
-                        "Image Files",
-                        "*.png",
-                        "*.jpg",
-                        "*.jpeg",
-                        "*.webp"
-                )
-        );
-
-        File file =
-                chooser.showOpenDialog(
-                        getScene() == null
-                                ? null
-                                : getScene().getWindow()
-                );
-
-        if (file == null) {
-            return;
-        }
-
-        Image image =
-                new Image(
-                        file.toURI().toString()
-                );
-
-        /*
-         * सर्वात important line:
-         *
-         * Dashboard मध्ये image save होते.
-         *
-         * त्यामुळे Top Bar आणि Profile दोन्ही
-         * same image वापरतात.
-         */
-        dashboard.setProfileImage(
-                image
-        );
-
-        /*
-         * Current Profile page सुद्धा लगेच update.
-         */
-        refreshProfileImage();
-    }
-
-    // =========================================================
-    // FIELD
-    // =========================================================
-
-    private VBox field(
-            String labelText,
-            TextField field
-    ) {
-
-        VBox box =
-                new VBox(6);
-
-        Label label =
-                PartnerDashboard.label(
-                        labelText,
-                        11,
-                        PartnerDashboard.MUTED,
-                        true
-                );
-
-        field.setPrefHeight(
-                40
-        );
-
-        field.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        field.setStyle(
-                PartnerDashboard.inputStyle()
-        );
-
-        box.getChildren().addAll(
-                label,
-                field
-        );
-
-        VBox.setVgrow(
-                field,
-                Priority.NEVER
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // TEXT AREA FIELD
-    // =========================================================
-
-    private VBox textAreaField(
-            String labelText,
-            TextArea area
-    ) {
-
-        VBox box =
-                new VBox(6);
-
-        Label label =
-                PartnerDashboard.label(
-                        labelText,
-                        11,
-                        PartnerDashboard.MUTED,
-                        true
-                );
-
-        area.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        area.setStyle(
-                PartnerDashboard.inputStyle()
-        );
-
-        box.getChildren().addAll(
-                label,
-                area
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // STATUS ROW
-    // =========================================================
-
-    private HBox statusRow(
-            String title,
-            String value,
-            String color
-    ) {
-
-        HBox row =
-                new HBox(10);
-
-        row.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label titleLabel =
-                PartnerDashboard.label(
-                        title,
-                        12,
-                        PartnerDashboard.MUTED,
-                        true
-                );
-
-        Label valueLabel =
-                PartnerDashboard.label(
-                        value,
-                        12,
-                        color,
-                        true
-                );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        row.getChildren().addAll(
-                titleLabel,
-                spacer,
-                valueLabel
-        );
-
-        return row;
-    }
-
-    // =========================================================
-    // SAVE PROFILE
-    // =========================================================
-
-    private void saveProfile() {
-
-        String name =
-                nameField.getText().trim();
-
-        String email =
-                emailField.getText().trim();
-
-        String phone =
-                phoneField.getText().trim();
-
-        String category =
-                categoryField.getText().trim();
-
-        String about =
-                aboutField.getText().trim();
-
-        // =====================================================
-        // NAME
-        // =====================================================
-
-        if (name.isEmpty()) {
-
-            showAlert(
-                    "Profile",
-                    "Full name cannot be empty."
+    imageContainer.setPrefSize(
+            110,
+            110
+    );
+
+    imageContainer.setMinSize(
+            110,
+            110
+    );
+
+    imageContainer.setMaxSize(
+            110,
+            110
+    );
+
+    imageContainer.setStyle(
+            "-fx-background-color:" +
+                    ORANGE +
+                    ";" +
+                    "-fx-background-radius:55;"
+    );
+
+    ImageView imageView =
+            new ImageView();
+
+    imageView.setFitWidth(
+            110
+    );
+
+    imageView.setFitHeight(
+            110
+    );
+
+    imageView.setPreserveRatio(
+            false
+    );
+
+    Label initials =
+            new Label(
+                    getInitials(
+                            businessName
+                    )
             );
 
-            return;
-        }
+    initials.setStyle(
+            "-fx-text-fill:white;" +
+                    "-fx-font-size:30px;" +
+                    "-fx-font-weight:bold;"
+    );
 
-        // =====================================================
-        // EMAIL
-        // =====================================================
+    if (profileImage != null) {
 
-        if (
-                email.isEmpty()
-                        ||
-                !email.contains("@")
-                        ||
-                !email.contains(".")
-        ) {
+        imageView.setImage(
+                profileImage
+        );
 
-            showAlert(
-                    "Profile",
-                    "Please enter a valid email address."
-            );
+        imageContainer.getChildren().add(
+                imageView
+        );
 
-            return;
-        }
+    } else {
 
-        // =====================================================
-        // PHONE
-        // =====================================================
-
-        if (phone.isEmpty()) {
-
-            showAlert(
-                    "Profile",
-                    "Phone number cannot be empty."
-            );
-
-            return;
-        }
-
-        // =====================================================
-        // CATEGORY
-        // =====================================================
-
-        if (category.isEmpty()) {
-
-            showAlert(
-                    "Profile",
-                    "Please enter your professional category."
-            );
-
-            return;
-        }
-
-        // =====================================================
-        // ABOUT
-        // =====================================================
-
-        if (about.isEmpty()) {
-
-            showAlert(
-                    "Profile",
-                    "Please add a short description about yourself."
-            );
-
-            return;
-        }
-
-        // =====================================================
-        // SUCCESS
-        // =====================================================
-
-        showAlert(
-                "Profile Updated",
-                "Your partner profile has been updated successfully."
+        imageContainer.getChildren().add(
+                initials
         );
     }
 
-    // =========================================================
-    // CLOSE
-    // =========================================================
+    // =====================================================
+    // CHANGE PHOTO
+    // =====================================================
 
-    private void closeProfile() {
+    Button changePhoto =
+            new Button(
+                    "Change Photo"
+            );
 
-        dashboard.closeTopOverlay();
+    changePhoto.setStyle(
+            "-fx-background-color:" +
+                    BG +
+                    ";" +
+                    "-fx-text-fill:" +
+                    GREEN +
+                    ";" +
+                    "-fx-border-color:" +
+                    GREEN +
+                    ";" +
+                    "-fx-border-radius:9;" +
+                    "-fx-background-radius:9;" +
+                    "-fx-padding:7 12;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-cursor:hand;"
+    );
+
+    changePhoto.setOnAction(
+            e -> selectProfileImage(
+                    imageContainer,
+                    imageView,
+                    initials
+            )
+    );
+
+    VBox photoBox =
+            new VBox(8);
+
+    photoBox.setAlignment(
+            Pos.CENTER
+    );
+
+    photoBox.getChildren().addAll(
+            imageContainer,
+            changePhoto
+    );
+
+    // =====================================================
+    // PARTNER IDENTITY
+    // =====================================================
+
+    VBox identity =
+            new VBox(7);
+
+    Label name =
+            new Label(
+                    businessName
+            );
+
+    name.setStyle(
+            "-fx-text-fill:" +
+                    WHITE +
+                    ";" +
+                    "-fx-font-size:25px;" +
+                    "-fx-font-weight:bold;"
+    );
+
+    Label role =
+            new Label(
+                    "YatraSetu Partner"
+            );
+
+    role.setStyle(
+            "-fx-text-fill:" +
+                    GREEN +
+                    ";" +
+                    "-fx-font-size:13px;" +
+                    "-fx-font-weight:bold;"
+    );
+
+    Label locationLabel =
+            new Label(
+                    location.isEmpty()
+                            ? "📍 Location not added"
+                            : "📍 " + location
+            );
+
+    locationLabel.setStyle(
+            "-fx-text-fill:" +
+                    MUTED +
+                    ";" +
+                    "-fx-font-size:12px;"
+    );
+
+    Label contactLabel =
+            new Label(
+                    contactName.isEmpty()
+                            ? ""
+                            : "Contact: " + contactName
+            );
+
+    contactLabel.setStyle(
+            "-fx-text-fill:" +
+                    TEXT +
+                    ";" +
+                    "-fx-font-size:12px;"
+    );
+
+    identity.getChildren().addAll(
+            name,
+            role,
+            locationLabel,
+            contactLabel
+    );
+
+    HBox.setHgrow(
+            identity,
+            Priority.ALWAYS
+    );
+
+    // =====================================================
+    // EDIT BUTTON
+    // =====================================================
+
+    Button edit =
+            new Button(
+                    "✎ Edit Profile"
+            );
+
+    edit.setStyle(
+            "-fx-background-color:" +
+                    ORANGE +
+                    ";" +
+                    "-fx-text-fill:white;" +
+                    "-fx-font-weight:bold;" +
+                    "-fx-background-radius:10;" +
+                    "-fx-padding:10 16;" +
+                    "-fx-cursor:hand;"
+    );
+
+    edit.setOnAction(
+            e -> showEditProfileDialog(
+                    imageContainer,
+                    imageView,
+                    initials
+            )
+    );
+
+    header.getChildren().addAll(
+            photoBox,
+            identity,
+            edit
+    );
+
+    profileCard.getChildren().add(
+            header
+    );
+
+    // =====================================================
+    // BUSINESS INFORMATION
+    // =====================================================
+
+    VBox businessCard =
+            createCard();
+
+    businessCard.getChildren().addAll(
+
+            createLabel(
+                    "BUSINESS INFORMATION",
+                    12,
+                    MUTED,
+                    true
+            ),
+
+            createLabel(
+                    "Business Name",
+                    11,
+                    MUTED,
+                    false
+            ),
+
+            createLabel(
+                    businessName,
+                    14,
+                    WHITE,
+                    true
+            ),
+
+            createLabel(
+                    "Contact Person",
+                    11,
+                    MUTED,
+                    false
+            ),
+
+            createLabel(
+                    contactName,
+                    14,
+                    WHITE,
+                    true
+            )
+    );
+
+    // =====================================================
+    // CONTACT INFORMATION
+    // =====================================================
+
+    VBox contactCard =
+            createCard();
+
+    contactCard.getChildren().addAll(
+
+            createLabel(
+                    "CONTACT INFORMATION",
+                    12,
+                    MUTED,
+                    true
+            ),
+
+            createLabel(
+                    "Business Email",
+                    11,
+                    MUTED,
+                    false
+            ),
+
+            createLabel(
+                    email,
+                    14,
+                    WHITE,
+                    true
+            ),
+
+            createLabel(
+                    "Phone Number",
+                    11,
+                    MUTED,
+                    false
+            ),
+
+            createLabel(
+                    phone,
+                    14,
+                    WHITE,
+                    true
+            ),
+
+            createLabel(
+                    "Business Location",
+                    11,
+                    MUTED,
+                    false
+            ),
+
+            createLabel(
+                    location,
+                    14,
+                    WHITE,
+                    true
+            )
+    );
+
+    // =====================================================
+    // ABOUT
+    // =====================================================
+
+    VBox aboutCard =
+            createCard();
+
+    aboutCard.getChildren().addAll(
+
+            createLabel(
+                    "ABOUT BUSINESS",
+                    12,
+                    MUTED,
+                    true
+            ),
+
+            createLabel(
+                    description.isEmpty()
+                            ? "No business description added yet."
+                            : description,
+                    13,
+                    TEXT,
+                    false
+            )
+    );
+
+    // =====================================================
+    // PARTNER STATUS
+    // =====================================================
+
+    VBox statusCard =
+            createCard();
+
+    statusCard.getChildren().addAll(
+
+            createLabel(
+                    "ACCOUNT STATUS",
+                    12,
+                    MUTED,
+                    true
+            ),
+
+            createLabel(
+                    "Partner Account",
+                    11,
+                    MUTED,
+                    false
+            ),
+
+            createLabel(
+                    "YatraSetu Partner",
+                    14,
+                    GREEN,
+                    true
+            )
+    );
+
+    // =====================================================
+    // FINAL CONTENT
+    // =====================================================
+
+    content.getChildren().addAll(
+            profileCard,
+            businessCard,
+            contactCard,
+            aboutCard,
+            statusCard
+    );
+
+    return content;
+}
+
+// =========================================================
+// SELECT PROFILE IMAGE
+// =========================================================
+
+private void selectProfileImage(
+        StackPane imageContainer,
+        ImageView imageView,
+        Label initials
+) {
+
+    FileChooser chooser =
+            new FileChooser();
+
+    chooser.setTitle(
+            "Select Partner Profile Photo"
+    );
+
+    chooser.getExtensionFilters().add(
+            new FileChooser.ExtensionFilter(
+                    "Image Files",
+                    "*.png",
+                    "*.jpg",
+                    "*.jpeg",
+                    "*.webp"
+            )
+    );
+
+    File file =
+            chooser.showOpenDialog(
+                    Login.homeStage
+            );
+
+    if (file == null) {
+        return;
     }
 
-    // =========================================================
-    // ALERT
-    // =========================================================
+    Image image =
+            new Image(
+                    file.toURI().toString()
+            );
 
-    private void showAlert(
-            String title,
-            String message
-    ) {
+    profileImage =
+            image;
 
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
+    TopBar.setProfileImage(
+            image
+    );
 
-        alert.setTitle(
-                title
-        );
+    imageView.setImage(
+            image
+    );
 
-        alert.setHeaderText(
-                null
-        );
+    imageView.setFitWidth(
+            110
+    );
 
-        alert.setContentText(
-                message
-        );
+    imageView.setFitHeight(
+            110
+    );
 
-        alert.showAndWait();
+    imageView.setPreserveRatio(
+            false
+    );
+
+    imageContainer.getChildren().clear();
+
+    imageContainer.getChildren().add(
+            imageView
+    );
+
+    imageContainer.setStyle(
+            "-fx-background-color:" +
+                    BG +
+                    ";" +
+                    "-fx-background-radius:55;"
+    );
+}
+
+// =========================================================
+// EDIT PROFILE
+// Same fields as Partner Signup
+// =========================================================
+
+private void showEditProfileDialog(
+        StackPane imageContainer,
+        ImageView imageView,
+        Label initials
+) {
+
+    Dialog<ButtonType> dialog =
+            new Dialog<>();
+
+    dialog.setTitle(
+            "Edit Partner Profile"
+    );
+
+    dialog.setHeaderText(
+            "Update your business information"
+    );
+
+    ButtonType saveButton =
+            new ButtonType(
+                    "Save Changes",
+                    ButtonBar.ButtonData.OK_DONE
+            );
+
+    dialog.getDialogPane()
+            .getButtonTypes()
+            .addAll(
+                    saveButton,
+                    ButtonType.CANCEL
+            );
+
+    VBox form =
+            new VBox(12);
+
+    form.setPadding(
+            new Insets(20)
+    );
+
+    TextField businessField =
+            new TextField(
+                    businessName
+            );
+
+    businessField.setPromptText(
+            "Business Name"
+    );
+
+    TextField contactField =
+            new TextField(
+                    contactName
+            );
+
+    contactField.setPromptText(
+            "Contact Person"
+    );
+
+    TextField emailField =
+            new TextField(
+                    email
+            );
+
+    emailField.setPromptText(
+            "Business Email"
+    );
+
+    TextField phoneField =
+            new TextField(
+                    phone
+            );
+
+    phoneField.setPromptText(
+            "Phone Number"
+    );
+
+    TextField locationField =
+            new TextField(
+                    location
+            );
+
+    locationField.setPromptText(
+            "Business Location"
+    );
+
+    TextArea descriptionField =
+            new TextArea(
+                    description
+            );
+
+    descriptionField.setPromptText(
+            "Tell us about your business and what you offer."
+    );
+
+    descriptionField.setPrefRowCount(
+            5
+    );
+
+    descriptionField.setWrapText(
+            true
+    );
+
+    form.getChildren().addAll(
+
+            createLabel(
+                    "Business Name",
+                    11,
+                    MUTED,
+                    true
+            ),
+
+            businessField,
+
+            createLabel(
+                    "Contact Person",
+                    11,
+                    MUTED,
+                    true
+            ),
+
+            contactField,
+
+            createLabel(
+                    "Business Email",
+                    11,
+                    MUTED,
+                    true
+            ),
+
+            emailField,
+
+            createLabel(
+                    "Phone Number",
+                    11,
+                    MUTED,
+                    true
+            ),
+
+            phoneField,
+
+            createLabel(
+                    "Business Location",
+                    11,
+                    MUTED,
+                    true
+            ),
+
+            locationField,
+
+            createLabel(
+                    "About Business",
+                    11,
+                    MUTED,
+                    true
+            ),
+
+            descriptionField
+    );
+
+    ScrollPane formScroll =
+            new ScrollPane(
+                    form
+            );
+
+    formScroll.setFitToWidth(
+            true
+    );
+
+    formScroll.setPrefHeight(
+            520
+    );
+
+    formScroll.setStyle(
+            "-fx-background-color:transparent;" +
+                    "-fx-border-color:transparent;"
+    );
+
+    dialog.getDialogPane()
+            .setContent(
+                    formScroll
+            );
+
+    dialog.getDialogPane()
+            .setStyle(
+                    "-fx-background-color:" +
+                    CARD +
+                    ";"
+    );
+
+    Button save =
+            (Button) dialog
+                    .getDialogPane()
+                    .lookupButton(
+                            saveButton
+                    );
+
+    save.setStyle(
+            "-fx-background-color:" +
+                    ORANGE +
+                    ";" +
+                    "-fx-text-fill:white;" +
+                    "-fx-font-weight:bold;"
+    );
+
+    dialog.setResultConverter(
+            button -> {
+
+                if (button == saveButton) {
+
+                    businessName =
+                            businessField
+                                    .getText()
+                                    .trim();
+
+                    contactName =
+                            contactField
+                                    .getText()
+                                    .trim();
+
+                    email =
+                            emailField
+                                    .getText()
+                                    .trim();
+
+                    phone =
+                            phoneField
+                                    .getText()
+                                    .trim();
+
+                    location =
+                            locationField
+                                    .getText()
+                                    .trim();
+
+                    description =
+                            descriptionField
+                                    .getText()
+                                    .trim();
+
+                    syncToCurrentUser();
+
+                    refreshProfile();
+                }
+
+                return button;
+            }
+    );
+
+    dialog.showAndWait();
+}
+
+// =========================================================
+// REFRESH PROFILE
+// =========================================================
+
+private void refreshProfile() {
+
+    if (scene == null
+            || Login.homeStage == null) {
+
+        return;
     }
+
+    Scene newScene =
+            getPartnerProfileViewScene(
+                    callbackScene
+            );
+
+    scene =
+            newScene;
+
+    Login.homeStage.setScene(
+            scene
+    );
+}
+
+// =========================================================
+// CARD
+// =========================================================
+
+private VBox createCard() {
+
+    VBox box =
+            new VBox(8);
+
+    box.setPadding(
+            new Insets(20)
+    );
+
+    box.setStyle(
+            "-fx-background-color:" +
+                    CARD +
+                    ";" +
+                    "-fx-background-radius:16;" +
+                    "-fx-border-color:" +
+                    BORDER +
+                    ";" +
+                    "-fx-border-radius:16;"
+    );
+
+    return box;
+}
+
+// =========================================================
+// LABEL
+// =========================================================
+
+private Label createLabel(
+        String text,
+        double size,
+        String color,
+        boolean bold
+) {
+
+    Label label =
+            new Label(
+                    text == null ? "" : text
+            );
+
+    label.setWrapText(
+            true
+    );
+
+    label.setStyle(
+            "-fx-text-fill:" +
+                    color +
+                    ";" +
+                    "-fx-font-size:" +
+                    size +
+                    "px;" +
+                    "-fx-font-weight:" +
+                    (
+                            bold
+                                    ? "bold"
+                                    : "normal"
+                    ) +
+                    ";"
+    );
+
+    return label;
+}
+
+// =========================================================
+// INITIALS
+// =========================================================
+
+private String getInitials(
+        String name
+) {
+
+    if (name == null ||
+            name.trim().isEmpty()) {
+
+        return "PA";
+    }
+
+    String[] parts =
+            name.trim()
+                    .split("\\s+");
+
+    if (parts.length == 1) {
+
+        return parts[0]
+                .substring(
+                        0,
+                        Math.min(
+                                2,
+                                parts[0].length()
+                        )
+                )
+                .toUpperCase();
+    }
+
+    return (
+            parts[0].charAt(0)
+                    + ""
+                    + parts[1].charAt(0)
+    ).toUpperCase();
+}
+
+// =========================================================
+// NAVIGATION
+// =========================================================
+
+private void navigate(
+        String key,
+        Runnable callback
+) {
+
+    if (Login.homeStage == null) {
+        return;
+    }
+
+    switch (key) {
+
+        case "Dashboard":
+
+            Login.homeStage.setScene(
+                    new PartnerDashboard(key)
+                            .getPartnerDashboardScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Services":
+
+            Login.homeStage.setScene(
+                    new PartnerServicesView()
+                            .getPartnerServicesViewScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Explore Services & Brands":
+
+            Login.homeStage.setScene(
+                    new PartnerExploreServices_Brands()
+                            .getExploreViewScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Chat":
+
+            Login.homeStage.setScene(
+                    new PartnerChatView()
+                            .getPartnerChatViewScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Subscription":
+
+            Login.homeStage.setScene(
+                    new PartnerSubscriptionView()
+                            .getPartnerSubscriptionViewScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Profile":
+
+            Login.homeStage.setScene(
+                    getPartnerProfileViewScene(
+                            callback
+                    )
+            );
+
+            break;
+
+        case "Notification":
+
+            Login.homeStage.setScene(
+                    new PartnerNotificationView()
+                            .getPartnerNotificationViewScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Support":
+
+            Login.homeStage.setScene(
+                    new PartnerSupportView()
+                            .getSupportViewScene(
+                                    callback
+                            )
+            );
+
+            break;
+
+        case "Logout":
+
+             Login.logout();
+
+
+            break;
+
+        default:
+
+            break;
+    }
+}
+
+// =========================================================
+// BACK
+// =========================================================
+
+public void back(
+        Runnable callBackScene
+) {
+
+    if (callBackScene != null) {
+        callBackScene.run();
+    }
+}
+
+
 }
