@@ -1,6 +1,7 @@
 package com.yatracoders.view.traveler;
 
-import com.yatracoders.config.DemoAuthStore;
+
+import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -51,13 +52,13 @@ public class TravelerDashboard {
     // CURRENT USER
     // =========================================================
 
-    private DemoAuthStore.User getCurrentUser() {
+    private LoggedInUser getCurrentUser() {
         return Login.getCurrentUser();
     }
 
     private String getTravelerName() {
 
-        DemoAuthStore.User user = getCurrentUser();
+        LoggedInUser user = getCurrentUser();
 
         if (user == null ||
                 user.getDisplayName() == null ||

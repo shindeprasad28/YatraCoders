@@ -1,6 +1,7 @@
 package com.yatracoders.view.organizer;
 
-import com.yatracoders.config.DemoAuthStore;
+
+import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -22,7 +23,7 @@ public class OrganizerDashboard {
 
     private Scene scene;
 
-    private final DemoAuthStore.User currentUser;
+    private final LoggedInUser currentUser;
 
     private final String organizerName;
 

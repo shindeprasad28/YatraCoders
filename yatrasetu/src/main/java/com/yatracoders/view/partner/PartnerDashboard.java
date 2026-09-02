@@ -1,6 +1,7 @@
 package com.yatracoders.view.partner;
 
-import com.yatracoders.config.DemoAuthStore;
+
+import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -22,18 +23,17 @@ public class PartnerDashboard {
 
     private Scene scene;
 
-    private final DemoAuthStore.User currentUser;
+    private static LoggedInUser currentUser;
 
     private final String partnerName;
 
     public PartnerDashboard(String string) {
 
-        currentUser = Login.getCurrentUser();
-
+        LoggedInUser user = Login.getCurrentUser();
         if (
-                currentUser != null
-                        && currentUser.getDisplayName() != null
-                        && !currentUser.getDisplayName().trim().isEmpty()
+                user != null
+                        && user.getDisplayName() != null
+                        && !user.getDisplayName().trim().isEmpty()
         ) {
 
             partnerName =

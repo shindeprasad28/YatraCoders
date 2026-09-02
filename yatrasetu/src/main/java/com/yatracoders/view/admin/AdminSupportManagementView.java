@@ -1540,16 +1540,15 @@ private void navigate(
 
             break;
 
-        case "Users":
 
-            Login.homeStage.setScene(
-                    new AdminUserManagementView()
-                            .getAdminUserManagementViewScene(
-                                    callback
-                            )
-            );
-
-            break;
+        /*    case "Users" ->
+                    Login.homeStage.setScene(
+                            new AdminUserManagementView()
+                                    .getAdminUserManagementViewScene(
+                                            () -> Login.homeStage.setScene(scene)
+                                    )
+                    );
+                    */
 
         case "Travel Chat Controlls":
 

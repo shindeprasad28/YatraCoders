@@ -1,7 +1,10 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.controller.OrganizerController;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.Organizer;
 import com.yatracoders.view.Login;
-import com.yatracoders.config.DemoAuthStore;
+
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -108,6 +111,8 @@ public class OrganizerProfileView {
 
         this.callbackScene = callBackScene;
 
+        
+
         Sidebar.SceneHolder sceneHolder =
                 new Sidebar.SceneHolder();
 
@@ -195,241 +200,274 @@ public class OrganizerProfileView {
     // =========================================================
     // AUTH STORE SYNC
     // =========================================================
-
     private void syncFromCurrentUser() {
 
-        DemoAuthStore.User user =
-                Login.getCurrentUser();
+    LoggedInUser currentUser =
+            Login.getCurrentUser();
 
-        if (user == null ||
-                user.getRole() != DemoAuthStore.Role.ORGANIZER) {
-            return;
-        }
+    if (currentUser == null) {
+        return;
+    }
+
+    OrganizerController organizerController =
+            new OrganizerController();
+
+    Organizer organizer =
+            organizerController.getOrganizer(
+                    currentUser.getUid()
+            );
+
+    if (organizer == null) {
+        return;
+    }
+
+    // =====================================================
+    // ONLY SIGNUP / ORGANIZER MODEL DATA
+    // =====================================================
+
+    if (organizer.getOrganizationName() != null
+            && !organizer.getOrganizationName()
+                    .trim()
+                    .isEmpty()) {
 
         organizationName =
-                DemoAuthStore.profileValue(
-                        user,
-                        "organizationName",
-                        user.getDisplayName()
-                );
+                organizer.getOrganizationName().trim();
+    }
+
+    if (organizer.getOwnerName() != null
+            && !organizer.getOwnerName()
+                    .trim()
+                    .isEmpty()) {
 
         ownerName =
-                DemoAuthStore.profileValue(
-                        user,
-                        "ownerName",
-                        ownerName
-                );
+                organizer.getOwnerName().trim();
+    }
+
+    if (organizer.getEmail() != null
+            && !organizer.getEmail()
+                    .trim()
+                    .isEmpty()) {
 
         email =
-                DemoAuthStore.profileValue(
-                        user,
-                        "email",
-                        user.getEmail()
-                );
+                organizer.getEmail().trim();
+    }
+
+    if (organizer.getPhone() != null
+            && !organizer.getPhone()
+                    .trim()
+                    .isEmpty()) {
 
         phone =
-                DemoAuthStore.profileValue(
-                        user,
-                        "phone",
-                        phone
-                );
+                organizer.getPhone().trim();
+    }
+
+    if (organizer.getLocation() != null
+            && !organizer.getLocation()
+                    .trim()
+                    .isEmpty()) {
 
         location =
-                DemoAuthStore.profileValue(
-                        user,
-                        "location",
-                        location
-                );
+                organizer.getLocation().trim();
+    }
+
+    if (organizer.getOrganizationType() != null
+            && !organizer.getOrganizationType()
+                    .trim()
+                    .isEmpty()) {
 
         organizationType =
-                DemoAuthStore.profileValue(
-                        user,
-                        "organizationType",
-                        organizationType
-                );
+                organizer.getOrganizationType().trim();
+    }
+
+    if (organizer.getSpecialization() != null
+            && !organizer.getSpecialization()
+                    .trim()
+                    .isEmpty()) {
 
         specialization =
-                DemoAuthStore.profileValue(
-                        user,
-                        "specialization",
-                        specialization
-                );
+                organizer.getSpecialization().trim();
+    }
+
+    if (organizer.getExperience() != null
+            && !organizer.getExperience()
+                    .trim()
+                    .isEmpty()) {
 
         experience =
-                DemoAuthStore.profileValue(
-                        user,
-                        "experience",
-                        experience
-                );
+                organizer.getExperience().trim();
+    }
+
+    if (organizer.getRegistrationNumber() != null
+            && !organizer.getRegistrationNumber()
+                    .trim()
+                    .isEmpty()) {
 
         registrationNumber =
-                DemoAuthStore.profileValue(
-                        user,
-                        "registrationNumber",
-                        registrationNumber
-                );
+                organizer.getRegistrationNumber().trim();
+    }
+
+    if (organizer.getBio() != null
+            && !organizer.getBio()
+                    .trim()
+                    .isEmpty()) {
 
         bio =
-                DemoAuthStore.profileValue(
-                        user,
-                        "bio",
-                        bio
-                );
+                organizer.getBio().trim();
+    }
+}
+  
 
-        accountHolderName =
-                DemoAuthStore.profileValue(
-                        user,
-                        "accountHolderName",
-                        accountHolderName
-                );
+// =========================================================
+// SYNC TO FIREBASE
+// =========================================================
 
-        bankName =
-                DemoAuthStore.profileValue(
-                        user,
-                        "bankName",
-                        bankName
-                );
+private void syncToCurrentUser() {
 
-        accountNumber =
-                DemoAuthStore.profileValue(
-                        user,
-                        "accountNumber",
-                        accountNumber
-                );
+    LoggedInUser currentUser =
+            Login.getCurrentUser();
 
-        ifscCode =
-                DemoAuthStore.profileValue(
-                        user,
-                        "ifscCode",
-                        ifscCode
-                );
-
-        upiId =
-                DemoAuthStore.profileValue(
-                        user,
-                        "upiId",
-                        upiId
-                );
-
-        paymentStatus =
-                DemoAuthStore.profileValue(
-                        user,
-                        "paymentStatus",
-                        paymentStatus
-                );
+    if (currentUser == null) {
+        return;
     }
 
-    private void syncToCurrentUser() {
+    // =====================================================
+    // GET EXISTING ORGANIZER
+    // =====================================================
 
-        DemoAuthStore.User user =
-                Login.getCurrentUser();
+    OrganizerController organizerController =
+            new OrganizerController();
 
-        if (user == null ||
-                user.getRole() != DemoAuthStore.Role.ORGANIZER) {
-            return;
-        }
+    Organizer organizer =
+            organizerController.getOrganizer(
+                    currentUser.getUid()
+            );
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "organizationName",
-                organizationName
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "ownerName",
-                ownerName
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "email",
-                email
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "phone",
-                phone
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "location",
-                location
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "organizationType",
-                organizationType
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "specialization",
-                specialization
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "experience",
-                experience
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "registrationNumber",
-                registrationNumber
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "bio",
-                bio
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "accountHolderName",
-                accountHolderName
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "bankName",
-                bankName
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "accountNumber",
-                accountNumber
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "ifscCode",
-                ifscCode
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "upiId",
-                upiId
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "paymentStatus",
-                paymentStatus
-        );
-
-        user.setDisplayName(
-                organizationName
-        );
+    if (organizer == null) {
+        return;
     }
 
+    // =====================================================
+    // UPDATE ONLY MODEL FIELDS
+    // =====================================================
+
+    organizer.setOrganizationName(
+            organizationName
+    );
+
+    organizer.setOwnerName(
+            ownerName
+    );
+
+    organizer.setEmail(
+            email
+    );
+
+    organizer.setPhone(
+            phone
+    );
+
+    organizer.setLocation(
+            location
+    );
+
+    organizer.setOrganizationType(
+            organizationType
+    );
+
+    organizer.setSpecialization(
+            specialization
+    );
+
+    organizer.setExperience(
+            experience
+    );
+
+    organizer.setRegistrationNumber(
+            registrationNumber
+    );
+
+    organizer.setBio(
+            bio
+    );
+
+    // =====================================================
+    // PROFILE IMAGE
+    // =====================================================
+
+    /*
+     * सध्या profileImage ही JavaFX Image आहे.
+     * ती थेट Firestore मध्ये save करता येत नाही.
+     *
+     * त्यामुळे Firebase Storage वापरल्यावर:
+     *
+     * organizer.setProfileImageUrl(imageUrl);
+     *
+     * असे करायचे.
+     */
+
+    // =====================================================
+    // KEEP EXISTING ADMIN DATA SAFE
+    // =====================================================
+
+    /*
+     * हे fields इथे बदलायचे नाहीत:
+     *
+     * organizer.setRole(...)
+     * organizer.setStatus(...)
+     * organizer.setVerifiedByAdmin(...)
+     * organizer.setCreatedAt(...)
+     *
+     * कारण हे system/admin controlled fields आहेत.
+     */
+
+    // =====================================================
+    // UPDATE FIREBASE
+    // =====================================================
+
+    boolean updated =
+            organizerController.update(
+                    organizer
+            );
+
+    if (!updated) {
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.ERROR
+                );
+
+        alert.setTitle(
+                "Update Failed"
+        );
+
+        alert.setHeaderText(
+                null
+        );
+
+        alert.setContentText(
+                "Unable to update organizer profile."
+        );
+
+        alert.showAndWait();
+
+        return;
+    }
+
+    // =====================================================
+    // UPDATE CURRENT LOGIN USER BASIC DATA
+    // =====================================================
+
+    /*
+     * जर LoggedInUser मध्ये setter methods असतील तर:
+     *
+     * currentUser.setDisplayName(organizationName);
+     * currentUser.setEmail(email);
+     *
+     * हे optional आहे.
+     *
+     * Main profile data आता Firestore मधून येत आहे.
+     */
+}
     // =========================================================
     // PROFILE CONTENT
     // =========================================================

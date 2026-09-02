@@ -1875,13 +1875,14 @@ public class AdminAnalyticsView {
                                     )
                     );
 
-            case "Users" ->
+        /*    case "Users" ->
                     Login.homeStage.setScene(
                             new AdminUserManagementView()
                                     .getAdminUserManagementViewScene(
                                             () -> Login.homeStage.setScene(scene)
                                     )
                     );
+                    */
 
             case "Payments" ->
                     Login.homeStage.setScene(
