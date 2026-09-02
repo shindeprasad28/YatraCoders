@@ -1,25 +1,37 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class OrganizerCommunityView extends VBox {
+public class OrganizerCommunityView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public OrganizerCommunityView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getOrganizerCommunityViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -28,14 +40,9 @@ public class OrganizerCommunityView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Your Organizer Community",
                         "Create and manage the community that Travelers see from your Organizer profile."
@@ -128,7 +135,7 @@ public class OrganizerCommunityView extends VBox {
                 Priority.ALWAYS
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 hero
         );
 
@@ -164,7 +171,7 @@ public class OrganizerCommunityView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 tabs
         );
 
@@ -172,7 +179,7 @@ public class OrganizerCommunityView extends VBox {
         // POSTS
         // =====================================================
 
-        getChildren().add(
+        root.getChildren().add(
                 postCard(
                         "Aniket",
                         "New monsoon adventure announced!",
@@ -180,14 +187,47 @@ public class OrganizerCommunityView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 postCard(
                         "Aniket",
                         "Community update",
                         "We are preparing a special Konkan coastal escape for the next season."
                 )
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Community",
+        //                 "Your community is created and managed by you."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox postCard(
             String user,

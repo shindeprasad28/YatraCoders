@@ -1,24 +1,44 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 
-public class CustomTripRequestsView extends VBox {
+public class CustomTripRequestsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public CustomTripRequestsView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
 
-        setSpacing(20);
 
-        setPadding(
+    
+
+    // =========================================================
+    // BUILD
+    // =========================================================
+
+    
+
+    // =========================================================
+    // REQUEST CARD
+    // =========================================================
+
+    public Scene getCustomTripRequestsViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(20);
+
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -27,25 +47,16 @@ public class CustomTripRequestsView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    // =========================================================
-    // BUILD
-    // =========================================================
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Custom Trip Requests",
                         "Review traveler requests and negotiate privately before creating the final quote."
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 request(
                         "Rahul Patil",
                         "Himachal • 5 Days",
@@ -55,7 +66,7 @@ public class CustomTripRequestsView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 request(
                         "Sana Kulkarni",
                         "Konkan • 3 Days",
@@ -65,7 +76,7 @@ public class CustomTripRequestsView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 request(
                         "Aarav Mehta",
                         "Ladakh • 7 Days",
@@ -74,11 +85,40 @@ public class CustomTripRequestsView extends VBox {
                         "Quote Sent"
                 )
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Custom Requests",
+        //                 "Review custom trip requests."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // REQUEST CARD
-    // =========================================================
 
     private VBox request(
             String traveler,

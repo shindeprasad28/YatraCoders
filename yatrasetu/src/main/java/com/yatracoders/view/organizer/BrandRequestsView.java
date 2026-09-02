@@ -1,25 +1,37 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
-public class BrandRequestsView extends VBox {
+public class BrandRequestsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public BrandRequestsView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getBrandRequestsViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -28,14 +40,9 @@ public class BrandRequestsView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Brand Requests",
                         "Brands can approach your organization and request sponsorship opportunities."
@@ -46,7 +53,7 @@ public class BrandRequestsView extends VBox {
         // REQUESTS
         // =====================================================
 
-        getChildren().add(
+        root.getChildren().add(
                 request(
                         "WildTrail India",
                         "Rajmachi Night Trek sponsorship",
@@ -54,14 +61,47 @@ public class BrandRequestsView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 request(
                         "MountainPro",
                         "Gear partnership",
                         "Equipment + promotion"
                 )
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Brand Requests",
+        //                 "Review sponsorship and collaboration requests from brands."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox request(
             String brand,

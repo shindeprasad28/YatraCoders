@@ -1,27 +1,37 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class UserManagementView extends VBox {
+public class UserManagementView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public UserManagementView(OrganizerDashboard dashboard) {
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
-
-        setSpacing(20);
-        setPadding(new Insets(24, 32, 32, 36));
-        setFillWidth(true);
-
-        build();
     }
 
-    private void build() {
 
-        getChildren().add(
+    
+
+    
+
+    public Scene getUserManagementViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(20);
+        root.setPadding(new Insets(24, 32, 32, 36));
+        root.setFillWidth(true);
+
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Trip Operations",
                         "Manage explorers and custom trip requests."
@@ -45,7 +55,7 @@ public class UserManagementView extends VBox {
                 userManagement
         );
 
-        getChildren().add(toggle);
+        root.getChildren().add(toggle);
 
         HBox options = new HBox(8);
 
@@ -64,7 +74,7 @@ public class UserManagementView extends VBox {
                 customRequests
         );
 
-        getChildren().add(options);
+        root.getChildren().add(options);
 
         VBox explorersBox = OrganizerDashboard.card();
 
@@ -122,8 +132,41 @@ public class UserManagementView extends VBox {
                 )
         );
 
-        getChildren().add(explorersBox);
+        root.getChildren().add(explorersBox);
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Trip Operations",
+        //                 "Manage explorers and custom trip requests."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox explorer(
             String name,

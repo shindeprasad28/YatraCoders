@@ -15,8 +15,8 @@ public class TravelerDashboardPreview extends Application {
         Scene scene =
                 new Scene(
                         dashboard,
-                        1440,
-                        900
+                        stage.getWidth(),
+                        stage.getHeight()
                 );
 
         stage.setTitle(
@@ -24,9 +24,7 @@ public class TravelerDashboardPreview extends Application {
         );
 
         stage.setScene(scene);
-
-        stage.setMinWidth(1100);
-        stage.setMinHeight(700);
+        stage.setMaximized(true);
 
         stage.show();
     }

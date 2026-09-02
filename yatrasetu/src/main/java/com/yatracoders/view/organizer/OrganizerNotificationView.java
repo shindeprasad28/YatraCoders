@@ -1,30 +1,37 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class OrganizerNotificationView extends VBox {
+public class OrganizerNotificationView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public OrganizerNotificationView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
-
-        setSpacing(12);
-        setPadding(new Insets(20));
-        setMaxWidth(700);
-
-        buildUI();
     }
 
-    private void buildUI() {
 
-        HBox header = new HBox();
+    
+
+    
+
+    public Scene getOrganizerNotificationViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(12);
+        root.setPadding(new Insets(20));
+        root.setMaxWidth(700);
+
+HBox header = new HBox();
 
         header.setAlignment(
                 Pos.CENTER_LEFT
@@ -118,7 +125,13 @@ public class OrganizerNotificationView extends VBox {
                 );
 
         close.setOnAction(
-                e -> dashboard.closeTopOverlay()
+                e -> {
+                    if (dashboard != null) {
+                        dashboard.closeTopOverlay();
+                    } else if (callBackScene != null) {
+                        callBackScene.run();
+                    }
+                }
         );
 
         HBox bottom =
@@ -128,12 +141,45 @@ public class OrganizerNotificationView extends VBox {
                 Pos.CENTER_RIGHT
         );
 
-        getChildren().addAll(
+        root.getChildren().addAll(
                 header,
                 notificationList,
                 bottom
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Notifications",
+        //                 "Recent organizer updates."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox notification(
             String title,

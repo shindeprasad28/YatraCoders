@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -23,9 +25,17 @@ import javafx.scene.shape.Rectangle;
  * - Back returns to Marketing & Brands.
  * - Images are loaded from /assets/images/freelancer/.
  */
-public class FreelancerProfileView extends BorderPane {
+public class FreelancerProfileView {
 
-    private final OrganizerDashboard dashboard;
+    private BorderPane root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     private static final String BG = "#050908";
     private static final String SURFACE = "#0A1A12";
@@ -37,16 +47,17 @@ public class FreelancerProfileView extends BorderPane {
     private static final String ORANGE = "#F47A20";
     private static final String BORDER = "rgba(141,186,24,0.20)";
 
-    public FreelancerProfileView(OrganizerDashboard dashboard) {
-        this.dashboard = dashboard;
+    
 
-        setStyle("-fx-background-color:" + BG + ";");
+    
 
-        build();
-    }
+    public Scene getFreelancerProfileViewScene(Runnable callBackScene) {
 
-    private void build() {
-        ScrollPane scroll = new ScrollPane();
+        root = new BorderPane();
+
+        root.setStyle("-fx-background-color:" + BG + ";");
+
+ScrollPane scroll = new ScrollPane();
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
@@ -74,8 +85,41 @@ public class FreelancerProfileView extends BorderPane {
         );
 
         scroll.setContent(page);
-        setCenter(scroll);
+        root.setCenter(scroll);
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Freelancer Profile",
+        //                 "View freelancer profile, portfolio and professional details."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox profileHero() {
         VBox card = glassCard();

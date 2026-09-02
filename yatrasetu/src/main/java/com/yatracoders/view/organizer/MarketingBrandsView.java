@@ -1,14 +1,24 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 
-public class MarketingBrandsView extends BorderPane {
+public class MarketingBrandsView {
 
-    private final OrganizerDashboard dashboard;
+    private BorderPane root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     private final Button marketingToggle =
             new Button("Marketing");
@@ -22,22 +32,27 @@ public class MarketingBrandsView extends BorderPane {
     private final ScrollPane scrollPane =
             new ScrollPane();
 
-    public MarketingBrandsView(
-            OrganizerDashboard dashboard
-    ) {
-        this.dashboard = dashboard;
+    private String initialSection = "marketing";
 
-        setMaxSize(
+    public void setInitialSection(String section) {
+        initialSection = section;
+    }
+
+
+    
+
+    
+
+    public Scene getMarketingBrandsViewScene(Runnable callBackScene) {
+
+        root = new BorderPane();
+
+        root.setMaxSize(
                 Double.MAX_VALUE,
                 Double.MAX_VALUE
         );
 
-        build();
-    }
-
-    private void build() {
-
-        scrollContent.setFillWidth(true);
+scrollContent.setFillWidth(true);
 
         scrollContent.setPadding(
                 new Insets(
@@ -135,12 +150,49 @@ public class MarketingBrandsView extends BorderPane {
                 "-fx-border-color:transparent;"
         );
 
-        setCenter(
+        root.setCenter(
                 scrollPane
         );
 
-        showMarketing();
+        if ("brands".equalsIgnoreCase(initialSection)) {
+            showBrands();
+        } else {
+            showMarketing();
+        }
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Marketing & Brands",
+        //                 "Create campaigns, discover brands and manage marketing partnerships."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private void styleToggle(
             Button button,
@@ -190,9 +242,9 @@ public class MarketingBrandsView extends BorderPane {
                 false
         );
 
-        replaceContent(
-                new MarketingView(dashboard)
-        );
+        MarketingView view = new MarketingView();
+        view.setDashboard(dashboard);
+        replaceContent(view.getMarketingViewContentRoot());
     }
 
     private void showBrands() {
@@ -207,9 +259,9 @@ public class MarketingBrandsView extends BorderPane {
                 true
         );
 
-        replaceContent(
-                new BrandsPartnersView(dashboard)
-        );
+        BrandsPartnersView view = new BrandsPartnersView();
+        view.setDashboard(dashboard);
+        replaceContent(view.getBrandsPartnersViewContentRoot());
     }
 
     public void showBrandsSection() {

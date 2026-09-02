@@ -1,24 +1,36 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class TripGroupChatView extends VBox {
+public class TripGroupChatView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public TripGroupChatView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getTripGroupChatViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -27,14 +39,9 @@ public class TripGroupChatView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Trip Group Chat",
                         "Organizer + confirmed travelers only."
@@ -111,10 +118,43 @@ public class TripGroupChatView extends VBox {
                 send
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 chat
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Trip Group Chat",
+        //                 "Manage active trip group conversations."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox message(
             String sender,

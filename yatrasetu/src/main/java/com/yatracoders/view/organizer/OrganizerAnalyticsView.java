@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
@@ -16,22 +18,37 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-public class OrganizerAnalyticsView extends VBox {
+public class OrganizerAnalyticsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public OrganizerAnalyticsView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
 
-        setSpacing(20);
-        setPadding(
+
+    
+
+    
+
+    // =========================================================
+    // METRIC CARD
+    // =========================================================
+
+    public Scene getOrganizerAnalyticsViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(20);
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -40,14 +57,9 @@ public class OrganizerAnalyticsView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        buildUI();
-    }
-
-    private void buildUI() {
-
-        HBox summary =
+HBox summary =
                 new HBox(14);
 
         summary.setFillHeight(
@@ -369,7 +381,7 @@ public class OrganizerAnalyticsView extends VBox {
         // FINAL
         // =====================================================
 
-        getChildren().addAll(
+        root.getChildren().addAll(
 
                 OrganizerDashboard.sectionTitle(
                         "Organizer Analytics",
@@ -388,11 +400,40 @@ public class OrganizerAnalyticsView extends VBox {
 
                 back
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Analytics",
+        //                 "Track your organizer business performance."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // METRIC CARD
-    // =========================================================
 
     private VBox metricCard(
             String title,

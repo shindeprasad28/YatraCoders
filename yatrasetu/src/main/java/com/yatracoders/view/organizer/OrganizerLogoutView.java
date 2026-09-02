@@ -1,26 +1,39 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class OrganizerLogoutView extends VBox {
+public class OrganizerLogoutView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public OrganizerLogoutView(OrganizerDashboard dashboard) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
 
-        setSpacing(18);
-        setPadding(new Insets(30));
-        setAlignment(Pos.CENTER);
 
-        setStyle(
+    
+
+    public Scene getOrganizerLogoutViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(18);
+        root.setPadding(new Insets(30));
+        root.setAlignment(Pos.CENTER);
+
+        root.setStyle(
                 "-fx-background-color:" +
                 OrganizerDashboard.BG + ";"
         );
@@ -63,13 +76,46 @@ public class OrganizerLogoutView extends VBox {
                 e -> dashboard.showHome()
         );
 
-        getChildren().addAll(
+        root.getChildren().addAll(
                 title,
                 message,
                 logoutButton,
                 cancelButton
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Logout",
+        //                 "Sign out from your organizer account."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private void performLogout() {
 
@@ -93,7 +139,7 @@ public class OrganizerLogoutView extends VBox {
          * wrong Login class invent kelela nahi.
          */
         Stage stage =
-                (Stage) getScene().getWindow();
+                (Stage) (scene == null ? null : scene.getWindow());
 
         if (stage != null) {
             stage.close();

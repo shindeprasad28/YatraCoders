@@ -1,13 +1,25 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class OrganizerProfileView extends VBox {
+public class OrganizerProfileView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    private Runnable callBackScene;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     private final TextField nameField =
             new TextField();
@@ -24,22 +36,21 @@ public class OrganizerProfileView extends VBox {
     private final TextField organizerIdField =
             new TextField();
 
-    public OrganizerProfileView(
-            OrganizerDashboard dashboard
-    ) {
+    
 
-        this.dashboard = dashboard;
+    
 
-        setSpacing(18);
-        setPadding(new Insets(24));
-        setMaxWidth(650);
+    public Scene getOrganizerProfileViewScene(Runnable callBackScene) {
 
-        buildUI();
-    }
+        this.callBackScene = callBackScene;
 
-    private void buildUI() {
+        root = new VBox();
 
-        Label title =
+        root.setSpacing(18);
+        root.setPadding(new Insets(24));
+        root.setMaxWidth(650);
+
+Label title =
                 OrganizerDashboard.label(
                         "Organizer Profile",
                         22,
@@ -188,12 +199,45 @@ public class OrganizerProfileView extends VBox {
                 closeButton
         );
 
-        getChildren().addAll(
+        root.getChildren().addAll(
                 header,
                 profileCard,
                 actions
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Organizer Profile",
+        //                 "View and manage your organizer account information."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox field(
             String labelText,
@@ -285,7 +329,11 @@ public class OrganizerProfileView extends VBox {
 
     private void closeProfile() {
 
-        dashboard.closeTopOverlay();
+        if (dashboard != null) {
+            dashboard.closeTopOverlay();
+        } else if (callBackScene != null) {
+            callBackScene.run();
+        }
     }
 
     private void showAlert(

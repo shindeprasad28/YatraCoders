@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -8,9 +10,17 @@ import javafx.scene.layout.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class OrganizerChatsView extends VBox {
+public class OrganizerChatsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     // =========================================================
     // CHAT DATA
@@ -39,37 +49,18 @@ public class OrganizerChatsView extends VBox {
 
     private ChatData activeChat;
 
+    // Context passed from Custom Trip Requests into the private chat view.
+    private String traveler;
+    private String destination;
+    private String group;
+    private String budget;
+    private String status;
+
     // =========================================================
     // NORMAL CONSTRUCTOR
     // =========================================================
 
-    public OrganizerChatsView(
-            OrganizerDashboard dashboard
-    ) {
-
-        this.dashboard = dashboard;
-
-        setSpacing(20);
-
-        setFillWidth(true);
-
-        setPadding(
-                new Insets(
-                        0,
-                        0,
-                        0,
-                        0
-                )
-        );
-
-        setMaxHeight(
-                Double.MAX_VALUE
-        );
-
-        loadChats();
-
-        build();
-    }
+    
 
     // =========================================================
     // CUSTOM REQUEST CHAT CONSTRUCTOR
@@ -77,82 +68,201 @@ public class OrganizerChatsView extends VBox {
     // Opens the selected traveler directly in PRIVATE chat.
     // =========================================================
 
-    public OrganizerChatsView(
-            OrganizerDashboard dashboard,
+    
+
+    // =========================================================
+    // LOAD CHATS
+    // =========================================================
+
+
+    public void setChatContext(
             String traveler,
             String destination,
             String group,
             String budget,
             String status
     ) {
+        this.traveler = traveler;
+        this.destination = destination;
+        this.group = group;
+        this.budget = budget;
+        this.status = status;
+    }
 
-        this.dashboard = dashboard;
+    public Scene getOrganizerChatsViewScene(Runnable callBackScene) {
 
-        setSpacing(20);
+        root = new VBox();
 
-        setFillWidth(true);
+        root.setSpacing(20);
+        root.setFillWidth(true);
+        root.setPadding(new Insets(0,0,0,0));
+        root.setMaxHeight(Double.MAX_VALUE);
 
-        setPadding(
-                new Insets(
-                        0,
-                        0,
-                        0,
-                        0
-                )
-        );
+        loadChats();
 
-        setMaxHeight(
+        if (traveler != null && !traveler.isBlank()) {
+            ChatData selectedChat =
+                    new ChatData(
+                            traveler,
+                            destination + " • " + group,
+                            "Continue your custom trip negotiation.",
+                            "PRIVATE",
+                            "TRAVELER"
+                    );
+
+            conversations.add(0, selectedChat);
+            activeChat = selectedChat;
+        }
+
+
+// =====================================================
+        // COMPLETE CHAT WORKSPACE
+        // =====================================================
+
+        HBox workspace =
+                new HBox(0);
+
+        workspace.setMaxWidth(
                 Double.MAX_VALUE
         );
 
-        // Load existing chats
-        loadChats();
+        workspace.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        workspace.setMinHeight(
+                0
+        );
+
+        workspace.setStyle(
+                "-fx-background-color:" +
+                        OrganizerDashboard.CARD +
+                        ";" +
+                        "-fx-background-radius:16;" +
+                        "-fx-border-color:" +
+                        OrganizerDashboard.BORDER +
+                        ";" +
+                        "-fx-border-radius:16;"
+        );
 
         // =====================================================
-        // CREATE SELECTED PRIVATE CHAT
+        // FILL AVAILABLE HEIGHT
         // =====================================================
 
-        ChatData selectedChat =
-                new ChatData(
-                        traveler,
-                        destination
-                                + " • "
-                                + group,
-                        "Continue your custom trip negotiation.",
-                        "PRIVATE",
-                        "TRAVELER"
+        // Let the workspace consume all available vertical space.
+        // The view is placed in the center of a BorderPane, so VBox grow
+        // priority is the correct approach for a normal View class.
+        VBox.setVgrow(
+                workspace,
+                Priority.ALWAYS
+        );
+
+        // =====================================================
+        // LEFT PANEL
+        // =====================================================
+
+        VBox leftPanel =
+                buildConversationPanel();
+
+        leftPanel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        // =====================================================
+        // CENTER PANEL
+        // =====================================================
+
+        VBox centerPanel =
+                buildChatPanel();
+
+        centerPanel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        // =====================================================
+        // RIGHT PANEL
+        // =====================================================
+
+        VBox rightPanel =
+                buildContextPanel();
+
+        rightPanel.setMaxHeight(
+                Double.MAX_VALUE
+        );
+
+        // =====================================================
+        // ADD PANELS
+        // =====================================================
+
+        workspace.getChildren().addAll(
+                leftPanel,
+                centerPanel,
+                rightPanel
+        );
+
+        HBox.setHgrow(
+                centerPanel,
+                Priority.ALWAYS
+        );
+
+        // =====================================================
+        // ADD WORKSPACE
+        // =====================================================
+
+        root.getChildren().add(
+                workspace
+        );
+
+        // =====================================================
+        // INITIAL CHAT
+        // =====================================================
+
+        if (
+                activeChat == null
+                && !conversations.isEmpty()
+        ) {
+
+            activeChat =
+                    conversations.get(0);
+
+            showChat(
+                    activeChat
+            );
+        }
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Chats",
+        //                 "Manage private conversations, active trip groups and public communities."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
                 );
 
-        // =====================================================
-        // PUT SELECTED CHAT AT TOP
-        // =====================================================
-
-        conversations.add(
-                0,
-                selectedChat
-        );
-
-        // =====================================================
-        // BUILD UI
-        // =====================================================
-
-        build();
-
-        // =====================================================
-        // OPEN SELECTED CHAT
-        // =====================================================
-
-        activeChat =
-                selectedChat;
-
-        showChat(
-                selectedChat
-        );
+        return scene;
     }
 
-    // =========================================================
-    // LOAD CHATS
-    // =========================================================
 
     private void loadChats() {
 
@@ -245,119 +355,7 @@ public class OrganizerChatsView extends VBox {
     // BUILD
     // =========================================================
 
-    private void build() {
-
-        // =====================================================
-        // COMPLETE CHAT WORKSPACE
-        // =====================================================
-
-        HBox workspace =
-                new HBox(0);
-
-        workspace.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        workspace.setMaxHeight(
-                Double.MAX_VALUE
-        );
-
-        workspace.setMinHeight(
-                0
-        );
-
-        workspace.setStyle(
-                "-fx-background-color:" +
-                        OrganizerDashboard.CARD +
-                        ";" +
-                        "-fx-background-radius:16;" +
-                        "-fx-border-color:" +
-                        OrganizerDashboard.BORDER +
-                        ";" +
-                        "-fx-border-radius:16;"
-        );
-
-        // =====================================================
-        // FILL AVAILABLE HEIGHT
-        // =====================================================
-
-        workspace.prefHeightProperty().bind(
-                heightProperty()
-        );
-
-        // =====================================================
-        // LEFT PANEL
-        // =====================================================
-
-        VBox leftPanel =
-                buildConversationPanel();
-
-        leftPanel.setMaxHeight(
-                Double.MAX_VALUE
-        );
-
-        // =====================================================
-        // CENTER PANEL
-        // =====================================================
-
-        VBox centerPanel =
-                buildChatPanel();
-
-        centerPanel.setMaxHeight(
-                Double.MAX_VALUE
-        );
-
-        // =====================================================
-        // RIGHT PANEL
-        // =====================================================
-
-        VBox rightPanel =
-                buildContextPanel();
-
-        rightPanel.setMaxHeight(
-                Double.MAX_VALUE
-        );
-
-        // =====================================================
-        // ADD PANELS
-        // =====================================================
-
-        workspace.getChildren().addAll(
-                leftPanel,
-                centerPanel,
-                rightPanel
-        );
-
-        HBox.setHgrow(
-                centerPanel,
-                Priority.ALWAYS
-        );
-
-        // =====================================================
-        // ADD WORKSPACE
-        // =====================================================
-
-        getChildren().add(
-                workspace
-        );
-
-        // =====================================================
-        // INITIAL CHAT
-        // =====================================================
-
-        if (
-                activeChat == null
-                && !conversations.isEmpty()
-        ) {
-
-            activeChat =
-                    conversations.get(0);
-
-            showChat(
-                    activeChat
-            );
-        }
-    }
+    
 
     // =========================================================
     // LEFT CONVERSATION PANEL

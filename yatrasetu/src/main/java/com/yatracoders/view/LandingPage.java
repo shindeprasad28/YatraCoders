@@ -21,7 +21,6 @@ public class LandingPage extends Application {
 
     // =========================
     // COLORS
-    // =========================
 
     private static final String BACKGROUND = "#0F1413";
     private static final String DARK_BACKGROUND = "#0A0F0E";

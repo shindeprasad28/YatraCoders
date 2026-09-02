@@ -1,25 +1,37 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
-public class SubscriptionView extends VBox {
+public class SubscriptionView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public SubscriptionView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getSubscriptionViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -28,14 +40,9 @@ public class SubscriptionView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Organizer Subscription",
                         "Choose the plan that fits your adventure business."
@@ -85,10 +92,43 @@ public class SubscriptionView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 plans
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Subscription",
+        //                 "Manage your Organizer subscription."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox plan(
             String name,

@@ -1,27 +1,44 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-public class OrganizerHomeView extends VBox {
+public class OrganizerHomeView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public OrganizerHomeView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
 
-        setSpacing(20);
 
-        setPadding(
+    
+
+    
+
+    // =========================================================
+    // REQUEST ROW
+    // =========================================================
+
+    public Scene getOrganizerHomeViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(20);
+
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -30,14 +47,9 @@ public class OrganizerHomeView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        buildUI();
-    }
-
-    private void buildUI() {
-
-        // =====================================================
+// =====================================================
         // HEADER
         // =====================================================
 
@@ -450,7 +462,15 @@ public class OrganizerHomeView extends VBox {
         // FINAL UI
         // =====================================================
 
-        getChildren().addAll(
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        root.getChildren().addAll(
+                new TopBar().createTopBar(
+                        sceneHolder,
+                        "Dashboard",
+                        "Manage your adventures, community and partnerships."
+                ),
 
                 header,
                 stats,
@@ -459,11 +479,29 @@ public class OrganizerHomeView extends VBox {
                 customBox,
                 subscription
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        pageRoot.setLeft(
+                Sidebar.createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // REQUEST ROW
-    // =========================================================
 
     private HBox requestRow(
             String brand,

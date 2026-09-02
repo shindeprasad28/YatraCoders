@@ -1,13 +1,23 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class OrganizerSupportView extends VBox {
+public class OrganizerSupportView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     private final TextField subjectField =
             new TextField();
@@ -18,21 +28,27 @@ public class OrganizerSupportView extends VBox {
     private final TextArea messageArea =
             new TextArea();
 
-    public OrganizerSupportView(
-            OrganizerDashboard dashboard
-    ) {
+    
 
-        this.dashboard = dashboard;
+    
+
+    // =========================================================
+    // SUPPORT CARD
+    // =========================================================
+
+    public Scene getOrganizerSupportViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // =====================================================
         // PAGE LAYOUT
         // =====================================================
 
         // Same page spacing as other Organizer views
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -41,14 +57,9 @@ public class OrganizerSupportView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        buildUI();
-    }
-
-    private void buildUI() {
-
-        // =====================================================
+// =====================================================
         // HEADER
         // =====================================================
 
@@ -371,18 +382,47 @@ public class OrganizerSupportView extends VBox {
         // FINAL UI
         // =====================================================
 
-        getChildren().addAll(
+        root.getChildren().addAll(
                 header,
                 topCards,
                 ticketCard,
                 contactInfo,
                 back
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Support",
+        //                 "Get help, contact YatraSetu support and find useful resources."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // SUPPORT CARD
-    // =========================================================
 
     private VBox supportCard(
             String title,

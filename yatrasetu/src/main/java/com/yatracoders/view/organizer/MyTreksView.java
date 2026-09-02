@@ -1,26 +1,38 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.*;
 
-public class MyTreksView extends VBox {
+public class MyTreksView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public MyTreksView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getMyTreksViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same root spacing as OrganizerAnalyticsView
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding as OrganizerAnalyticsView
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -29,14 +41,9 @@ public class MyTreksView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "My Treks",
                         "Manage published adventures, drafts and availability."
@@ -83,7 +90,7 @@ public class MyTreksView extends VBox {
                 completed
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 filters
         );
 
@@ -128,10 +135,43 @@ public class MyTreksView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 grid
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                Sidebar.createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "My Treks",
+        //                 "Manage published and upcoming adventures."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox trek(
             String name,

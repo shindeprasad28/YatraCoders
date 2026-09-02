@@ -1,24 +1,36 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
-public class TripGroupsView extends VBox {
+public class TripGroupsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public TripGroupsView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getTripGroupsViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -27,21 +39,16 @@ public class TripGroupsView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Private Trip Groups",
                         "Groups are created only after booking confirmation."
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 group(
                         "Rajmachi Night Trek",
                         "12 confirmed travelers",
@@ -50,7 +57,7 @@ public class TripGroupsView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 group(
                         "Himachal Custom Adventure",
                         "4 confirmed travelers",
@@ -59,7 +66,7 @@ public class TripGroupsView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 group(
                         "Harihar Fort Sunrise",
                         "8 confirmed travelers",
@@ -67,7 +74,40 @@ public class TripGroupsView extends VBox {
                         "/assets/images/harihar.jpeg"
                 )
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                Sidebar.createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Trip Groups",
+        //                 "Manage groups created after confirmed bookings."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox group(
             String name,

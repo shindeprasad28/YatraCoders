@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -13,9 +15,17 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CreateTrekView extends VBox {
+public class CreateTrekView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     private final ImageView coverPreview =
             new ImageView();
@@ -31,21 +41,27 @@ public class CreateTrekView extends VBox {
 
     private File coverFile;
 
-    public CreateTrekView(
-            OrganizerDashboard dashboard
-    ) {
+    
 
-        this.dashboard = dashboard;
+    
+
+    // =========================================================
+    // TEXT FIELD
+    // =========================================================
+
+    public Scene getCreateTrekViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // =====================================================
         // PAGE LAYOUT
         // =====================================================
 
         // Same spacing as Organizer Analytics and other views
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -54,18 +70,13 @@ public class CreateTrekView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        // =====================================================
+// =====================================================
         // PAGE TITLE
         // =====================================================
 
-        getChildren().add(
+        root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Create New Trek",
                         "Add complete trip information, cover image, gallery images and publish."
@@ -212,7 +223,7 @@ public class CreateTrekView extends VBox {
                 grid
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 details
         );
 
@@ -375,7 +386,7 @@ public class CreateTrekView extends VBox {
                 gallery
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 images
         );
 
@@ -423,7 +434,7 @@ public class CreateTrekView extends VBox {
                 itineraryText
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 itinerary
         );
 
@@ -463,14 +474,43 @@ public class CreateTrekView extends VBox {
                 publish
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 actions
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Create New Trek",
+        //                 "Create, upload images and publish your next adventure."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // TEXT FIELD
-    // =========================================================
 
     private TextField field(
             String prompt
@@ -522,9 +562,9 @@ public class CreateTrekView extends VBox {
 
         File selected =
                 chooser.showOpenDialog(
-                        getScene() == null
+                        scene == null
                                 ? null
-                                : getScene().getWindow()
+                                : scene.getWindow()
                 );
 
         if (selected == null) {
@@ -570,9 +610,9 @@ public class CreateTrekView extends VBox {
 
         List<File> selected =
                 chooser.showOpenMultipleDialog(
-                        getScene() == null
+                        scene == null
                                 ? null
-                                : getScene().getWindow()
+                                : scene.getWindow()
                 );
 
         if (selected == null) {

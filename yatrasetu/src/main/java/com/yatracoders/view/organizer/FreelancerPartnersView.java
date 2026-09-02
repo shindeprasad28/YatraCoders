@@ -1,24 +1,36 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.*;
 
-public class FreelancerPartnersView extends VBox {
+public class FreelancerPartnersView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public FreelancerPartnersView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getFreelancerPartnersViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -27,14 +39,9 @@ public class FreelancerPartnersView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Freelancer Partners",
                         "Connect photographers, videographers, guides and other adventure freelancers."
@@ -45,7 +52,7 @@ public class FreelancerPartnersView extends VBox {
         // PARTNERS
         // =====================================================
 
-        getChildren().add(
+        root.getChildren().add(
                 partner(
                         "Aarav Photography",
                         "Travel Photographer",
@@ -53,7 +60,7 @@ public class FreelancerPartnersView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 partner(
                         "Mountain Guide Pro",
                         "Certified Trek Guide",
@@ -61,14 +68,47 @@ public class FreelancerPartnersView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 partner(
                         "Nomad Films",
                         "Travel Videographer",
                         "31 adventure projects"
                 )
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Freelancer Partners",
+        //                 "Discover and manage freelancer partnerships."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox partner(
             String name,

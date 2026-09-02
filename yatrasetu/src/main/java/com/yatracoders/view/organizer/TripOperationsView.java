@@ -1,27 +1,40 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class TripOperationsView extends VBox {
+public class TripOperationsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
     private Button tripManagementButton;
     private Button userManagementButton;
     private VBox contentBox;
 
-    public TripOperationsView(OrganizerDashboard dashboard) {
-        this.dashboard = dashboard;
-        setSpacing(20);
-        setPadding(new Insets(24, 32, 32, 36));
-        setFillWidth(true);
-        build();
-    }
+    
 
-    private void build() {
-        getChildren().add(
+    
+
+    public Scene getTripOperationsViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
+        root.setSpacing(20);
+        root.setPadding(new Insets(24, 32, 32, 36));
+        root.setFillWidth(true);
+
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Trip Operations",
                         "Manage active trips, explorers and custom trip requests."
@@ -44,13 +57,46 @@ public class TripOperationsView extends VBox {
                 userManagementButton
         );
 
-        getChildren().add(toggle);
+        root.getChildren().add(toggle);
 
         contentBox = new VBox(18);
-        getChildren().add(contentBox);
+        root.getChildren().add(contentBox);
 
         showTripManagement();
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Trip Operations",
+        //                 "Manage active trips, explorers and custom trip requests."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private void showTripManagement() {
 
@@ -111,7 +157,7 @@ public class TripOperationsView extends VBox {
         searchRow.getChildren().addAll(search, type);
         contentBox.getChildren().add(searchRow);
 
-        FlowPane grid = new FlowPane(18, 18);
+        FlowPane grid = new FlowPane(24, 24);
 
         grid.getChildren().addAll(
                 trip(
@@ -155,6 +201,8 @@ public class TripOperationsView extends VBox {
         contentBox.getChildren().add(grid);
     }
 
+    //TODO : CHANGE THE CARD SIZE AND DETAIL SIZE
+
     private VBox trip(
             String name,
             String location,
@@ -167,11 +215,11 @@ public class TripOperationsView extends VBox {
 
         VBox card = OrganizerDashboard.card();
 
-        card.setPrefWidth(330);
-        card.setMaxWidth(360);
+        card.setPrefWidth(380);
+        card.setMaxWidth(420);
 
         card.getChildren().add(
-                OrganizerDashboard.tripImage(image, 330, 165)
+                OrganizerDashboard.tripImage(image, 380, 205)
         );
 
         HBox statusRow = new HBox();
@@ -180,7 +228,7 @@ public class TripOperationsView extends VBox {
         statusRow.getChildren().add(
                 OrganizerDashboard.label(
                         status.toUpperCase(),
-                        10,
+                        14,
                         status.equals("Ongoing")
                                 ? OrganizerDashboard.GREEN
                                 : OrganizerDashboard.ORANGE_LIGHT,
@@ -196,7 +244,7 @@ public class TripOperationsView extends VBox {
         statusRow.getChildren().add(
                 OrganizerDashboard.label(
                         price,
-                        17,
+                        21,
                         OrganizerDashboard.GREEN,
                         true
                 )
@@ -206,16 +254,16 @@ public class TripOperationsView extends VBox {
 
         card.getChildren().addAll(
                 OrganizerDashboard.label(
-                        name, 18, OrganizerDashboard.TEXT, true
+                        name, 20, OrganizerDashboard.TEXT, true
                 ),
                 OrganizerDashboard.label(
-                        location, 12, OrganizerDashboard.MUTED, false
+                        location, 17, OrganizerDashboard.MUTED, false
                 ),
                 OrganizerDashboard.label(
-                        date, 12, OrganizerDashboard.TEXT, true
+                        date, 17, OrganizerDashboard.TEXT, true
                 ),
                 OrganizerDashboard.label(
-                        seats, 12, OrganizerDashboard.MUTED, false
+                        seats, 17, OrganizerDashboard.MUTED, false
                 )
         );
 

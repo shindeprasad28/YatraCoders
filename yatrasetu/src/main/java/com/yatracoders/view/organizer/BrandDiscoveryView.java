@@ -1,25 +1,37 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.*;
 
-public class BrandDiscoveryView extends VBox {
+public class BrandDiscoveryView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public BrandDiscoveryView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
+
+
+    
+
+    
+
+    public Scene getBrandDiscoveryViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -28,21 +40,16 @@ public class BrandDiscoveryView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        getChildren().add(
+root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Brand Sponsors",
                         "Discover brands and approach them for trek sponsorships."
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 brand(
                         "WildTrail India",
                         "Outdoor Gear",
@@ -50,7 +57,7 @@ public class BrandDiscoveryView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 brand(
                         "MountainPro",
                         "Trekking Equipment",
@@ -58,14 +65,47 @@ public class BrandDiscoveryView extends VBox {
                 )
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 brand(
                         "TravelSphere",
                         "Travel Services",
                         "Event collaboration"
                 )
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Brand Sponsors",
+        //                 "Discover brands and approach them for trek sponsorships."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox brand(
             String name,

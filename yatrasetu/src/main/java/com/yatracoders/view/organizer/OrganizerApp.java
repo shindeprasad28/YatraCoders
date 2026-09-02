@@ -1,29 +1,28 @@
 package com.yatracoders.view.organizer;
 
 import javafx.application.Application;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class OrganizerApp extends Application {
 
+    public static Stage homeStage;
+
     @Override
     public void start(Stage stage) {
+
+        homeStage = stage;
 
         OrganizerDashboard dashboard =
                 new OrganizerDashboard();
 
-        Scene scene =
-                new Scene(
-                        dashboard,
-                        1400,
-                        850
-                );
+        dashboard.showHome();
 
-        stage.setTitle("YatraCoders - Organizer Dashboard");
-        stage.setScene(scene);
-        stage.setMinWidth(1100);
-        stage.setMinHeight(700);
-        stage.show();
+        homeStage.setTitle(
+                "YatraCoders - Organizer Dashboard"
+        );
+
+        homeStage.setMinWidth(1100);
+        homeStage.setMinHeight(700);
+        homeStage.show();
     }
-
 }

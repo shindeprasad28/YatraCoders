@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -21,7 +23,10 @@ import javafx.scene.effect.DropShadow;
  * - Close -> returns to Brands & Partners
  * - Message -> opens Organizer private Chats
  */
-public class BrandProfileView extends BorderPane {
+public class BrandProfileView {
+
+    private BorderPane root;
+    private Scene scene;
 
     private static final String BG = "#050908";
     private static final String SURFACE = "#0B1A12";
@@ -32,25 +37,34 @@ public class BrandProfileView extends BorderPane {
     private static final String ORANGE = "#F47A20";
     private static final String BORDER = "#26372E";
 
-    private final OrganizerDashboard dashboard;
-    private final String brandName;
+    private OrganizerDashboard dashboard;
 
-    public BrandProfileView(
-            OrganizerDashboard dashboard,
-            String brandName
-    ) {
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
-        this.brandName = brandName == null || brandName.isBlank()
-                ? "Nomad Gear Co."
-                : brandName;
-
-        setStyle("-fx-background-color:" + BG + ";");
-        build();
     }
 
-    private void build() {
+    private String brandName;
 
-        ScrollPane scroll = new ScrollPane();
+    
+
+    
+
+
+    public void setBrandName(String brandName) {
+        this.brandName = brandName;
+    }
+
+    public Scene getBrandProfileViewScene(Runnable callBackScene) {
+
+        root = new BorderPane();
+
+        if (brandName == null || brandName.isBlank()) {
+            brandName = "Nomad Gear Co.";
+        }
+
+        root.setStyle("-fx-background-color:" + BG + ";");
+
+ScrollPane scroll = new ScrollPane();
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
@@ -73,8 +87,41 @@ public class BrandProfileView extends BorderPane {
         );
 
         scroll.setContent(page);
-        setCenter(scroll);
+        root.setCenter(scroll);
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Brand Profile",
+        //                 "View brand products, campaigns and partnership details."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
+
 
     private VBox hero() {
 

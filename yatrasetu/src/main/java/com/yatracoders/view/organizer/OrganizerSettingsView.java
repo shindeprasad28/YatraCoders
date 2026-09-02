@@ -1,14 +1,24 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
-public class OrganizerSettingsView extends VBox {
+public class OrganizerSettingsView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
+
+    private OrganizerDashboard dashboard;
+
+    public void setDashboard(OrganizerDashboard dashboard) {
+        this.dashboard = dashboard;
+    }
+
 
     // =========================================================
     // PROFILE
@@ -119,17 +129,27 @@ public class OrganizerSettingsView extends VBox {
     // CONSTRUCTOR
     // =========================================================
 
-    public OrganizerSettingsView(
-            OrganizerDashboard dashboard
-    ) {
+    
 
-        this.dashboard = dashboard;
+    // =========================================================
+    // BUILD UI
+    // =========================================================
+
+    
+
+    // =========================================================
+    // FIELD
+    // =========================================================
+
+    public Scene getOrganizerSettingsViewScene(Runnable callBackScene) {
+
+        root = new VBox();
 
         // Same page spacing as other Organizer views
-        setSpacing(20);
+        root.setSpacing(20);
 
         // Same page padding
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -138,18 +158,9 @@ public class OrganizerSettingsView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        buildUI();
-    }
-
-    // =========================================================
-    // BUILD UI
-    // =========================================================
-
-    private void buildUI() {
-
-        // -----------------------------------------------------
+// -----------------------------------------------------
         // HEADER
         // -----------------------------------------------------
 
@@ -723,7 +734,7 @@ public class OrganizerSettingsView extends VBox {
         // ADD EVERYTHING
         // -----------------------------------------------------
 
-        getChildren().addAll(
+        root.getChildren().addAll(
                 header,
                 profileCard,
                 securityCard,
@@ -734,11 +745,40 @@ public class OrganizerSettingsView extends VBox {
                 dangerCard,
                 actions
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Settings",
+        //                 "Manage your organizer account, preferences and workspace settings."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // FIELD
-    // =========================================================
 
     private VBox field(
             String labelText,

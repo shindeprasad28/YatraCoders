@@ -1,27 +1,41 @@
 package com.yatracoders.view.organizer;
 
+import javafx.scene.Scene;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-public class CustomTripChatView extends VBox {
+public class CustomTripChatView {
 
-    private final OrganizerDashboard dashboard;
+    private VBox root;
+    private Scene scene;
 
-    public CustomTripChatView(
-            OrganizerDashboard dashboard
-    ) {
+    private OrganizerDashboard dashboard;
 
+    public void setDashboard(OrganizerDashboard dashboard) {
         this.dashboard = dashboard;
+    }
 
-        // =====================================================
+
+    
+
+    
+
+    // =========================================================
+    // CONVERSATION ITEM
+    // =========================================================
+
+    public Scene getCustomTripChatViewScene(Runnable callBackScene) {
+
+        root = new VBox();
+
         // PAGE LAYOUT
-        // =====================================================
 
-        setSpacing(20);
+        root.setSpacing(20);
 
-        setPadding(
+        root.setPadding(
                 new Insets(
                         24,
                         32,
@@ -30,18 +44,13 @@ public class CustomTripChatView extends VBox {
                 )
         );
 
-        setFillWidth(true);
+        root.setFillWidth(true);
 
-        build();
-    }
-
-    private void build() {
-
-        // =====================================================
+// =====================================================
         // PAGE HEADER
         // =====================================================
 
-        getChildren().add(
+        root.getChildren().add(
                 OrganizerDashboard.sectionTitle(
                         "Private Custom Trip Chats",
                         "Private Traveler ↔ Organizer negotiation before the final quote."
@@ -246,14 +255,43 @@ public class CustomTripChatView extends VBox {
                 Priority.ALWAYS
         );
 
-        getChildren().add(
+        root.getChildren().add(
                 layout
         );
+
+        BorderPane pageRoot = new BorderPane();
+        pageRoot.setStyle("-fx-background-color:" + OrganizerDashboard.BG + ";");
+
+        Sidebar.SceneHolder sceneHolder =
+                new Sidebar.SceneHolder(dashboard);
+
+        pageRoot.setLeft(
+                new Sidebar().createSidebar(
+                        sceneHolder,
+                        dashboard.getCurrentPage()
+                )
+        );
+
+        // pageRoot.setTop(
+        //         new TopBar().createTopBar(
+        //                 sceneHolder,
+        //                 "Custom Trip Chat",
+        //                 "Private custom trip conversation."
+        //         )
+        // );
+
+        pageRoot.setCenter(OrganizerDashboard.verticalScroll(root));
+
+        scene =
+                new Scene(
+                        pageRoot,
+                        1400,
+                        850
+                );
+
+        return scene;
     }
 
-    // =========================================================
-    // CONVERSATION ITEM
-    // =========================================================
 
     private VBox conversation(
             String name,
