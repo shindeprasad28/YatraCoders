@@ -1,6 +1,7 @@
 package com.yatracoders.view.traveler;
 
 import com.yatracoders.view.Login;
+import com.yatracoders.model.Trip;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -11,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.ImageView;
+import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -19,6 +21,7 @@ public class TripDetailsView {
 
     private Scene scene;
 
+    private Trip trip;
     private String imagePath;
     private String tripName;
     private String location;
@@ -26,6 +29,35 @@ public class TripDetailsView {
     private String duration;
     private String organizerName;
     private String organizerType;
+    private String organizerUid;
+
+    // =========================================================
+    // FIRESTORE TRIP METHOD
+    // =========================================================
+
+    public Scene getTripDetailsViewScene(
+            Trip trip,
+            Runnable callBackScene
+    ) {
+
+        if (trip == null) {
+            return getTripDetailsViewScene(callBackScene);
+        }
+
+        this.trip = trip;
+        this.organizerUid = trip.getOrganizerUid();
+
+        return getTripDetailsViewScene(
+                firstImage(trip),
+                safe(trip.getTripName(), "Trip"),
+                safe(trip.getLocation(), "Location not specified"),
+                formatPrice(trip.getPrice()),
+                safe(trip.getDuration(), "Duration not specified"),
+                safe(trip.getOrganizerName(), "Organizer"),
+                "Organizer",
+                callBackScene
+        );
+    }
 
     // =========================================================
     // OLD COMPATIBLE METHOD
@@ -134,39 +166,56 @@ public class TripDetailsView {
         );
 
         // =====================================================
-        // TRIP IMAGE
+        // TRIP IMAGES PROVIDED BY ORGANIZER
         // =====================================================
 
-        ImageView tripImage =
-                TravelerDashboard.loadImage(
-                        imagePath,
-                        1000,
-                        300
-                );
-
-        tripImage.setFitWidth(1000);
-        tripImage.setFitHeight(300);
-        tripImage.setPreserveRatio(false);
-
-        VBox imageBox =
-                new VBox();
-
+        VBox imageBox = new VBox(10);
         imageBox.setPrefHeight(300);
-
-        imageBox.getChildren().add(
-                tripImage
-        );
-
         imageBox.setStyle(
-                "-fx-background-color:" +
-                Sidebar.CARD +
-                ";" +
+                "-fx-background-color:" + Sidebar.CARD + ";" +
                 "-fx-background-radius:18;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
+                "-fx-border-color:" + Sidebar.BORDER + ";" +
                 "-fx-border-radius:18;"
         );
+
+        HBox imageRow = new HBox(10);
+        imageRow.setAlignment(Pos.CENTER_LEFT);
+
+        if (trip != null
+                && trip.getImageUrls() != null
+                && !trip.getImageUrls().isEmpty()) {
+
+            for (String url : trip.getImageUrls()) {
+                if (url == null || url.trim().isEmpty()) {
+                    continue;
+                }
+
+                ImageView image = createRemoteImage(
+                        url.trim(), 250, 260);
+                imageRow.getChildren().add(image);
+            }
+        }
+
+        if (imageRow.getChildren().isEmpty()) {
+            ImageView placeholder = TravelerDashboard.loadImage(
+                    imagePath, 1000, 300);
+            placeholder.setFitWidth(1000);
+            placeholder.setFitHeight(300);
+            placeholder.setPreserveRatio(false);
+            imageRow.getChildren().add(placeholder);
+        }
+
+        ScrollPane imageScroll = new ScrollPane(imageRow);
+        imageScroll.setFitToHeight(true);
+        imageScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        imageScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        imageScroll.setStyle(
+                "-fx-background-color:transparent;" +
+                "-fx-background:transparent;" +
+                "-fx-border-color:transparent;"
+        );
+
+        imageBox.getChildren().add(imageScroll);
 
         // =====================================================
         // MAIN TRIP CARD
@@ -217,7 +266,8 @@ public class TripDetailsView {
 
         Label description =
                 label(
-                        getDescription(),
+                        safe(trip != null ? trip.getDescription() : null,
+                                getDescription()),
                         13,
                         Sidebar.TEXT,
                         false
@@ -248,9 +298,7 @@ public class TripDetailsView {
                 )
         );
 
-        addItinerary(
-                itineraryCard
-        );
+        addItinerary(itineraryCard);
 
         // =====================================================
         // ORGANIZER
@@ -278,7 +326,8 @@ public class TripDetailsView {
         Label organizerInfo =
                 label(
                         organizerType +
-                        " • ★ 4.8 • 126 completed trips • 92% response rate",
+                        " • Trip provided by " +
+                        safe(organizerName, "the organizer"),
                         12,
                         Sidebar.TEXT,
                         false
@@ -411,13 +460,7 @@ public class TripDetailsView {
 
         Login.homeStage.setScene(
                 bookingView.getTripBookingViewScene(
-                        imagePath,
-                        tripName,
-                        location,
-                        price,
-                        duration,
-                        organizerName,
-                        organizerType,
+                        trip,
                         () -> Login.homeStage.setScene(
                                 scene
                         )
@@ -431,24 +474,11 @@ public class TripDetailsView {
 
     private String getDescription() {
 
-        if ("Rajmachi Night Trek".equals(tripName)) {
-
-            return "A misty night adventure through the Sahyadri ranges. "
-                    + "Experience Rajmachi Fort, beautiful mountain views "
-                    + "and a memorable trekking experience with the group.";
-        }
-
-        if ("Harihar Fort Trek".equals(tripName)) {
-
-            return "Explore the famous Harihar Fort near Nashik. "
-                    + "The trek includes the iconic rock-cut steps, "
-                    + "fort exploration and scenic Sahyadri views.";
-        }
-
-        if ("Konkan Coastal Camp".equals(tripName)) {
-
-            return "Enjoy a coastal adventure across Konkan with camping, "
-                    + "nature exploration and group activities near the sea.";
+        if (trip != null) {
+            return safe(
+                    trip.getDescription(),
+                    "A carefully planned YatraSetu adventure experience."
+            );
         }
 
         return "A carefully planned YatraSetu adventure experience "
@@ -459,62 +489,44 @@ public class TripDetailsView {
     // ITINERARY
     // =========================================================
 
-    private void addItinerary(
-            VBox parent
-    ) {
+    private void addItinerary(VBox parent) {
 
-        if ("Rajmachi Night Trek".equals(tripName)) {
+        if (trip != null && trip.getItinerary() != null
+                && !trip.getItinerary().trim().isEmpty()) {
 
-            addItineraryItem(
-                    parent,
-                    "Day 1",
-                    "Lonavala arrival → Trek briefing → Night trek → Camping"
-            );
+            String[] lines = trip.getItinerary().split("\\R");
 
-            addItineraryItem(
-                    parent,
-                    "Day 2",
-                    "Rajmachi Fort exploration → Breakfast → Descend → Return"
-            );
+            int day = 1;
 
-        } else if ("Harihar Fort Trek".equals(tripName)) {
+            for (String line : lines) {
+                String value = line.trim();
 
-            addItineraryItem(
-                    parent,
-                    "Day 1",
-                    "Nashik arrival → Trek briefing → Harihar Fort trek → "
-                            + "Fort exploration → Return"
-            );
+                if (value.isEmpty()) {
+                    continue;
+                }
 
-        } else if ("Konkan Coastal Camp".equals(tripName)) {
+                addItineraryItem(
+                        parent,
+                        value.matches("(?i)^day\\s*\\d+.*")
+                                ? value.split(":", 2)[0].trim()
+                                : "Day " + day,
+                        value.matches("(?i)^day\\s*\\d+.*")
+                                && value.contains(":")
+                                ? value.substring(value.indexOf(':') + 1).trim()
+                                : value
+                );
 
-            addItineraryItem(
-                    parent,
-                    "Day 1",
-                    "Konkan arrival → Beach exploration → Camp setup → "
-                            + "Evening activities"
-            );
+                day++;
+            }
 
-            addItineraryItem(
-                    parent,
-                    "Day 2",
-                    "Coastal sightseeing → Local exploration → Group activities"
-            );
-
-            addItineraryItem(
-                    parent,
-                    "Day 3",
-                    "Breakfast → Beach time → Pack up → Return journey"
-            );
-
-        } else {
-
-            addItineraryItem(
-                    parent,
-                    "Trip",
-                    "Detailed itinerary will be provided by the organizer."
-            );
+            return;
         }
+
+        addItineraryItem(
+                parent,
+                "Trip",
+                "Detailed itinerary will be provided by the organizer."
+        );
     }
 
     // =========================================================
@@ -560,19 +572,77 @@ public class TripDetailsView {
             return;
         }
 
-        TravelerPublicProfileView profileView =
-                new TravelerPublicProfileView(
+        Login.homeStage.setScene(
+                new OrganizerProfileView(
+                        organizerUid,
                         organizerName,
                         organizerType,
-                        tripName,
-                        () -> Login.homeStage.setScene(
-                                scene
-                        )
-                );
-
-        Login.homeStage.setScene(
-                profileView.getScene()
+                        trip != null
+                                ? safe(trip.getTripType(), "Travel Organizer")
+                                : "Travel Organizer",
+                        trip != null
+                                ? safe(trip.getLocation(), "Not specified")
+                                : "Not specified",
+                        trip != null
+                                ? safe(trip.getDescription(),
+                                        "No organizer description available.")
+                                : "No organizer description available.",
+                        trip != null
+                                ? "Trip organizer • " +
+                                  safe(trip.getDifficulty(),
+                                          "Adventure experiences")
+                                : "Adventure experiences",
+                        () -> Login.homeStage.setScene(scene)
+                ).getOrganizerProfileViewScene()
         );
+    }
+
+    private ImageView createRemoteImage(
+            String url,
+            double width,
+            double height
+    ) {
+        ImageView view = new ImageView();
+
+        try {
+            Image image = new Image(url, width, height, true, true, true);
+            view.setImage(image);
+        } catch (Exception ignored) {
+            ImageView fallback =
+                    TravelerDashboard.loadImage(
+                            "/assets/images/rajmachi.jpeg",
+                            width,
+                            height
+                    );
+            return fallback;
+        }
+
+        view.setFitWidth(width);
+        view.setFitHeight(height);
+        view.setPreserveRatio(false);
+        return view;
+    }
+
+    private String firstImage(Trip trip) {
+        if (trip != null
+                && trip.getImageUrls() != null) {
+            for (String url : trip.getImageUrls()) {
+                if (url != null && !url.trim().isEmpty()) {
+                    return url.trim();
+                }
+            }
+        }
+        return "/assets/images/rajmachi.jpeg";
+    }
+
+    private String formatPrice(double value) {
+        return String.format(java.util.Locale.US, "₹%,.2f", value);
+    }
+
+    private String safe(String value, String fallback) {
+        return value == null || value.trim().isEmpty()
+                ? fallback
+                : value.trim();
     }
 
     // =========================================================

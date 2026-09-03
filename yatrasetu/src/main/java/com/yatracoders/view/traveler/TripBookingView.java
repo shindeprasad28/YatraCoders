@@ -1,6 +1,9 @@
 package com.yatracoders.view.traveler;
 
 import com.yatracoders.view.Login;
+import com.yatracoders.dao.BookingDao;
+import com.yatracoders.model.Booking;
+import com.yatracoders.model.Trip;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -33,6 +36,8 @@ public class TripBookingView {
     private String duration;
     private String organizerName;
     private String organizerType;
+    private String tripId;
+    private Trip bookingTrip;
 
     private Runnable callbackScene;
 
@@ -45,6 +50,8 @@ public class TripBookingView {
 
     private VBox paymentDynamicBox;
 
+    private final BookingDao bookingDao = new BookingDao();
+
     // =========================================================
     // COLORS
     // =========================================================
@@ -55,6 +62,42 @@ public class TripBookingView {
     // =========================================================
     // BOOKING SCENE
     // =========================================================
+
+    // =========================================================
+    // FIRESTORE TRIP BOOKING METHOD
+    // =========================================================
+
+    public Scene getTripBookingViewScene(
+            Trip trip,
+            Runnable callbackScene
+    ) {
+        this.bookingTrip = trip;
+        this.tripId = trip == null ? null : trip.getTripId();
+
+        if (trip == null) {
+            return getTripBookingViewScene(
+                    "/assets/images/rajmachi.jpeg",
+                    "Trip",
+                    "Location not specified",
+                    "₹0.00",
+                    "Duration not specified",
+                    "Organizer",
+                    "Organizer",
+                    callbackScene
+            );
+        }
+
+        return getTripBookingViewScene(
+                firstImage(trip),
+                safe(trip.getTripName(), "Trip"),
+                safe(trip.getLocation(), "Location not specified"),
+                formatCurrency(trip.getPrice()),
+                safe(trip.getDuration(), "Duration not specified"),
+                safe(trip.getOrganizerName(), "Organizer"),
+                "Organizer",
+                callbackScene
+        );
+    }
 
     public Scene getTripBookingViewScene(
             String imagePath,
@@ -572,6 +615,37 @@ public class TripBookingView {
 
                     double total =
                             pricePerPerson * travelerCount;
+
+                    if (bookingTrip != null && tripId != null && !tripId.isBlank()) {
+                        if (Login.getCurrentUser() == null) {
+                            showAlert(
+                                    Alert.AlertType.WARNING,
+                                    "Login Required",
+                                    "Please log in as a traveler before booking a trip."
+                            );
+                            return;
+                        }
+
+                        Booking booking = new Booking();
+                        booking.setTripId(tripId);
+                        booking.setOrganizerUid(bookingTrip.getOrganizerUid());
+                        booking.setTravelerUid(Login.getCurrentUser().getUid());
+                        booking.setTravelerName(fullNameField.getText().trim());
+                        booking.setTravelerEmail(emailField.getText().trim());
+                        booking.setTravelerPhone(phoneField.getText().trim());
+                        booking.setTravelerCount(travelerCount);
+                        booking.setTotalAmount(total);
+                        booking.setPaymentMethod(selectedMethod);
+
+                        if (!bookingDao.createBooking(booking)) {
+                            showAlert(
+                                    Alert.AlertType.ERROR,
+                                    "Booking Failed",
+                                    "The booking could not be created. The trip may have no seats left or the connection may have failed."
+                            );
+                            return;
+                        }
+                    }
 
                     showAlert(
                             Alert.AlertType.INFORMATION,
@@ -1099,6 +1173,18 @@ public class TripBookingView {
     // =========================================================
     // PARSE PRICE
     // =========================================================
+
+    private String firstImage(Trip trip) {
+        if (trip != null && trip.getImageUrls() != null && !trip.getImageUrls().isEmpty()) {
+            String url = trip.getImageUrls().get(0);
+            if (url != null && !url.isBlank()) return url;
+        }
+        return "/assets/images/rajmachi.jpeg";
+    }
+
+    private String safe(String value, String fallback) {
+        return value == null || value.trim().isEmpty() ? fallback : value.trim();
+    }
 
     private double parsePrice(
             String price

@@ -15,301 +15,318 @@ import java.util.Map;
 
 public class AdminUserDao {
 
-    private final Firestore db;
+        private final Firestore db;
 
-    public AdminUserDao() {
-        this.db = FirebaseConfig.getFirebaseStore();
-    }
-
-    public List<AdminUser> findAllUsers() {
-
-        List<AdminUser> users =
-                new ArrayList<>();
-
-        try {
-
-            loadCollection(
-                    "travelers",
-                    UserRole.TRAVELER,
-                    "fullName",
-                    users
-            );
-
-            loadCollection(
-                    "organizers",
-                    UserRole.ORGANIZER,
-                    "organizationName",
-                    users
-            );
-
-            loadCollection(
-                    "partners",
-                    UserRole.PARTNER,
-                    "businessName",
-                    users
-            );
-
-            loadCollection(
-                    "brands",
-                    UserRole.BRAND,
-                    "businessName",
-                    users
-            );
-
-            loadCollection(
-                    "admins",
-                    UserRole.ADMIN,
-                    "fullName",
-                    users
-            );
-
-        } catch (Exception e) {
-            e.printStackTrace();
+        public AdminUserDao() {
+                this.db = FirebaseConfig.getFirebaseStore();
         }
 
-        return users;
-    }
+        public List<AdminUser> findAllUsers() {
 
-    private void loadCollection(
-            String collectionName,
-            UserRole role,
-            String nameField,
-            List<AdminUser> users
-    ) throws Exception {
+                List<AdminUser> users = new ArrayList<>();
 
-        QuerySnapshot snapshot =
-                db.collection(collectionName)
-                        .get()
-                        .get();
+                try {
 
-        for (QueryDocumentSnapshot document
-                : snapshot.getDocuments()) {
+                        loadCollection(
+                                        "travelers",
+                                        UserRole.TRAVELER,
+                                        "fullName",
+                                        users);
 
-            AdminUser user =
-                    createUser(
-                            document,
-                            role,
-                            nameField
-                    );
+                        loadCollection(
+                                        "organizers",
+                                        UserRole.ORGANIZER,
+                                        "organizationName",
+                                        users);
 
-            users.add(user);
-        }
-    }
+                        loadCollection(
+                                        "partners",
+                                        UserRole.PARTNER,
+                                        "businessName",
+                                        users);
 
-    private AdminUser createUser(
-            DocumentSnapshot document,
-            UserRole role,
-            String nameField
-    ) {
+                        loadCollection(
+                                        "brands",
+                                        UserRole.BRAND,
+                                        "businessName",
+                                        users);
 
-        AdminUser user =
-                new AdminUser();
+                        loadCollection(
+                                        "admins",
+                                        UserRole.ADMIN,
+                                        "fullName",
+                                        users);
 
-        user.setUid(
-                getString(document, "uid")
-        );
+                } catch (Exception e) {
+                        e.printStackTrace();
+                }
 
-        if (user.getUid().isEmpty()) {
-            user.setUid(document.getId());
+                return users;
         }
 
-        user.setEmail(
-                getString(document, "email")
-        );
+        private void loadCollection(
+                        String collectionName,
+                        UserRole role,
+                        String nameField,
+                        List<AdminUser> users) throws Exception {
 
-        user.setDisplayName(
-                getString(
-                        document,
-                        nameField
-                )
-        );
+                QuerySnapshot snapshot = db.collection(collectionName)
+                                .get()
+                                .get();
 
-        if (user.getDisplayName().isEmpty()) {
+                for (QueryDocumentSnapshot document : snapshot.getDocuments()) {
 
-            user.setDisplayName(
-                    getString(
-                            document,
-                            "name"
-                    )
-            );
+                        AdminUser user = createUser(
+                                        document,
+                                        role,
+                                        nameField);
+
+                        users.add(user);
+                }
         }
 
-        user.setRole(role);
+        private AdminUser createUser(
+                        DocumentSnapshot document,
+                        UserRole role,
+                        String nameField) {
 
-        user.setStatus(
-                getStatus(
-                        getString(
-                                document,
-                                "status"
-                        ),
-                        role
-                )
-        );
+                AdminUser user = new AdminUser();
 
-        Boolean verified =
-                document.getBoolean(
-                        "verifiedByAdmin"
-                );
+                user.setUid(
+                                getString(document, "uid"));
 
-        user.setVerifiedByAdmin(
-                verified != null
-                        && verified
-        );
+                if (user.getUid().isEmpty()) {
+                        user.setUid(document.getId());
+                }
 
-        for (Map.Entry<String, Object> entry
-                : document.getData().entrySet()) {
+                user.setEmail(
+                                getString(document, "email"));
 
-            String key =
-                    entry.getKey();
+                user.setDisplayName(
+                                getString(
+                                                document,
+                                                nameField));
 
-            if (shouldSkipField(key)) {
-                continue;
-            }
+                if (user.getDisplayName().isEmpty()) {
 
-            Object value =
-                    entry.getValue();
+                        user.setDisplayName(
+                                        getString(
+                                                        document,
+                                                        "name"));
+                }
 
-            if (value != null) {
+                user.setRole(role);
 
-                user.addProfileField(
-                        key,
-                        String.valueOf(value)
-                );
-            }
+                user.setStatus(
+                                getStatus(
+                                                getString(
+                                                                document,
+                                                                "status"),
+                                                role));
+
+                Boolean verified = document.getBoolean(
+                                "verifiedByAdmin");
+
+                user.setVerifiedByAdmin(
+                                verified != null
+                                                && verified);
+
+                for (Map.Entry<String, Object> entry : document.getData().entrySet()) {
+
+                        String key = entry.getKey();
+
+                        if (shouldSkipField(key)) {
+                                continue;
+                        }
+
+                        Object value = entry.getValue();
+
+                        if (value != null) {
+
+                                user.addProfileField(
+                                                key,
+                                                String.valueOf(value));
+                        }
+                }
+
+                return user;
         }
 
-        return user;
-    }
+        private boolean shouldSkipField(
+                        String key) {
 
-    private boolean shouldSkipField(
-            String key
-    ) {
+                if (key == null) {
+                        return true;
+                }
 
-        if (key == null) {
-            return true;
+                return key.equalsIgnoreCase("uid")
+                                || key.equalsIgnoreCase("role")
+                                || key.equalsIgnoreCase("status")
+                                || key.equalsIgnoreCase("verifiedByAdmin")
+                                || key.equalsIgnoreCase("createdAt")
+                                || key.equalsIgnoreCase("updatedAt")
+                                || key.equalsIgnoreCase("password")
+                                || key.equalsIgnoreCase("confirmPassword");
         }
 
-        return key.equalsIgnoreCase("uid")
-                || key.equalsIgnoreCase("role")
-                || key.equalsIgnoreCase("status")
-                || key.equalsIgnoreCase("verifiedByAdmin")
-                || key.equalsIgnoreCase("createdAt")
-                || key.equalsIgnoreCase("updatedAt")
-                || key.equalsIgnoreCase("password")
-                || key.equalsIgnoreCase("confirmPassword");
-    }
+        public boolean approveUser(
+                        AdminUser user) {
 
-    public boolean approveUser(
-            AdminUser user
-    ) {
+                if (user == null
+                                || user.getRole() == null) {
 
-        if (user == null
-                || user.getUid() == null
-                || user.getUid().trim().isEmpty()
-                || user.getRole() == null) {
+                        return false;
+                }
 
-            return false;
+                String collection = getCollectionName(
+                                user.getRole());
+
+                if (collection == null) {
+                        return false;
+                }
+
+                try {
+
+                        /*
+                         * =====================================================
+                         * ORGANIZER
+                         * =====================================================
+                         *
+                         * Organizer Firestore document ID = EMAIL
+                         */
+                        if (user.getRole() == UserRole.ORGANIZER) {
+
+                                if (user.getEmail() == null
+                                                || user.getEmail()
+                                                                .trim()
+                                                                .isEmpty()) {
+
+                                        return false;
+                                }
+
+                                String email = user.getEmail()
+                                                .trim()
+                                                .toLowerCase();
+
+                                db.collection(collection)
+                                                .document(email)
+                                                .update(
+                                                                "status",
+                                                                AccountStatus.ACTIVE.name(),
+
+                                                                "verifiedByAdmin",
+                                                                true,
+
+                                                                "updatedAt",
+                                                                System.currentTimeMillis())
+                                                .get();
+
+                                return true;
+                        }
+
+                        /*
+                         * =====================================================
+                         * OTHER ROLES
+                         * =====================================================
+                         *
+                         * Traveler / Partner / Brand / Admin still use UID
+                         * as document ID.
+                         */
+                        if (user.getUid() == null
+                                        || user.getUid()
+                                                        .trim()
+                                                        .isEmpty()) {
+
+                                return false;
+                        }
+
+                        db.collection(collection)
+                                        .document(
+                                                        user.getUid().trim())
+                                        .update(
+                                                        "status",
+                                                        AccountStatus.ACTIVE.name(),
+
+                                                        "verifiedByAdmin",
+                                                        true,
+
+                                                        "updatedAt",
+                                                        System.currentTimeMillis())
+                                        .get();
+
+                        return true;
+
+                } catch (Exception e) {
+
+                        e.printStackTrace();
+
+                        return false;
+                }
         }
 
-        String collection =
-                getCollectionName(
-                        user.getRole()
-                );
+        private String getCollectionName(
+                        UserRole role) {
 
-        if (collection == null) {
-            return false;
+                if (role == null) {
+                        return null;
+                }
+
+                switch (role) {
+
+                        case TRAVELER:
+                                return "travelers";
+
+                        case ORGANIZER:
+                                return "organizers";
+
+                        case PARTNER:
+                                return "partners";
+
+                        case BRAND:
+                                return "brands";
+
+                        case ADMIN:
+                                return "admins";
+
+                        default:
+                                return null;
+                }
         }
 
-        try {
+        private String getString(
+                        DocumentSnapshot document,
+                        String fieldName) {
 
-            db.collection(collection)
-                    .document(user.getUid())
-                    .update(
-                            "status",
-                            AccountStatus.ACTIVE.name(),
-                            "verifiedByAdmin",
-                            true,
-                            "updatedAt",
-                            System.currentTimeMillis()
-                    )
-                    .get();
+                String value = document.getString(fieldName);
 
-            return true;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    private String getCollectionName(
-            UserRole role
-    ) {
-
-        if (role == null) {
-            return null;
+                return value == null
+                                ? ""
+                                : value.trim();
         }
 
-        switch (role) {
+        private AccountStatus getStatus(
+                        String value,
+                        UserRole role) {
 
-            case TRAVELER:
-                return "travelers";
+                if (value != null
+                                && !value.trim().isEmpty()) {
 
-            case ORGANIZER:
-                return "organizers";
+                        try {
 
-            case PARTNER:
-                return "partners";
+                                return AccountStatus.valueOf(
+                                                value.trim()
+                                                                .toUpperCase());
 
-            case BRAND:
-                return "brands";
+                        } catch (IllegalArgumentException ignored) {
+                        }
+                }
 
-            case ADMIN:
-                return "admins";
+                if (role == UserRole.TRAVELER
+                                || role == UserRole.ADMIN) {
 
-            default:
-                return null;
+                        return AccountStatus.ACTIVE;
+                }
+
+                return AccountStatus.PENDING;
         }
-    }
-
-    private String getString(
-            DocumentSnapshot document,
-            String fieldName
-    ) {
-
-        String value =
-                document.getString(fieldName);
-
-        return value == null
-                ? ""
-                : value.trim();
-    }
-
-    private AccountStatus getStatus(
-            String value,
-            UserRole role
-    ) {
-
-        if (value != null
-                && !value.trim().isEmpty()) {
-
-            try {
-
-                return AccountStatus.valueOf(
-                        value.trim()
-                                .toUpperCase()
-                );
-
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-
-        if (role == UserRole.TRAVELER
-                || role == UserRole.ADMIN) {
-
-            return AccountStatus.ACTIVE;
-        }
-
-        return AccountStatus.PENDING;
-    }
 }

@@ -1,198 +1,498 @@
 package com.yatracoders.dao;
 
+import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.yatracoders.config.FirebaseConfig;
 import com.yatracoders.model.AccountStatus;
 import com.yatracoders.model.Organizer;
+import com.yatracoders.model.UserRole;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class OrganizerDao {
 
-    private static final String COLLECTION = "organizers";
+        private static final String COLLECTION = "organizers";
 
-    private final Firestore db;
+        private final Firestore db;
 
-    public OrganizerDao() {
-        db = FirebaseConfig.getFirebaseStore();
-    }
-
-    public boolean save(Organizer organizer) {
-
-        try {
-            db.collection(COLLECTION)
-                    .document(organizer.getUid())
-                    .set(toMap(organizer))
-                    .get();
-
-            return true;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public boolean update(Organizer organizer) {
-        return save(organizer);
-    }
-
-    public boolean delete(String uid) {
-
-        try {
-            db.collection(COLLECTION)
-                    .document(uid)
-                    .delete()
-                    .get();
-
-            return true;
-
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    public Organizer getByUid(String uid) {
-
-    try {
-
-        var document =
-                db.collection(COLLECTION)
-                        .document(uid)
-                        .get()
-                        .get();
-
-        if (!document.exists()) {
-            return null;
+        public OrganizerDao() {
+                db = FirebaseConfig.getFirebaseStore();
         }
 
-        Organizer organizer =
-                new Organizer();
+        // =========================================================
+        // SAVE ORGANIZER
+        // =========================================================
 
-        organizer.setUid(
-                document.getString("uid")
-        );
+        /**
+         * Firestore document ID = normalized email.
+         *
+         * Example:
+         *
+         * organizers/sumit@gmail.com
+         */
+        public boolean save(Organizer organizer) {
 
-        organizer.setOrganizationName(
-                document.getString("organizationName")
-        );
+                if (organizer == null
+                                || isEmpty(organizer.getEmail())) {
 
-        organizer.setOwnerName(
-                document.getString("ownerName")
-        );
+                        return false;
+                }
 
-        organizer.setEmail(
-                document.getString("email")
-        );
+                try {
 
-        organizer.setPhone(
-                document.getString("phone")
-        );
+                        String email = normalizeEmail(
+                                        organizer.getEmail());
 
-        organizer.setLocation(
-                document.getString("location")
-        );
+                        /*
+                         * Keep normalized email in model.
+                         */
+                        organizer.setEmail(email);
 
-        organizer.setOrganizationType(
-                document.getString("organizationType")
-        );
+                        db.collection(COLLECTION)
+                                        .document(email)
+                                        .set(toMap(organizer))
+                                        .get();
 
-        organizer.setSpecialization(
-                document.getString("specialization")
-        );
+                        return true;
 
-        organizer.setExperience(
-                document.getString("experience")
-        );
+                } catch (Exception e) {
 
-        organizer.setRegistrationNumber(
-                document.getString("registrationNumber")
-        );
+                        e.printStackTrace();
 
-        organizer.setBio(
-                document.getString("bio")
-        );
-
-        organizer.setProfileImageUrl(
-                document.getString("profileImageUrl")
-        );
-
-        String role =
-                document.getString("role");
-
-        if (role != null) {
-            organizer.setRole(
-                    com.yatracoders.model.UserRole
-                            .valueOf(role)
-            );
+                        return false;
+                }
         }
 
-        String status =
-                document.getString("status");
+        // =========================================================
+        // UPDATE ORGANIZER
+        // =========================================================
 
-        if (status != null) {
-            organizer.setStatus(
-                    AccountStatus.valueOf(status)
-            );
+        /**
+         * Organizer is updated using EMAIL as document ID.
+         */
+        public boolean update(Organizer organizer) {
+
+                if (organizer == null
+                                || isEmpty(organizer.getEmail())) {
+
+                        return false;
+                }
+
+                try {
+
+                        String email = normalizeEmail(
+                                        organizer.getEmail());
+
+                        organizer.setEmail(email);
+
+                        db.collection(COLLECTION)
+                                        .document(email)
+                                        .set(toMap(organizer))
+                                        .get();
+
+                        return true;
+
+                } catch (Exception e) {
+
+                        e.printStackTrace();
+
+                        return false;
+                }
         }
 
-        Boolean verified =
-                document.getBoolean("verifiedByAdmin");
+        // =========================================================
+        // DELETE BY EMAIL
+        // =========================================================
 
-        organizer.setVerifiedByAdmin(
-                verified != null && verified
-        );
+        public boolean deleteByEmail(String email) {
 
-        Long createdAt =
-                document.getLong("createdAt");
+                if (isEmpty(email)) {
+                        return false;
+                }
 
-        if (createdAt != null) {
-            organizer.setCreatedAt(createdAt);
+                try {
+
+                        String normalizedEmail = normalizeEmail(email);
+
+                        db.collection(COLLECTION)
+                                        .document(normalizedEmail)
+                                        .delete()
+                                        .get();
+
+                        return true;
+
+                } catch (Exception e) {
+
+                        e.printStackTrace();
+
+                        return false;
+                }
         }
 
-        Long updatedAt =
-                document.getLong("updatedAt");
+        // =========================================================
+        // GET BY EMAIL
+        // =========================================================
 
-        if (updatedAt != null) {
-            organizer.setUpdatedAt(updatedAt);
+        /**
+         * Primary lookup method.
+         *
+         * Firestore document ID = EMAIL.
+         */
+        public Organizer getByEmail(String email) {
+
+                if (isEmpty(email)) {
+                        return null;
+                }
+
+                try {
+
+                        String normalizedEmail = normalizeEmail(email);
+
+                        DocumentSnapshot document = db.collection(COLLECTION)
+                                        .document(normalizedEmail)
+                                        .get()
+                                        .get();
+
+                        if (!document.exists()) {
+                                return null;
+                        }
+
+                        return fromDocument(document);
+
+                } catch (Exception e) {
+
+                        e.printStackTrace();
+
+                        return null;
+                }
         }
 
-        return organizer;
+        // =========================================================
+        // GET BY UID
+        // =========================================================
 
-    } catch (Exception e) {
+        /**
+         * IMPORTANT:
+         *
+         * UID is NO LONGER the document ID.
+         *
+         * This method is kept because existing code such as
+         * OrganizerProfileView still uses getOrganizer(uid).
+         *
+         * We therefore search the "uid" field instead of using:
+         *
+         * .document(uid)
+         */
+        public Organizer getByUid(String uid) {
 
-        e.printStackTrace();
+                if (isEmpty(uid)) {
+                        return null;
+                }
 
-        return null;
-    }
-}
+                try {
 
-    private Map<String, Object> toMap(Organizer obj) {
+                        var documents = db.collection(COLLECTION)
+                                        .whereEqualTo(
+                                                        "uid",
+                                                        uid.trim())
+                                        .limit(1)
+                                        .get()
+                                        .get();
 
-        Map<String, Object> data = new HashMap<>();
+                        if (documents.isEmpty()) {
+                                return null;
+                        }
 
-        data.put("uid", obj.getUid());
-        data.put("organizationName", obj.getOrganizationName());
-        data.put("ownerName", obj.getOwnerName());
-        data.put("email", obj.getEmail());
-        data.put("phone", obj.getPhone());
-        data.put("location", obj.getLocation());
+                        return fromDocument(
+                                        documents.getDocuments().get(0));
 
-        data.put("organizationType", obj.getOrganizationType());
-        data.put("specialization", obj.getSpecialization());
-        data.put("experience", obj.getExperience());
-        data.put("registrationNumber", obj.getRegistrationNumber());
-        data.put("bio", obj.getBio());
+                } catch (Exception e) {
 
-        data.put("profileImageUrl", obj.getProfileImageUrl());
-        data.put("role", obj.getRole().name());
-        data.put("status", obj.getStatus().name());
-        data.put("verifiedByAdmin", obj.isVerifiedByAdmin());
+                        e.printStackTrace();
 
-        data.put("createdAt", obj.getCreatedAt());
-        data.put("updatedAt", obj.getUpdatedAt());
+                        return null;
+                }
+        }
 
-        return data;
-    }
+        // =========================================================
+        // FIRESTORE DOCUMENT → ORGANIZER
+        // =========================================================
+
+        private Organizer fromDocument(
+                        DocumentSnapshot document) {
+
+                Organizer organizer = new Organizer();
+
+                organizer.setUid(
+                                getString(
+                                                document,
+                                                "uid"));
+
+                organizer.setOrganizationName(
+                                getString(
+                                                document,
+                                                "organizationName"));
+
+                organizer.setOwnerName(
+                                getString(
+                                                document,
+                                                "ownerName"));
+
+                organizer.setEmail(
+                                getString(
+                                                document,
+                                                "email"));
+
+                /*
+                 * Fallback:
+                 * Email is also the document ID.
+                 */
+                if (organizer.getEmail() == null
+                                || organizer.getEmail()
+                                                .trim()
+                                                .isEmpty()) {
+
+                        organizer.setEmail(
+                                        document.getId());
+                }
+
+                organizer.setPhone(
+                                getString(
+                                                document,
+                                                "phone"));
+
+                organizer.setLocation(
+                                getString(
+                                                document,
+                                                "location"));
+
+                organizer.setOrganizationType(
+                                getString(
+                                                document,
+                                                "organizationType"));
+
+                organizer.setSpecialization(
+                                getString(
+                                                document,
+                                                "specialization"));
+
+                organizer.setExperience(
+                                getString(
+                                                document,
+                                                "experience"));
+
+                organizer.setRegistrationNumber(
+                                getString(
+                                                document,
+                                                "registrationNumber"));
+
+                organizer.setBio(
+                                getString(
+                                                document,
+                                                "bio"));
+
+                organizer.setProfileImageUrl(
+                                getString(
+                                                document,
+                                                "profileImageUrl"));
+
+                // =====================================================
+                // ROLE
+                // =====================================================
+
+                String role = getString(
+                                document,
+                                "role");
+
+                if (!role.isEmpty()) {
+
+                        try {
+
+                                organizer.setRole(
+                                                UserRole.valueOf(
+                                                                role.toUpperCase()));
+
+                        } catch (IllegalArgumentException e) {
+
+                                organizer.setRole(
+                                                UserRole.ORGANIZER);
+                        }
+                }
+
+                // =====================================================
+                // STATUS
+                // =====================================================
+
+                String status = getString(
+                                document,
+                                "status");
+
+                if (!status.isEmpty()) {
+
+                        try {
+
+                                organizer.setStatus(
+                                                AccountStatus.valueOf(
+                                                                status.toUpperCase()));
+
+                        } catch (IllegalArgumentException e) {
+
+                                organizer.setStatus(
+                                                AccountStatus.PENDING);
+                        }
+                }
+
+                // =====================================================
+                // ADMIN VERIFICATION
+                // =====================================================
+
+                Boolean verified = document.getBoolean(
+                                "verifiedByAdmin");
+
+                organizer.setVerifiedByAdmin(
+                                verified != null && verified);
+
+                // =====================================================
+                // CREATED AT
+                // =====================================================
+
+                Long createdAt = document.getLong(
+                                "createdAt");
+
+                if (createdAt != null) {
+                        organizer.setCreatedAt(createdAt);
+                }
+
+                // =====================================================
+                // UPDATED AT
+                // =====================================================
+
+                Long updatedAt = document.getLong(
+                                "updatedAt");
+
+                if (updatedAt != null) {
+                        organizer.setUpdatedAt(updatedAt);
+                }
+
+                return organizer;
+        }
+
+        private String getString(DocumentSnapshot document, String field) {
+                Object value = document.get(field);
+
+                if (value == null) {
+                        return null;
+                }
+
+                return value.toString();
+        }
+
+        // =========================================================
+        // ORGANIZER → FIRESTORE MAP
+        // =========================================================
+
+        private Map<String, Object> toMap(
+                        Organizer obj) {
+
+                Map<String, Object> data = new HashMap<>();
+
+                data.put(
+                                "uid",
+                                obj.getUid());
+
+                data.put(
+                                "organizationName",
+                                obj.getOrganizationName());
+
+                data.put(
+                                "ownerName",
+                                obj.getOwnerName());
+
+                data.put(
+                                "email",
+                                normalizeEmail(
+                                                obj.getEmail()));
+
+                data.put(
+                                "phone",
+                                obj.getPhone());
+
+                data.put(
+                                "location",
+                                obj.getLocation());
+
+                data.put(
+                                "organizationType",
+                                obj.getOrganizationType());
+
+                data.put(
+                                "specialization",
+                                obj.getSpecialization());
+
+                data.put(
+                                "experience",
+                                obj.getExperience());
+
+                data.put(
+                                "registrationNumber",
+                                obj.getRegistrationNumber());
+
+                data.put(
+                                "bio",
+                                obj.getBio());
+
+                data.put(
+                                "profileImageUrl",
+                                obj.getProfileImageUrl());
+
+                data.put(
+                                "role",
+                                obj.getRole() != null
+                                                ? obj.getRole().name()
+                                                : UserRole.ORGANIZER.name());
+
+                data.put(
+                                "status",
+                                obj.getStatus() != null
+                                                ? obj.getStatus().name()
+                                                : AccountStatus.PENDING.name());
+
+                data.put(
+                                "verifiedByAdmin",
+                                obj.isVerifiedByAdmin());
+
+                data.put(
+                                "createdAt",
+                                obj.getCreatedAt());
+
+                data.put(
+                                "updatedAt",
+                                obj.getUpdatedAt());
+
+                return data;
+        }
+
+        // =========================================================
+        // NORMALIZE EMAIL
+        // =========================================================
+
+        private String normalizeEmail(
+                        String email) {
+
+                return email
+                                .trim()
+                                .toLowerCase();
+        }
+
+        // =========================================================
+        // EMPTY CHECK
+        // =========================================================
+
+        private boolean isEmpty(
+                        String value) {
+
+                return value == null
+                                || value.trim().isEmpty();
+        }
 }
