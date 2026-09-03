@@ -14,6 +14,11 @@ public class OrganizerController {
                 new OrganizerDao();
     }
 
+
+    // =========================================================
+    // REGISTER ORGANIZER
+    // =========================================================
+
     public boolean register(
             Organizer organizer
     ) {
@@ -26,6 +31,18 @@ public class OrganizerController {
             return false;
         }
 
+        /*
+         * Normalize email before saving.
+         */
+        organizer.setEmail(
+                normalizeEmail(
+                        organizer.getEmail()
+                )
+        );
+
+        /*
+         * New organizer requires Admin approval.
+         */
         organizer.setStatus(
                 AccountStatus.PENDING
         );
@@ -37,23 +54,47 @@ public class OrganizerController {
         long now =
                 System.currentTimeMillis();
 
-        organizer.setCreatedAt(
-                now
-        );
+        organizer.setCreatedAt(now);
 
-        organizer.setUpdatedAt(
-                now
-        );
+        organizer.setUpdatedAt(now);
 
         return organizerDao.save(
                 organizer
         );
     }
 
-    // =====================================================
-    // GET ORGANIZER BY UID
-    // =====================================================
 
+    // =========================================================
+    // GET ORGANIZER BY EMAIL
+    // =========================================================
+
+    public Organizer getOrganizerByEmail(
+            String email
+    ) {
+
+        if (isEmpty(email)) {
+            return null;
+        }
+
+        return organizerDao.getByEmail(
+                normalizeEmail(email)
+        );
+    }
+
+
+    // =========================================================
+    // GET ORGANIZER BY UID
+    // =========================================================
+
+    /**
+     * Backward-compatible method.
+     *
+     * Existing View code can continue using:
+     *
+     * getOrganizer(currentUser.getUid())
+     *
+     * The DAO internally searches the UID field.
+     */
     public Organizer getOrganizer(
             String uid
     ) {
@@ -67,19 +108,29 @@ public class OrganizerController {
         );
     }
 
-    // =====================================================
+
+    // =========================================================
     // UPDATE ORGANIZER
-    // =====================================================
+    // =========================================================
 
     public boolean update(
             Organizer organizer
     ) {
 
         if (organizer == null
-                || isEmpty(organizer.getUid())) {
+                || isEmpty(organizer.getEmail())) {
 
             return false;
         }
+
+        /*
+         * Email is now the Firestore document ID.
+         */
+        organizer.setEmail(
+                normalizeEmail(
+                        organizer.getEmail()
+                )
+        );
 
         organizer.setUpdatedAt(
                 System.currentTimeMillis()
@@ -90,14 +141,42 @@ public class OrganizerController {
         );
     }
 
-    public boolean delete(
-            String uid
+
+    // =========================================================
+    // DELETE BY EMAIL
+    // =========================================================
+
+    public boolean deleteByEmail(
+            String email
     ) {
 
-        return organizerDao.delete(
-                uid
+        if (isEmpty(email)) {
+            return false;
+        }
+
+        return organizerDao.deleteByEmail(
+                normalizeEmail(email)
         );
     }
+
+
+    // =========================================================
+    // NORMALIZE EMAIL
+    // =========================================================
+
+    private String normalizeEmail(
+            String email
+    ) {
+
+        return email
+                .trim()
+                .toLowerCase();
+    }
+
+
+    // =========================================================
+    // EMPTY CHECK
+    // =========================================================
 
     private boolean isEmpty(
             String value

@@ -46,7 +46,7 @@ public class Login extends javafx.application.Application {
 
     public static Stage homeStage;
 
-    private static LoggedInUser currentUser;
+    public static LoggedInUser currentUser;
 
     private static final String GREEN_DARK = "#04140F";
     private static final String GREEN_CARD = "#0B241B";

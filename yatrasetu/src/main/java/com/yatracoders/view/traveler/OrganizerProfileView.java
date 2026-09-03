@@ -1,6 +1,8 @@
 package com.yatracoders.view.traveler;
 
 import com.yatracoders.view.Login;
+import com.yatracoders.dao.OrganizerDao;
+import com.yatracoders.model.Organizer;
 import com.yatracoders.view.common.ExploreProfileView;
 import javafx.scene.Scene;
 
@@ -10,12 +12,13 @@ public class OrganizerProfileView {
 private Scene scene;
 
 private final String profileId;
-private final String name;
-private final String type;
-private final String category;
-private final String location;
-private final String description;
-private final String services;
+private String name;
+private String type;
+private String category;
+private String location;
+private String description;
+private String services;
+private final OrganizerDao organizerDao = new OrganizerDao();
 
 private final Runnable callBackScene;
 
@@ -52,10 +55,70 @@ public OrganizerProfileView(
 }
 
 // =========================================================
+// LOAD ORGANIZER FROM FIRESTORE
+// =========================================================
+
+private void loadOrganizerProfile() {
+
+    if (profileId == null || profileId.trim().isEmpty()) {
+        return;
+    }
+
+    Organizer organizer = organizerDao.getByUid(profileId);
+
+    if (organizer == null) {
+        return;
+    }
+
+    name = safe(
+            organizer.getOrganizationName(),
+            safe(organizer.getOwnerName(), name)
+    );
+
+    type = "Organizer";
+
+    category = safe(
+            organizer.getSpecialization(),
+            safe(organizer.getOrganizationType(), category)
+    );
+
+    location = safe(
+            organizer.getLocation(),
+            location
+    );
+
+    description = safe(
+            organizer.getBio(),
+            description
+    );
+
+    StringBuilder serviceText = new StringBuilder();
+
+    if (organizer.getOrganizationType() != null
+            && !organizer.getOrganizationType().trim().isEmpty()) {
+        serviceText.append(organizer.getOrganizationType().trim());
+    }
+
+    if (organizer.getExperience() != null
+            && !organizer.getExperience().trim().isEmpty()) {
+        if (serviceText.length() > 0) {
+            serviceText.append(" • ");
+        }
+        serviceText.append(organizer.getExperience().trim());
+    }
+
+    if (serviceText.length() > 0) {
+        services = serviceText.toString();
+    }
+}
+
+// =========================================================
 // CREATE PROFILE SCENE
 // =========================================================
 
 public Scene getOrganizerProfileViewScene() {
+
+    loadOrganizerProfile();
 
     ExploreProfileView.ProfileData profileData =
             new ExploreProfileView.ProfileData(

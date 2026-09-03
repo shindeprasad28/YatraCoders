@@ -4,7 +4,14 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -32,6 +39,45 @@ import javafx.scene.layout.VBox;
   // =========================================================
   // CREATE CARD
   // =========================================================
+
+  /**
+   * Creates a card using all supplied images. Trip cards automatically
+   * rotate through the images every 2 seconds. Existing callers that
+   * provide a single image continue to use the String overload below.
+   */
+  public static VBox createCard(
+  List<String> imagePaths,
+  String badgeText,
+  String title,
+  String location,
+  String primaryInfo,
+  String secondaryInfo,
+  String firstButtonText,
+  Runnable firstAction,
+  String secondButtonText,
+  Runnable secondAction
+  ) {
+
+      String first = (imagePaths != null && !imagePaths.isEmpty())
+              ? imagePaths.get(0) : null;
+
+      // Build through the String overload, then replace its image box with
+      // the complete slideshow so the existing card UI remains unchanged.
+      VBox card = createCard(first, badgeText, title, location, primaryInfo,
+              secondaryInfo, firstButtonText, firstAction, secondButtonText, secondAction);
+
+      if (imagePaths != null && imagePaths.size() > 1) {
+          for (javafx.scene.Node node : card.getChildren()) {
+              if (node instanceof StackPane) {
+                  StackPane replacement = createImageSlideshow(imagePaths, 280, 160);
+                  int index = card.getChildren().indexOf(node);
+                  card.getChildren().set(index, replacement);
+                  break;
+              }
+          }
+      }
+      return card;
+  }
 
   public static VBox createCard(
   String imagePath,
@@ -71,18 +117,12 @@ import javafx.scene.layout.VBox;
    // IMAGE
    // =====================================================
 
-   ImageView image =
-           loadImage(
-                   imagePath,
-                   280,
-                   160
-           );
+   List<String> cardImages = new ArrayList<>();
+   if (imagePath != null && !imagePath.isBlank()) {
+       cardImages.add(imagePath.trim());
+   }
 
-   image.setFitWidth(280);
-
-   image.setFitHeight(160);
-
-   image.setPreserveRatio(false);
+   StackPane imageBox = createImageSlideshow(cardImages, 280, 160);
 
    // =====================================================
    // DETAILS
@@ -255,7 +295,7 @@ import javafx.scene.layout.VBox;
    );
 
    card.getChildren().addAll(
-           image,
+           imageBox,
            details
    );
 
@@ -372,6 +412,73 @@ import javafx.scene.layout.VBox;
   }
 
   // =========================================================
+  // IMAGE SLIDESHOW
+  // =========================================================
+
+  public static StackPane createImageSlideshow(
+          List<String> imagePaths, double width, double height) {
+
+      StackPane box = new StackPane();
+      box.setPrefSize(width, height);
+      box.setMinSize(width, height);
+      box.setMaxSize(width, height);
+      box.setStyle("-fx-background-color:" + Sidebar.BG + ";-fx-background-radius:16 16 0 0;");
+
+      List<String> valid = new ArrayList<>();
+      if (imagePaths != null) {
+          for (String path : imagePaths) {
+              if (path != null && !path.isBlank()) valid.add(path.trim());
+          }
+      }
+
+      if (valid.isEmpty()) {
+          Label placeholder = label("No image", 12, Sidebar.MUTED, false);
+          box.getChildren().add(placeholder);
+          return box;
+      }
+
+      ImageView imageView = new ImageView();
+      imageView.setFitWidth(width);
+      imageView.setFitHeight(height);
+      imageView.setPreserveRatio(true);
+      imageView.setSmooth(true);
+      imageView.setCache(true);
+      StackPane.setAlignment(imageView, Pos.CENTER);
+      box.getChildren().add(imageView);
+
+      final int[] index = {0};
+
+      System.out.println(valid.get(index[0]));
+      Runnable show = () -> {
+          try {
+              Image image = new Image(valid.get(index[0]), width, height, true, true, true);
+              imageView.setImage(image);
+          } catch (Exception ignored) {
+              imageView.setImage(null);
+          }
+      };
+      show.run();
+
+      if (valid.size() > 1) {
+          Timeline timeline = new Timeline(new KeyFrame(Duration.seconds(2), e -> {
+              index[0] = (index[0] + 1) % valid.size();
+              show.run();
+          }));
+          timeline.setCycleCount(Timeline.INDEFINITE);
+          timeline.play();
+
+          // Stop the animation when this card leaves the scene to avoid
+          // keeping unused card animations alive.
+          box.sceneProperty().addListener((obs, oldScene, newScene) -> {
+              if (newScene == null) timeline.stop();
+              else if (timeline.getStatus() != Timeline.Status.RUNNING) timeline.play();
+          });
+      }
+
+      return box;
+  }
+
+  // =========================================================
   // LOAD IMAGE
   // =========================================================
 
@@ -381,36 +488,53 @@ import javafx.scene.layout.VBox;
   double height
   ) {
 
-
    ImageView image;
 
    try {
 
-       image =
-               new ImageView(
-                       new javafx.scene.image.Image(
-                               ExploreCard.class
-                                       .getResource(
-                                               path
-                                       )
-                                       .toExternalForm()
-                       )
-               );
+       String source = path;
+
+       if (source == null || source.trim().isEmpty()) {
+           throw new IllegalArgumentException("Empty image path");
+       }
+
+       source = source.trim();
+
+       if (!(source.startsWith("http://")
+               || source.startsWith("https://"))) {
+
+           var resource = ExploreCard.class.getResource(source);
+
+           if (resource == null) {
+               throw new IllegalArgumentException(
+                       "Image resource not found: " + source);
+           }
+
+           source = resource.toExternalForm();
+       }
+
+       image = new ImageView(
+               new javafx.scene.image.Image(
+                       source,
+                       width,
+                       height,
+                       false,
+                       true,
+                       true
+               )
+       );
 
    } catch (Exception e) {
 
-       image =
-               new ImageView();
+       image = new ImageView();
    }
 
    image.setFitWidth(width);
-
    image.setFitHeight(height);
-
    image.setPreserveRatio(false);
 
    return image;
-  
+
 
   }
 

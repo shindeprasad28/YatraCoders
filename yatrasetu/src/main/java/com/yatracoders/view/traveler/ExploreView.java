@@ -1,6 +1,8 @@
 package com.yatracoders.view.traveler;
 
 import com.yatracoders.view.Login;
+import com.yatracoders.dao.TripDao;
+import com.yatracoders.model.Trip;
 import com.yatracoders.view.common.ExploreCard;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -21,9 +23,12 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.util.List;
+import java.util.ArrayList;
+
 public class ExploreView {
 
-
+private final TripDao tripDao = new TripDao();
 private Scene scene;
 
 private Runnable callBackScene;
@@ -153,171 +158,104 @@ public Scene getExploreViewScene(
 
 private VBox createExploreContent() {
 
-    VBox root =
-            new VBox(25);
+    VBox root = new VBox(25);
 
-    root.setPadding(
-            new Insets(
-                    5,
-                    10,
-                    40,
-                    10
-            )
-    );
-
+    root.setPadding(new Insets(5, 10, 40, 10));
     root.setFillWidth(true);
-
+    root.setMaxWidth(Double.MAX_VALUE);
     root.setMinHeight(1000);
+    root.setStyle("-fx-background-color:" + Sidebar.BG + ";");
 
-    root.setStyle(
-            "-fx-background-color:" +
-                    Sidebar.BG +
-                    ";"
-    );
+    HBox searchBox = new HBox(10);
+    searchBox.setAlignment(Pos.CENTER_LEFT);
 
-    HBox searchBox =
-            new HBox(10);
-
-    searchBox.setAlignment(
-            Pos.CENTER_LEFT
-    );
-
-    TextField search =
-            new TextField();
-
-    search.setPromptText(
-            "Search treks, tours, destinations..."
-    );
-
+    TextField search = new TextField();
+    search.setPromptText("Search treks, tours, destinations...");
     search.setPrefHeight(46);
-
     search.setPrefWidth(520);
+    search.setStyle(inputStyle());
 
-    search.setStyle(
-            inputStyle()
-    );
-
-    Button searchButton =
-            new Button(
-                    "Search"
-            );
-
+    Button searchButton = new Button("Search");
     searchButton.setPrefHeight(46);
-
     searchButton.setPrefWidth(105);
+    searchButton.setStyle(primarySearchButtonStyle());
 
-    searchButton.setStyle(
-            primarySearchButtonStyle()
-    );
+    HBox filters = new HBox(10);
+    filters.setAlignment(Pos.CENTER_LEFT);
 
-    searchButton.setOnAction(
-            e -> System.out.println(
-                    "Searching for: " +
-                            search.getText()
-                                    .trim()
-            )
-    );
+    Label all = chip("All");
+    Label treks = chip("Treks");
+    Label tours = chip("Tours");
+    Label camping = chip("Camping");
+    Label weekend = chip("Weekend");
+    Label monsoon = chip("Monsoon");
 
-    search.setOnAction(
-            e -> searchButton.fire()
-    );
+    filters.getChildren().addAll(all, treks, tours, camping, weekend, monsoon);
 
-    searchBox.getChildren().addAll(
-            search,
-            searchButton
-    );
+    Label heading = ExploreCard.label(
+            "Popular Adventures", 22, Sidebar.WHITE, true);
 
-    HBox filters =
-            new HBox(10);
-
-    filters.setAlignment(
-            Pos.CENTER_LEFT
-    );
-
-    filters.getChildren().addAll(
-            chip("All"),
-            chip("Treks"),
-            chip("Tours"),
-            chip("Camping"),
-            chip("Weekend"),
-            chip("Monsoon")
-    );
-
-    VBox featured =
-            featuredTrip();
-
-    Label heading =
-            ExploreCard.label(
-                    "Popular Adventures",
-                    22,
-                    Sidebar.WHITE,
-                    true
-            );
-
-    FlowPane cards =
-            new FlowPane();
-
+    FlowPane cards = new FlowPane();
     cards.setHgap(30);
-
     cards.setVgap(18);
-
     cards.setPrefWrapLength(900);
 
-    // =====================================================
-    // COMMON CARDS
-    // =====================================================
+    Runnable refresh = () -> {
+        String query = search.getText() == null
+                ? ""
+                : search.getText().trim().toLowerCase();
 
-    cards.getChildren().add(
-            createTripCard(
-                    "/assets/images/rajmachi.jpeg",
-                    "FEATURED TREK",
-                    "Rajmachi Night Trek",
-                    "Lonavala",
-                    "₹1,499",
-                    "2 Days",
-                    "Sahyadri Trails",
-                    "Organizer"
-            )
-    );
+        String activeType = getActiveFilter(
+                all, treks, tours, camping, weekend, monsoon);
 
-    cards.getChildren().add(
-            createTripCard(
-                    "/assets/images/harihar.jpeg",
-                    "TREK",
-                    "Harihar Fort Trek",
-                    "Nashik",
-                    "₹1,299",
-                    "1 Day",
-                    "Nashik Adventure",
-                    "Organizer"
-            )
-    );
+        cards.getChildren().clear();
 
-    cards.getChildren().add(
-            createTripCard(
-                    "/assets/images/konkan.jpeg",
-                    "CAMPING",
-                    "Konkan Coastal Camp",
-                    "Konkan",
-                    "₹2,199",
-                    "3 Days",
-                    "Konkan Explorers",
-                    "Organizer"
-            )
-    );
+        List<Trip> trips = tripDao.getPublishedTrips();
 
-    cards.getChildren().add(
-            createTripCard(
-                    "/assets/images/goa_image.jpeg",
-                    "TOUR",
-                    "Goa Beach",
-                    "Goa",
-                    "₹10,000",
-                    "10 Days",
-                    "Sky Venture",
-                    "Organizer"
-            )
-    );
+        for (Trip trip : trips) {
+            if (!matchesSearch(trip, query)
+                    || !matchesFilter(trip, activeType)) {
+                continue;
+            }
+
+            cards.getChildren().add(createTripCard(trip));
+        }
+
+        if (cards.getChildren().isEmpty()) {
+            Label empty = ExploreCard.label(
+                    trips.isEmpty()
+                            ? "No published trips are available yet."
+                            : "No trips match your search or filter.",
+                    14,
+                    Sidebar.MUTED,
+                    false);
+            empty.setPadding(new Insets(20, 0, 20, 0));
+            cards.getChildren().add(empty);
+        }
+    };
+
+    searchButton.setOnAction(e -> refresh.run());
+    search.setOnAction(e -> refresh.run());
+
+    Label[] filterLabels = {
+            all, treks, tours, camping, weekend, monsoon
+    };
+
+    for (Label filter : filterLabels) {
+        filter.setOnMouseClicked(e -> {
+            for (Label other : filterLabels) {
+                setFilterActive(other, false);
+            }
+            setFilterActive(filter, true);
+            refresh.run();
+        });
+    }
+
+    setFilterActive(all, true);
+
+    VBox featured = createDynamicFeaturedTrip();
+
+    searchBox.getChildren().addAll(search, searchButton);
 
     root.getChildren().addAll(
             searchBox,
@@ -327,48 +265,237 @@ private VBox createExploreContent() {
             cards
     );
 
+    refresh.run();
+
     return root;
+}
+
+private VBox createDynamicFeaturedTrip() {
+
+    List<Trip> trips = tripDao.getPublishedTrips();
+
+    if (trips.isEmpty()) {
+        VBox empty = new VBox();
+        empty.setPrefHeight(140);
+        empty.setAlignment(Pos.CENTER_LEFT);
+        empty.setPadding(new Insets(25));
+        empty.setStyle(
+                "-fx-background-color:" + Sidebar.CARD + ";" +
+                "-fx-border-color:" + Sidebar.BORDER + ";" +
+                "-fx-border-radius:18;" +
+                "-fx-background-radius:18;"
+        );
+        empty.getChildren().add(
+                ExploreCard.label(
+                        "Publish a trip to feature it here.",
+                        14,
+                        Sidebar.MUTED,
+                        false
+                )
+        );
+        return empty;
+    }
+
+    return featuredTrip(trips.get(0));
+}
+
+private VBox featuredTrip(Trip trip) {
+
+    VBox box = new VBox();
+    box.setPrefHeight(260);
+
+    String imagePath = firstImage(trip);
+
+    ImageView image = ExploreCard.loadImage(
+            imagePath, 1000, 260);
+
+    StackPane imagePane = new StackPane();
+    imagePane.setPrefHeight(260);
+
+    image.fitWidthProperty().bind(imagePane.widthProperty());
+    image.fitHeightProperty().bind(imagePane.heightProperty());
+
+    Region overlay = new Region();
+    overlay.setStyle("-fx-background-color:rgba(0,0,0,0.48);");
+    overlay.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
+
+    VBox text = new VBox(9);
+    text.setPadding(new Insets(28));
+    text.setAlignment(Pos.BOTTOM_LEFT);
+
+    Label tag = ExploreCard.label(
+            safe(trip.getTripType(), "ADVENTURE").toUpperCase(),
+            11, Sidebar.GREEN, true);
+
+    Label title = ExploreCard.label(
+            safe(trip.getTripName(), "Trip"),
+            29, Sidebar.WHITE, true);
+
+    Label desc = ExploreCard.label(
+            safe(trip.getDescription(),
+                    "Adventure experience provided by the organizer."),
+            13, Sidebar.TEXT, false);
+    desc.setWrapText(true);
+
+    Button button = ExploreCard.createPrimaryButton(
+            "View Adventure  →");
+
+    button.setOnAction(e -> openTripDetails(trip));
+
+    text.getChildren().addAll(tag, title, desc, button);
+
+    imagePane.getChildren().addAll(image, overlay, text);
+    StackPane.setAlignment(text, Pos.BOTTOM_LEFT);
+
+    box.getChildren().add(imagePane);
+
+    box.setStyle(
+            "-fx-background-color:" + Sidebar.CARD + ";" +
+            "-fx-border-color:" + Sidebar.BORDER + ";" +
+            "-fx-border-radius:18;" +
+            "-fx-background-radius:18;"
+    );
+
+    return box;
 }
 
 // =========================================================
 // COMMON TRIP CARD
 // =========================================================
 
-private VBox createTripCard(
-        String imagePath,
-        String badge,
-        String name,
-        String location,
-        String price,
-        String duration,
-        String organizerName,
-        String organizerType
-) {
+private VBox createTripCard(Trip trip) {
 
     return ExploreCard.createCard(
-            imagePath,
-            badge,
-            name,
-            location,
-            price,
-            duration,
+            validTripImages(trip),
+            safe(trip.getTripType(), "ADVENTURE").toUpperCase(),
+            safe(trip.getTripName(), "Untitled Trip"),
+            safe(trip.getLocation(), "Location not specified"),
+            formatPrice(trip.getPrice()),
+            safe(trip.getDuration(), "Duration not specified"),
             "View Details",
-            () -> openTripDetails(
-                    imagePath,
-                    name,
-                    location,
-                    price,
-                    duration,
-                    organizerName,
-                    organizerType
-            ),
+            () -> openTripDetails(trip),
             "View Profile",
-            () -> openOrganizerProfile(
-                    organizerName,
-                    organizerType,
-                    name
-            )
+            () -> openOrganizerProfile(trip)
     );
+}
+
+private List<String> validTripImages(Trip trip) {
+
+    List<String> images = new ArrayList<>();
+
+    if (trip != null && trip.getImageUrls() != null) {
+        for (String url : trip.getImageUrls()) {
+            if (url != null && !url.trim().isEmpty()) {
+                images.add(url.trim());
+            }
+        }
+    }
+
+    return images;
+}
+
+private String firstImage(Trip trip) {
+
+    if (trip != null
+            && trip.getImageUrls() != null
+            && !trip.getImageUrls().isEmpty()) {
+
+        for (String url : trip.getImageUrls()) {
+            if (url != null && !url.trim().isEmpty()) {
+                return url.trim();
+            }
+        }
+    }
+
+    return "/assets/images/rajmachi.jpeg";
+}
+
+private boolean matchesSearch(Trip trip, String query) {
+
+    if (query == null || query.isEmpty()) {
+        return true;
+    }
+
+    String searchable =
+            safe(trip.getTripName(), "") + " " +
+            safe(trip.getLocation(), "") + " " +
+            safe(trip.getTripType(), "") + " " +
+            safe(trip.getDescription(), "") + " " +
+            safe(trip.getOrganizerName(), "");
+
+    return searchable.toLowerCase().contains(query);
+}
+
+private boolean matchesFilter(Trip trip, String filter) {
+
+    if ("All".equals(filter)) {
+        return true;
+    }
+
+    String type = safe(trip.getTripType(), "").toLowerCase();
+
+    switch (filter) {
+        case "Treks":
+            return type.contains("trek");
+        case "Tours":
+            return type.contains("tour");
+        case "Camping":
+            return type.contains("camp");
+        case "Weekend":
+            return safe(trip.getDuration(), "")
+                    .toLowerCase()
+                    .contains("2")
+                    || safe(trip.getDuration(), "")
+                    .toLowerCase()
+                    .contains("3");
+        case "Monsoon":
+            return type.contains("monsoon")
+                    || safe(trip.getDescription(), "")
+                    .toLowerCase()
+                    .contains("monsoon");
+        default:
+            return true;
+    }
+}
+
+private String getActiveFilter(Label... labels) {
+
+    for (Label label : labels) {
+        if (label.getStyle().contains("background-color:#163B27")) {
+            return label.getText();
+        }
+    }
+
+    return "All";
+}
+
+private void setFilterActive(Label label, boolean active) {
+
+    label.setStyle(
+            active
+                    ? "-fx-background-color:#163B27;" +
+                      "-fx-border-color:#39E86A;" +
+                      "-fx-border-radius:20;" +
+                      "-fx-background-radius:20;" +
+                      "-fx-cursor:hand;" +
+                      "-fx-text-fill:" + Sidebar.WHITE + ";"
+                    : "-fx-background-color:#0B241B;" +
+                      "-fx-border-color:#164B38;" +
+                      "-fx-border-radius:20;" +
+                      "-fx-background-radius:20;" +
+                      "-fx-cursor:hand;" +
+                      "-fx-text-fill:" + Sidebar.TEXT + ";"
+    );
+}
+
+private String formatPrice(double price) {
+    return String.format(java.util.Locale.US, "₹%,.2f", price);
+}
+
+private String safe(String value, String fallback) {
+    return value == null || value.trim().isEmpty()
+            ? fallback
+            : value.trim();
 }
 
 // =========================================================
@@ -411,197 +538,43 @@ private Label chip(
 }
 
 // =========================================================
-// FEATURED TRIP
-// =========================================================
-
-private VBox featuredTrip() {
-
-    VBox box =
-            new VBox();
-
-    box.setPrefHeight(260);
-
-    ImageView image =
-            ExploreCard.loadImage(
-                    "/assets/images/rajmachi.jpeg",
-                    1000,
-                    260
-            );
-
-    StackPane imagePane =
-            new StackPane();
-
-    imagePane.setPrefHeight(260);
-
-    image.fitWidthProperty().bind(
-            imagePane.widthProperty()
-    );
-
-    image.fitHeightProperty().bind(
-            imagePane.heightProperty()
-    );
-
-    Region overlay =
-            new Region();
-
-    overlay.setStyle(
-            "-fx-background-color:rgba(0,0,0,0.48);"
-    );
-
-    overlay.setMaxSize(
-            Double.MAX_VALUE,
-            Double.MAX_VALUE
-    );
-
-    VBox text =
-            new VBox(9);
-
-    text.setPadding(
-            new Insets(28)
-    );
-
-    text.setAlignment(
-            Pos.BOTTOM_LEFT
-    );
-
-    Label tag =
-            ExploreCard.label(
-                    "FEATURED ADVENTURE",
-                    11,
-                    Sidebar.GREEN,
-                    true
-            );
-
-    Label title =
-            ExploreCard.label(
-                    "Rajmachi Night Trek",
-                    29,
-                    Sidebar.WHITE,
-                    true
-            );
-
-    Label desc =
-            ExploreCard.label(
-                    "A misty night adventure through the Sahyadri ranges.",
-                    13,
-                    Sidebar.TEXT,
-                    false
-            );
-
-    Button button =
-            ExploreCard.createPrimaryButton(
-                    "View Adventure  →"
-            );
-
-    button.setOnAction(
-            e -> openTripDetails(
-                    "/assets/images/rajmachi.jpeg",
-                    "Rajmachi Night Trek",
-                    "Lonavala",
-                    "₹1,499",
-                    "2 Days",
-                    "Sahyadri Trails",
-                    "Organizer"
-            )
-    );
-
-    text.getChildren().addAll(
-            tag,
-            title,
-            desc,
-            button
-    );
-
-    imagePane.getChildren().addAll(
-            image,
-            overlay,
-            text
-    );
-
-    StackPane.setAlignment(
-            text,
-            Pos.BOTTOM_LEFT
-    );
-
-    box.getChildren().add(
-            imagePane
-    );
-
-    box.setStyle(
-            "-fx-background-color:" +
-                    Sidebar.CARD +
-                    ";" +
-                    "-fx-border-color:" +
-                    Sidebar.BORDER +
-                    ";" +
-                    "-fx-border-radius:18;" +
-                    "-fx-background-radius:18;"
-    );
-
-    return box;
-}
-
-// =========================================================
 // OPEN TRIP DETAILS
 // =========================================================
 
-private void openTripDetails(
-        String imagePath,
-        String tripName,
-        String location,
-        String price,
-        String duration,
-        String organizerName,
-        String organizerType
-) {
+private void openTripDetails(Trip trip) {
 
-    if (Login.homeStage == null) {
+    if (Login.homeStage == null || trip == null) {
         return;
     }
 
     Login.homeStage.setScene(
             new TripDetailsView()
                     .getTripDetailsViewScene(
-                            imagePath,
-                            tripName,
-                            location,
-                            price,
-                            duration,
-                            organizerName,
-                            organizerType,
-                            () -> Login.homeStage.setScene(
-                                    scene
-                            )
+                            trip,
+                            () -> Login.homeStage.setScene(scene)
                     )
     );
 }
 
-// =========================================================
-// OPEN ORGANIZER PROFILE
-// =========================================================
+private void openOrganizerProfile(Trip trip) {
 
-private void openOrganizerProfile(
-        String organizerName,
-        String organizerType,
-        String tripName
-) {
-
-    if (Login.homeStage == null) {
+    if (Login.homeStage == null || trip == null) {
         return;
     }
 
-    TravelerPublicProfileView profileView =
-            new TravelerPublicProfileView(
-                    organizerName,
-                    organizerType,
-                    tripName,
-                    () -> Login.homeStage.setScene(
-                            scene
-                    )
-            );
-
     Login.homeStage.setScene(
-            profileView.getScene()
+            new OrganizerProfileView(
+                    trip.getOrganizerUid(),
+                    trip.getOrganizerName(),
+                    "Organizer",
+                    safe(trip.getTripType(), "Travel Organizer"),
+                    safe(trip.getLocation(), "Not specified"),
+                    safe(trip.getDescription(),
+                            "No organizer description available."),
+                    "Trip organizer • " +
+                            safe(trip.getDifficulty(), "Adventure experiences"),
+                    () -> Login.homeStage.setScene(scene)
+            ).getOrganizerProfileViewScene()
     );
 }
 
