@@ -1,8 +1,18 @@
 package com.yatracoders.view;
 
-import com.yatracoders.config.DemoAuthStore;
-import com.yatracoders.config.DemoAuthStore.Role;
-import com.yatracoders.view.common.Sidebar;
+import com.yatracoders.config.FirebaseAuthService;
+
+import com.yatracoders.controller.TravelerController;
+import com.yatracoders.controller.OrganizerController;
+import com.yatracoders.controller.PartnerController;
+import com.yatracoders.controller.BrandController;
+
+import com.yatracoders.model.UserRole;
+import com.yatracoders.model.Traveler;
+import com.yatracoders.model.Organizer;
+import com.yatracoders.model.Partner;
+import com.yatracoders.model.Brand;
+
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -29,6 +39,19 @@ public class SignupView {
     private static final String ORANGE = "#FF841D";
     private static final String WHITE = "#F5F4EE";
     private static final String MUTED = "#8FA39A";
+    private final FirebaseAuthService authService = new FirebaseAuthService();
+
+private final TravelerController travelerController =
+        new TravelerController();
+
+private final OrganizerController organizerController =
+        new OrganizerController();
+
+private final PartnerController partnerController =
+        new PartnerController();
+
+private final BrandController brandController =
+        new BrandController();
 
     private Scene scene;
 
@@ -96,13 +119,13 @@ public class SignupView {
         cards.setVgap(16);
         cards.setPadding(new Insets(12, 0, 22, 0));
 
-        addRoleCard(cards, 0, 0, Role.TRAVELER, "Traveler", "Explore • Connect • Travel",
+        addRoleCard(cards, 0, 0, UserRole.TRAVELER, "Traveler", "Explore • Connect • Travel",
                 "Discover trips, join communities, chat with people and manage your complete journey.", "✦", "Instant activation after OTP");
-        addRoleCard(cards, 1, 0, Role.ORGANIZER, "Organizer", "Create • Manage • Grow",
+        addRoleCard(cards, 1, 0, UserRole.ORGANIZER, "Organizer", "Create • Manage • Grow",
                 "Publish trips, manage bookings, handle custom requests and build your travel business.", "◈", "Admin verification required");
-        addRoleCard(cards, 0, 1, Role.PARTNER, "Partner", "Services • Leads • Business",
+        addRoleCard(cards, 0, 1, UserRole.PARTNER, "Partner", "Services • Leads • Business",
                 "Offer travel services and collaborate with organizers and travelers across YatraSetu.", "◇", "Admin verification required");
-        addRoleCard(cards, 1, 1, Role.BRAND, "Brand", "Products • Campaigns • Reach",
+        addRoleCard(cards, 1, 1, UserRole.BRAND, "Brand", "Products • Campaigns • Reach",
                 "Connect your brand with the travel ecosystem through products, campaigns and partnerships.", "◆", "Admin verification required");
 
         ColumnConstraints c1 = new ColumnConstraints();
@@ -136,7 +159,7 @@ public class SignupView {
         return scene;
     }
 
-    private void addRoleCard(GridPane grid, int col, int row, Role role, String title,
+    private void addRoleCard(GridPane grid, int col, int row, UserRole role, String title,
                               String kicker, String description, String icon, String status) {
         VBox card = new VBox(0);
         card.setMinHeight(255);
@@ -212,7 +235,7 @@ public class SignupView {
         grid.add(card, col, row);
     }
 
-    public Scene getRoleSignupScene(Role role) {
+    public Scene getRoleSignupScene(UserRole role) {
         BorderPane root = baseRoot();
 
         VBox page = new VBox(0);
@@ -285,7 +308,7 @@ public class SignupView {
         Map<String, TextInputControl> inputs = new LinkedHashMap<>();
         VBox fields = new VBox(0);
 
-        if (role == Role.TRAVELER) {
+        if (role == UserRole.TRAVELER) {
             section(fields, "PERSONAL INFORMATION");
             addTextField(fields, inputs, "fullName", "Full name", "e.g. Aniket Birajdar");
             twoFields(fields, inputs,
@@ -294,7 +317,7 @@ public class SignupView {
             twoFields(fields, inputs,
                     "location", "Current location", "City, State",
                     "bio", "Travel style", "Trekker, explorer, backpacker...");
-        } else if (role == Role.ORGANIZER) {
+        } else if (role == UserRole.ORGANIZER) {
             section(fields, "ORGANIZATION INFORMATION");
             addTextField(fields, inputs, "organizationName", "Organization name", "Your travel company / group name");
             twoFields(fields, inputs,
@@ -312,7 +335,7 @@ public class SignupView {
             addTextArea(fields, inputs, "bio", "About organization", "Tell travelers about your experience, services and style.");
         } else {
             section(fields, "BUSINESS INFORMATION");
-            addTextField(fields, inputs, "businessName", role == Role.BRAND ? "Brand name" : "Business name", "Enter your business name");
+            addTextField(fields, inputs, "businessName", role == UserRole.BRAND ? "Brand name" : "Business name", "Enter your business name");
             twoFields(fields, inputs,
                     "contactName", "Contact person", "Full name",
                     "email", "Business email", "business@example.com");
@@ -353,14 +376,16 @@ public class SignupView {
         status.setPadding(new Insets(8, 0, 8, 0));
 
         Button create = primaryButton(
-                role == Role.TRAVELER ? "Create Traveler Account" : "Submit for Verification"
+
+            
+            role == UserRole.TRAVELER ? "Create Traveler Account" : "Submit for Verification"
         );
         create.setPrefHeight(48);
         create.setMaxWidth(Double.MAX_VALUE);
         create.setOnAction(e -> handleSignup(role, inputs, password, confirm, terms, status));
 
         Label bottomInfo = text(
-                role == Role.TRAVELER
+                role == UserRole.TRAVELER
                         ? "You will verify your email/phone with an OTP before the account becomes active."
                         : "Your registration will remain pending until a YatraSetu Admin verifies your account.",
                 10, MUTED, false
@@ -382,109 +407,273 @@ public class SignupView {
         return scene;
     }
 
-    private void handleSignup(Role role, Map<String, TextInputControl> inputs,
-                              PasswordField password, PasswordField confirm,
-                              CheckBox terms, Label status) {
-        String email = value(inputs, "email");
-        String pass = password.getText();
-        String confirmPass = confirm.getText();
-        String displayName = displayName(role, inputs);
+    private void handleSignup(
+        UserRole role,
+        Map<String, TextInputControl> inputs,
+        PasswordField password,
+        PasswordField confirm,
+        CheckBox terms,
+        Label status
+) {
 
-        if (displayName.isEmpty()) {
-            setStatus(status, "Please complete the required name field.", false);
-            return;
-        }
-        if (email.isEmpty() || !isValidEmail(email)) {
-            setStatus(status, "Please enter a valid email address.", false);
-            return;
-        }
-        if (pass.length() < 6) {
-            setStatus(status, "Password must contain at least 6 characters.", false);
-            return;
-        }
-        if (!pass.equals(confirmPass)) {
-            setStatus(status, "Passwords do not match.", false);
-            return;
-        }
-        if (!terms.isSelected()) {
-            setStatus(status, "Please accept the Terms of Service and Privacy Policy.", false);
-            return;
-        }
-        if (DemoAuthStore.findByEmail(email) != null) {
-            setStatus(status, "An account already exists with this email.", false);
+    String email = value(inputs, "email");
+    String pass = password.getText();
+    String confirmPass = confirm.getText();
+    String displayName = displayName(role, inputs);
+
+    if (displayName.isEmpty()) {
+        setStatus(status,
+                "Please complete the required name field.",
+                false);
+        return;
+    }
+
+    if (email.isEmpty() || !isValidEmail(email)) {
+        setStatus(status,
+                "Please enter a valid email address.",
+                false);
+        return;
+    }
+
+    if (pass.length() < 6) {
+        setStatus(status,
+                "Password must contain at least 6 characters.",
+                false);
+        return;
+    }
+
+    if (!pass.equals(confirmPass)) {
+        setStatus(status,
+                "Passwords do not match.",
+                false);
+        return;
+    }
+
+    if (!terms.isSelected()) {
+        setStatus(status,
+                "Please accept the Terms of Service and Privacy Policy.",
+                false);
+        return;
+    }
+
+    try {
+
+        // Firebase Authentication duplicate check
+        if (authService.userExists(email)) {
+            setStatus(status,
+                    "An account already exists with this email.",
+                    false);
             return;
         }
 
-        if (role == Role.TRAVELER) {
-            handleTravelerSignup(inputs, email, pass, displayName, status);
-            return;
-        }
-
-        DemoAuthStore.User user = DemoAuthStore.register(email, pass, role, displayName, false);
-        if (user == null) {
-            setStatus(status, "We could not create your account. Please try again.", false);
-            return;
-        }
-        copyProfile(inputs, user);
-
-        showInfo(
-                "Registration submitted",
-                roleTitle(role) + " account created successfully.\n\n" +
-                "Your application is now PENDING ADMIN VERIFICATION.\n\n" +
-                "After approval, you can sign in with the email and password you created."
+        // Create Firebase Auth account
+        String uid = authService.createUser(
+                email,
+                pass,
+                displayName
         );
+
+        boolean saved = false;
+
+        switch (role) {
+
+            case TRAVELER:
+                saved = registerTraveler(
+                        uid,
+                        inputs,
+                        email
+                );
+                break;
+
+            case ORGANIZER:
+                saved = registerOrganizer(
+                        uid,
+                        inputs,
+                        email
+                );
+                break;
+
+            case PARTNER:
+                saved = registerPartner(
+                        uid,
+                        inputs,
+                        email
+                );
+                break;
+
+            case BRAND:
+                saved = registerBrand(
+                        uid,
+                        inputs,
+                        email
+                );
+                break;
+
+            default:
+                setStatus(status,
+                        "Invalid account type.",
+                        false);
+                return;
+        }
+
+        // If Firestore save failed, delete Firebase Auth user
+        if (!saved) {
+
+            authService.deleteUser(uid);
+
+            setStatus(status,
+                    "Account could not be saved. Please try again.",
+                    false);
+            return;
+        }
+
+        if (role == UserRole.TRAVELER) {
+
+            showInfo(
+                    "Account created",
+                    "Your Traveler account has been created successfully."
+            );
+
+        } else {
+
+            showInfo(
+                    "Registration submitted",
+                    roleTitle(role)
+                            + " account created successfully.\n\n"
+                            + "Your application is now PENDING ADMIN VERIFICATION.\n\n"
+                            + "You can sign in after Admin approval."
+            );
+        }
+
         Login.showLoginScene();
-    }
 
-    private void handleTravelerSignup(Map<String, TextInputControl> inputs, String email,
-                                       String password, String displayName, Label status) {
-        String otp = askForDemoOtp();
-        if (otp == null) {
-            setStatus(status, "OTP verification cancelled.", false);
-            return;
-        }
-        if (!"123456".equals(otp.trim())) {
-            setStatus(status, "Invalid OTP. Please enter the 6-digit verification code.", false);
-            return;
-        }
+    } catch (Exception e) {
 
-        DemoAuthStore.User user = DemoAuthStore.register(email, password, Role.TRAVELER, displayName, true);
-        if (user == null) {
-            setStatus(status, "We could not create your traveler account.", false);
-            return;
-        }
-        copyProfile(inputs, user);
+        e.printStackTrace();
 
-        showInfo(
-                "Account verified",
-                "Your Traveler account is active.\n\nOTP verification was successful.\nYou can now sign in to YatraSetu."
+        setStatus(
+                status,
+                "Registration failed: " + e.getMessage(),
+                false
         );
-        Login.showLoginScene();
     }
+}
 
-    private String askForDemoOtp() {
-        Dialog<String> dialog = new Dialog<>();
-        dialog.setTitle("Verify your account");
-        dialog.setHeaderText("Enter the verification code sent to you");
+private boolean registerTraveler(
+        String uid,
+        Map<String, TextInputControl> inputs,
+        String email
+) {
 
-        ButtonType verify = new ButtonType("Verify & Continue", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(verify, ButtonType.CANCEL);
+    Traveler traveler = new Traveler();
 
-        VBox box = new VBox(10);
-        box.setPadding(new Insets(20));
-        box.getChildren().addAll(
-                text("OTP verification is enabled for Traveler accounts.", 11, MUTED, false),
-                text("Demo verification code: 123456", 13, ORANGE, true)
-        );
-        TextField otp = new TextField();
-        otp.setPromptText("6-digit verification code");
-        otp.setPrefHeight(44);
-        otp.setStyle(inputStyle());
-        box.getChildren().add(otp);
-        dialog.getDialogPane().setContent(box);
-        dialog.setResultConverter(button -> button == verify ? otp.getText().trim() : null);
-        return dialog.showAndWait().orElse(null);
-    }
+    traveler.setUid(uid);
+    traveler.setFullName(value(inputs, "fullName"));
+    traveler.setEmail(email);
+    traveler.setPhone(value(inputs, "phone"));
+    traveler.setLocation(value(inputs, "location"));
+    traveler.setBio(value(inputs, "bio"));
+
+    traveler.setEmailVerified(false);
+    traveler.setPhoneVerified(false);
+
+    return travelerController.register(traveler);
+}
+private boolean registerOrganizer(
+        String uid,
+        Map<String, TextInputControl> inputs,
+        String email
+) {
+
+    Organizer organizer = new Organizer();
+
+    organizer.setUid(uid);
+    organizer.setOrganizationName(
+            value(inputs, "organizationName")
+    );
+
+    organizer.setOwnerName(
+            value(inputs, "ownerName")
+    );
+
+    organizer.setEmail(email);
+    organizer.setPhone(value(inputs, "phone"));
+    organizer.setLocation(value(inputs, "location"));
+
+    organizer.setOrganizationType(
+            value(inputs, "organizationType")
+    );
+
+    organizer.setSpecialization(
+            value(inputs, "specialization")
+    );
+
+    organizer.setExperience(
+            value(inputs, "experience")
+    );
+
+    organizer.setRegistrationNumber(
+            value(inputs, "registrationNumber")
+    );
+
+    organizer.setBio(value(inputs, "bio"));
+
+    return organizerController.register(organizer);
+} private boolean registerPartner(
+        String uid,
+        Map<String, TextInputControl> inputs,
+        String email
+) {
+
+    Partner partner = new Partner();
+
+    partner.setUid(uid);
+    partner.setBusinessName(
+            value(inputs, "businessName")
+    );
+
+    partner.setContactName(
+            value(inputs, "contactName")
+    );
+
+    partner.setEmail(email);
+    partner.setPhone(value(inputs, "phone"));
+    partner.setLocation(value(inputs, "location"));
+
+    partner.setDescription(
+            value(inputs, "description")
+    );
+
+    return partnerController.register(partner);
+} private boolean registerBrand(
+        String uid,
+        Map<String, TextInputControl> inputs,
+        String email
+) {
+
+    Brand brand = new Brand();
+
+    brand.setUid(uid);
+    brand.setBusinessName(
+            value(inputs, "businessName")
+    );
+
+    brand.setContactName(
+            value(inputs, "contactName")
+    );
+
+    brand.setEmail(email);
+    brand.setPhone(value(inputs, "phone"));
+    brand.setLocation(value(inputs, "location"));
+
+    brand.setDescription(
+            value(inputs, "description")
+    );
+
+    return brandController.register(brand);
+}
+
+
 
     private void twoFields(VBox parent, Map<String, TextInputControl> inputs,
                            String key1, String title1, String prompt1,
@@ -545,21 +734,15 @@ public class SignupView {
         return input == null ? "" : input.getText().trim();
     }
 
-    private void copyProfile(Map<String, TextInputControl> inputs, DemoAuthStore.User user) {
-        for (Map.Entry<String, TextInputControl> e : inputs.entrySet()) {
-            if (!"password".equals(e.getKey()) && !"confirmPassword".equals(e.getKey())) {
-                user.getProfile().put(e.getKey(), e.getValue().getText().trim());
-            }
-        }
-    }
 
-    private String displayName(Role role, Map<String, TextInputControl> inputs) {
-        if (role == Role.TRAVELER) return value(inputs, "fullName");
-        if (role == Role.ORGANIZER) return value(inputs, "organizationName");
+
+    private String displayName(UserRole  role, Map<String, TextInputControl> inputs) {
+        if (role == UserRole .TRAVELER) return value(inputs, "fullName");
+        if (role == UserRole .ORGANIZER) return value(inputs, "organizationName");
         return value(inputs, "businessName");
     }
 
-    private String roleTitle(Role role) {
+    private String roleTitle(UserRole  role) {
         switch (role) {
             case TRAVELER: return "Traveler";
             case ORGANIZER: return "Organizer";
@@ -569,7 +752,7 @@ public class SignupView {
         }
     }
 
-    private String roleSubtitle(Role role) {
+    private String roleSubtitle(UserRole  role) {
         switch (role) {
             case TRAVELER: return "Create your personal travel account and start exploring.";
             case ORGANIZER: return "Register your travel organization and grow your business on YatraSetu.";
@@ -579,7 +762,7 @@ public class SignupView {
         }
     }
 
-    private String roleSymbol(Role role) {
+    private String roleSymbol(UserRole  role) {
         switch (role) {
             case TRAVELER: return "✦";
             case ORGANIZER: return "◈";

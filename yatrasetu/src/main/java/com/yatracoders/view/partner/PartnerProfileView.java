@@ -1,7 +1,11 @@
 package com.yatracoders.view.partner;
 
 import com.yatracoders.view.Login;
-import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.controller.PartnerController;
+import com.yatracoders.controller.TravelerController;
+import com.yatracoders.model.Partner;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.UserRole;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -181,118 +185,192 @@ public Scene getPartnerProfileViewScene(
 
 // =========================================================
 // SYNC FROM CURRENT USER
-// Exact keys from SignupView Partner registration
 // =========================================================
-
 private void syncFromCurrentUser() {
 
-    DemoAuthStore.User user =
+    LoggedInUser currentUser =
             Login.getCurrentUser();
 
-    if (user == null
-            || user.getRole() != DemoAuthStore.Role.PARTNER) {
-
+    if (currentUser == null) {
         return;
     }
 
-    businessName =
-            DemoAuthStore.profileValue(
-                    user,
-                    "businessName",
-                    user.getDisplayName()
+    PartnerController partnerController =
+            new PartnerController();
+
+    Partner partner =
+            partnerController.getPartner(
+                    currentUser.getUid()
             );
 
-    contactName =
-            DemoAuthStore.profileValue(
-                    user,
-                    "contactName",
-                    ""
-            );
+    if (partner == null) {
+        return;
+    }
 
-    email =
-            DemoAuthStore.profileValue(
-                    user,
-                    "email",
-                    user.getEmail()
-            );
+    // =====================================================
+    // PARTNER PROFILE DATA
+    // =====================================================
 
-    phone =
-            DemoAuthStore.profileValue(
-                    user,
-                    "phone",
-                    ""
-            );
+    if (partner.getBusinessName() != null
+            && !partner.getBusinessName()
+                    .trim()
+                    .isEmpty()) {
 
-    location =
-            DemoAuthStore.profileValue(
-                    user,
-                    "location",
-                    ""
-            );
+        businessName =
+                partner.getBusinessName().trim();
+    }
 
-    description =
-            DemoAuthStore.profileValue(
-                    user,
-                    "description",
-                    ""
-            );
+    if (partner.getContactName() != null
+            && !partner.getContactName()
+                    .trim()
+                    .isEmpty()) {
+
+        contactName =
+                partner.getContactName().trim();
+    }
+
+    if (partner.getEmail() != null
+            && !partner.getEmail()
+                    .trim()
+                    .isEmpty()) {
+
+        email =
+                partner.getEmail().trim();
+    }
+
+    if (partner.getPhone() != null
+            && !partner.getPhone()
+                    .trim()
+                    .isEmpty()) {
+
+        phone =
+                partner.getPhone().trim();
+    }
+
+    if (partner.getLocation() != null
+            && !partner.getLocation()
+                    .trim()
+                    .isEmpty()) {
+
+        location =
+                partner.getLocation().trim();
+    }
+
+    if (partner.getDescription() != null
+            && !partner.getDescription()
+                    .trim()
+                    .isEmpty()) {
+
+        description =
+                partner.getDescription().trim();
+    }
 }
 
-// =========================================================
-// SYNC TO CURRENT USER
-// Exact keys from SignupView Partner registration
-// =========================================================
+
 
 private void syncToCurrentUser() {
 
-    DemoAuthStore.User user =
+    LoggedInUser currentUser =
             Login.getCurrentUser();
 
-    if (user == null
-            || user.getRole() != DemoAuthStore.Role.PARTNER) {
-
+    if (currentUser == null) {
         return;
     }
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "businessName",
+    PartnerController partnerController =
+            new PartnerController();
+
+    // =====================================================
+    // GET EXISTING PARTNER
+    // =====================================================
+
+    Partner partner =
+            partnerController.getPartner(
+                    currentUser.getUid()
+            );
+
+    if (partner == null) {
+        return;
+    }
+
+    // =====================================================
+    // UPDATE ONLY PARTNER PROFILE FIELDS
+    // =====================================================
+
+    partner.setBusinessName(
             businessName
     );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "contactName",
+    partner.setContactName(
             contactName
     );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "email",
+    partner.setEmail(
             email
     );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "phone",
+    partner.setPhone(
             phone
     );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "location",
+    partner.setLocation(
             location
     );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "description",
+    partner.setDescription(
             description
     );
 
-    user.setDisplayName(
-            businessName
-    );
+
+
+    // =====================================================
+    // KEEP ADMIN / SYSTEM FIELDS SAFE
+    // =====================================================
+
+    /*
+     * हे fields बदलायचे नाहीत:
+     *
+     * uid
+     * role
+     * status
+     * verifiedByAdmin
+     * createdAt
+     *
+     * त्यामुळे Admin verification सुरक्षित राहील.
+     */
+
+    // =====================================================
+    // UPDATE FIRESTORE
+    // =====================================================
+
+    boolean updated =
+            partnerController.update(
+                    partner
+            );
+
+    if (!updated) {
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.ERROR
+                );
+
+        alert.setTitle(
+                "Update Failed"
+        );
+
+        alert.setHeaderText(
+                null
+        );
+
+        alert.setContentText(
+                "Unable to update partner profile."
+        );
+
+        alert.showAndWait();
+
+        return;
+    }
 }
 
 // =========================================================

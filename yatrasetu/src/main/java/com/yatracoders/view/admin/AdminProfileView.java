@@ -1,6 +1,9 @@
 package com.yatracoders.view.admin;
 
-import com.yatracoders.config.DemoAuthStore;
+import com.google.cloud.firestore.DocumentSnapshot;
+import com.google.cloud.firestore.Firestore;
+import com.yatracoders.config.FirebaseConfig;
+import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -15,6 +18,8 @@ import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 
 public class AdminProfileView {
 
@@ -22,29 +27,25 @@ public class AdminProfileView {
 private Scene scene;
 private Runnable callbackScene;
 
+private final Firestore db;
+
 // =========================================================
 // ADMIN PROFILE DATA
 // =========================================================
 
-private static String adminName =
-        "Platform Administrator";
-
-private static String email =
-        "";
-
-private static String phone =
-        "";
-
-private static String location =
-        "";
-
-private static String adminId =
-        "YS-ADMIN-001";
-
-private static String description =
-        "";
+private String adminName = "Platform Administrator";
+private String email = "";
+private String phone = "";
+private String location = "";
+private String adminId = "";
+private String description = "";
 
 private static Image profileImage;
+
+public AdminProfileView() {
+
+    this.db = FirebaseConfig.getFirebaseStore();
+}
 
 public static Image getProfileImage() {
     return profileImage;
@@ -88,6 +89,9 @@ public Scene getAdminProfileViewScene(
 
     this.callbackScene =
             callBackScene;
+
+    // Firebase मधून actual admin data load
+    syncFromCurrentUser();
 
     Sidebar.SceneHolder sceneHolder =
             new Sidebar.SceneHolder();
@@ -178,113 +182,272 @@ public Scene getAdminProfileViewScene(
 }
 
 // =========================================================
-// SYNC FROM CURRENT ADMIN
+// SYNC FROM FIREBASE
 // =========================================================
 
 private void syncFromCurrentUser() {
 
-    DemoAuthStore.User user =
+    LoggedInUser user =
             Login.getCurrentUser();
 
     if (user == null) {
         return;
     }
 
-    adminName =
-            DemoAuthStore.profileValue(
-                    user,
-                    "adminName",
-                    user.getDisplayName()
-            );
+    try {
 
-    email =
-            DemoAuthStore.profileValue(
-                    user,
-                    "email",
-                    user.getEmail()
-            );
+        DocumentSnapshot document =
+                db.collection("admins")
+                        .document(user.getUid())
+                        .get()
+                        .get();
 
-    phone =
-            DemoAuthStore.profileValue(
-                    user,
-                    "phone",
-                    ""
-            );
+        if (!document.exists()) {
 
-    location =
-            DemoAuthStore.profileValue(
-                    user,
-                    "location",
-                    ""
-            );
+            adminName =
+                    getValue(
+                            user.getDisplayName(),
+                            "Platform Administrator"
+                    );
 
-    adminId =
-            DemoAuthStore.profileValue(
-                    user,
-                    "adminId",
-                    "YS-ADMIN-001"
-            );
+            email =
+                    getValue(
+                            user.getEmail(),
+                            ""
+                    );
 
-    description =
-            DemoAuthStore.profileValue(
-                    user,
-                    "description",
-                    ""
-            );
+            adminId =
+                    user.getUid();
+
+            return;
+        }
+
+        adminName =
+                getFirestoreString(
+                        document,
+                        "fullName",
+                        getValue(
+                                user.getDisplayName(),
+                                "Platform Administrator"
+                        )
+                );
+
+        if (adminName.isEmpty()) {
+
+            adminName =
+                    getFirestoreString(
+                            document,
+                            "name",
+                            getValue(
+                                    user.getDisplayName(),
+                                    "Platform Administrator"
+                            )
+                    );
+        }
+
+        email =
+                getFirestoreString(
+                        document,
+                        "email",
+                        getValue(
+                                user.getEmail(),
+                                ""
+                        )
+                );
+
+        phone =
+                getFirestoreString(
+                        document,
+                        "phone",
+                        ""
+                );
+
+        location =
+                getFirestoreString(
+                        document,
+                        "location",
+                        ""
+                );
+
+        adminId =
+                getFirestoreString(
+                        document,
+                        "adminId",
+                        user.getUid()
+                );
+
+        description =
+                getFirestoreString(
+                        document,
+                        "description",
+                        ""
+                );
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        adminName =
+                getValue(
+                        user.getDisplayName(),
+                        "Platform Administrator"
+                );
+
+        email =
+                getValue(
+                        user.getEmail(),
+                        ""
+                );
+
+        adminId =
+                user.getUid();
+    }
 }
 
 // =========================================================
-// SYNC TO CURRENT ADMIN
+// SAVE TO FIREBASE
 // =========================================================
 
-private void syncToCurrentUser() {
+private boolean syncToCurrentUser() {
 
-    DemoAuthStore.User user =
+    LoggedInUser user =
             Login.getCurrentUser();
 
     if (user == null) {
-        return;
+
+        showAlert(
+                Alert.AlertType.ERROR,
+                "Profile Error",
+                "No logged-in administrator found."
+        );
+
+        return false;
     }
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "adminName",
-            adminName
-    );
+    try {
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "email",
-            email
-    );
+        Map<String, Object> adminData =
+                new HashMap<>();
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "phone",
-            phone
-    );
+        adminData.put(
+                "fullName",
+                adminName
+        );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "location",
-            location
-    );
+        adminData.put(
+                "name",
+                adminName
+        );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "adminId",
-            adminId
-    );
+        adminData.put(
+                "email",
+                email
+        );
 
-    DemoAuthStore.setProfileValue(
-            user,
-            "description",
-            description
-    );
+        adminData.put(
+                "phone",
+                phone
+        );
 
-    user.setDisplayName(
-            adminName
-    );
+        adminData.put(
+                "location",
+                location
+        );
+
+        adminData.put(
+                "adminId",
+                adminId
+        );
+
+        adminData.put(
+                "description",
+                description
+        );
+
+        adminData.put(
+                "uid",
+                user.getUid()
+        );
+
+        adminData.put(
+                "role",
+                "ADMIN"
+        );
+
+        adminData.put(
+                "status",
+                "ACTIVE"
+        );
+
+        db.collection("admins")
+                .document(user.getUid())
+                .set(adminData)
+                .get();
+
+        // Current session सुद्धा update करणे
+        user.setDisplayName(
+                adminName
+        );
+
+        user.setEmail(
+                email
+        );
+
+        return true;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+        showAlert(
+                Alert.AlertType.ERROR,
+                "Save Failed",
+                "Administrator profile could not be saved to Firebase.\n\n"
+                        + e.getMessage()
+        );
+
+        return false;
+    }
+}
+
+// =========================================================
+// FIRESTORE HELPER
+// =========================================================
+
+private String getFirestoreString(
+        DocumentSnapshot document,
+        String fieldName,
+        String defaultValue
+) {
+
+    String value =
+            document.getString(
+                    fieldName
+            );
+
+    if (value == null
+            || value.trim().isEmpty()) {
+
+        return defaultValue == null
+                ? ""
+                : defaultValue.trim();
+    }
+
+    return value.trim();
+}
+
+private String getValue(
+        String value,
+        String defaultValue
+) {
+
+    if (value == null
+            || value.trim().isEmpty()) {
+
+        return defaultValue;
+    }
+
+    return value.trim();
 }
 
 // =========================================================
@@ -292,8 +455,6 @@ private void syncToCurrentUser() {
 // =========================================================
 
 private VBox createProfileContent() {
-
-    syncFromCurrentUser();
 
     VBox content =
             new VBox(18);
@@ -645,7 +806,9 @@ private VBox createProfileContent() {
             ),
 
             createLabel(
-                    phone,
+                    phone.isEmpty()
+                            ? "Not added"
+                            : phone,
                     14,
                     WHITE,
                     true
@@ -659,7 +822,9 @@ private VBox createProfileContent() {
             ),
 
             createLabel(
-                    location,
+                    location.isEmpty()
+                            ? "Not added"
+                            : location,
                     14,
                     WHITE,
                     true
@@ -1083,10 +1248,22 @@ private void showEditProfileDialog() {
 
                 if (button == saveButton) {
 
+                    String newName =
+                            nameField.getText().trim();
+
+                    if (newName.isEmpty()) {
+
+                        showAlert(
+                                Alert.AlertType.WARNING,
+                                "Validation Error",
+                                "Administrator name cannot be empty."
+                        );
+
+                        return null;
+                    }
+
                     adminName =
-                            nameField
-                                    .getText()
-                                    .trim();
+                            newName;
 
                     email =
                             emailField
@@ -1113,9 +1290,19 @@ private void showEditProfileDialog() {
                                     .getText()
                                     .trim();
 
-                    syncToCurrentUser();
+                    boolean saved =
+                            syncToCurrentUser();
 
-                    refreshProfile();
+                    if (saved) {
+
+                        showAlert(
+                                Alert.AlertType.INFORMATION,
+                                "Profile Updated",
+                                "Administrator profile has been successfully saved to Firebase."
+                        );
+
+                        refreshProfile();
+                    }
                 }
 
                 return button;
@@ -1148,6 +1335,32 @@ private void refreshProfile() {
     Login.homeStage.setScene(
             scene
     );
+}
+
+// =========================================================
+// ALERT
+// =========================================================
+
+private void showAlert(
+        Alert.AlertType type,
+        String title,
+        String message
+) {
+
+    Alert alert =
+            new Alert(type);
+
+    alert.setTitle(title);
+
+    alert.setHeaderText(
+            null
+    );
+
+    alert.setContentText(
+            message
+    );
+
+    alert.showAndWait();
 }
 
 // =========================================================
@@ -1281,16 +1494,15 @@ private void navigate(
 
             break;
 
-        case "Users":
 
-            Login.homeStage.setScene(
-                    new AdminUserManagementView()
-                            .getAdminUserManagementViewScene(
-                                    callbackScene
-                            )
-            );
-
-            break;
+        /*    case "Users" ->
+                    Login.homeStage.setScene(
+                            new AdminUserManagementView()
+                                    .getAdminUserManagementViewScene(
+                                            () -> Login.homeStage.setScene(scene)
+                                    )
+                    );
+                    */
 
         case "Payments":
 
@@ -1314,7 +1526,6 @@ private void navigate(
 
             break;
 
-        
         case "Support/Ticekts":
 
             Login.homeStage.setScene(
@@ -1322,11 +1533,9 @@ private void navigate(
                             .getAdminSupportManagementViewScene(
                                     callbackScene
                             )
-            ); 
-            
-            break;
+            );
 
-    
+            break;
 
         case "Analytics":
 
@@ -1339,10 +1548,7 @@ private void navigate(
 
             break;
 
-
-  
-
-
+        case "Notification":
         case "Notifications":
 
             Login.homeStage.setScene(
@@ -1353,8 +1559,6 @@ private void navigate(
             );
 
             break;
-
-        
 
         case "Profile":
 
@@ -1368,7 +1572,7 @@ private void navigate(
 
         case "Logout":
 
-             Login.logout();
+            Login.logout();
 
             break;
 
@@ -1387,6 +1591,7 @@ public void back(
 ) {
 
     if (callBackScene != null) {
+
         callBackScene.run();
     }
 }

@@ -765,18 +765,15 @@ public class AdminPaymentManagementView {
 
                 break;
 
-            case "Users":
+        /*    case "Users" ->
+                    Login.homeStage.setScene(
+                            new AdminUserManagementView()
+                                    .getAdminUserManagementViewScene(
+                                            () -> Login.homeStage.setScene(scene)
+                                    )
+                    );
+                    */
 
-                Login.homeStage.setScene(
-                        new AdminUserManagementView()
-                                .getAdminUserManagementViewScene(
-                                        () -> Login.homeStage.setScene(
-                                                scene
-                                        )
-                                )
-                );
-
-                break;
 
             case "Payments":
 

@@ -907,16 +907,15 @@ private void navigate(
 
             break;
 
-        case "Users":
+        /*    case "Users" ->
+                    Login.homeStage.setScene(
+                            new AdminUserManagementView()
+                                    .getAdminUserManagementViewScene(
+                                            () -> Login.homeStage.setScene(scene)
+                                    )
+                    );
+                    */
 
-            Login.homeStage.setScene(
-                    new AdminUserManagementView()
-                            .getAdminUserManagementViewScene(
-                                    callback
-                            )
-            );
-
-            break;
 
         case "Travel Chat Controlls":
 

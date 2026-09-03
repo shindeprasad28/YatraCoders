@@ -1872,21 +1872,16 @@ public class AdminTravelerChatManagementView {
 
                 break;
 
-            case "Users":
 
-                Login.homeStage.setScene(
-                        new AdminUserManagementView()
-                                .getAdminUserManagementViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
+           case "Users" :
+                    Login.homeStage.setScene(
+                            new AdminUserManagementView()
+                                    .getAdminUserManagementViewScene(
+                                            () -> Login.homeStage.setScene(scene)
+                                    )
+                    );
+                    
+    
             case "Travel Chat Controlls":
 
                 break;

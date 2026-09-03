@@ -1,6 +1,6 @@
 package com.yatracoders.view.partner;
 
-import com.yatracoders.config.DemoAuthStore;
+import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -22,26 +22,27 @@ public class PartnerDashboard {
 
     private Scene scene;
 
-    private final DemoAuthStore.User currentUser;
-
+    private final LoggedInUser currentUser;
     private final String partnerName;
 
-    public PartnerDashboard(String string) {
+    public PartnerDashboard(String partnerName) {
 
-        currentUser = Login.getCurrentUser();
+        this.currentUser = Login.getCurrentUser();
 
-        if (
-                currentUser != null
-                        && currentUser.getDisplayName() != null
-                        && !currentUser.getDisplayName().trim().isEmpty()
-        ) {
+        if (currentUser != null
+                && currentUser.getDisplayName() != null
+                && !currentUser.getDisplayName().trim().isEmpty()) {
 
-            partnerName =
-                    currentUser.getDisplayName().trim();
+            this.partnerName = currentUser.getDisplayName().trim();
+
+        } else if (partnerName != null
+                && !partnerName.trim().isEmpty()) {
+
+            this.partnerName = partnerName.trim();
 
         } else {
 
-            partnerName = "Partner";
+            this.partnerName = "Partner";
         }
     }
 
@@ -49,9 +50,7 @@ public class PartnerDashboard {
     // SCENE
     // =========================================================
 
-    public Scene getPartnerDashboardScene(
-            Runnable callback
-    ) {
+    public Scene getPartnerDashboardScene(Runnable callback) {
 
         Sidebar.SceneHolder holder =
                 new Sidebar.SceneHolder();
@@ -366,11 +365,7 @@ public class PartnerDashboard {
                 0
         );
 
-        for (
-                int i = 0;
-                i < 4;
-                i++
-        ) {
+        for (int i = 0; i < 4; i++) {
 
             GridPane.setHgrow(
                     stats.getChildren().get(i),
@@ -776,10 +771,8 @@ public class PartnerDashboard {
             String name
     ) {
 
-        if (
-                name == null
-                        || name.trim().isEmpty()
-        ) {
+        if (name == null
+                || name.trim().isEmpty()) {
 
             return "PA";
         }

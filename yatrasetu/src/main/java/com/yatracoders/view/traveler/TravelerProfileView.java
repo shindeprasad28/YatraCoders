@@ -1,7 +1,11 @@
 package com.yatracoders.view.traveler;
 
 import com.yatracoders.view.Login;
-import com.yatracoders.config.DemoAuthStore;
+
+import com.yatracoders.controller.TravelerController;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.Traveler;
+
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -13,6 +17,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
+
 
 import java.io.File;
 
@@ -205,194 +210,161 @@ public class TravelerProfileView {
         return scene;
     }
 
-    // =========================================================
-    // SYNC FROM CURRENT USER
-    // =========================================================
-
-    private void syncFromCurrentUser() {
-
-        DemoAuthStore.User user =
-                Login.getCurrentUser();
-
-        if (user == null ||
-                user.getRole() !=
-                        DemoAuthStore.Role.TRAVELER) {
-
-            return;
-        }
-
-        fullName =
-                DemoAuthStore.profileValue(
-                        user,
-                        "fullName",
-                        user.getDisplayName()
-                );
-
-        email =
-                DemoAuthStore.profileValue(
-                        user,
-                        "email",
-                        user.getEmail()
-                );
-
-        phone =
-                DemoAuthStore.profileValue(
-                        user,
-                        "phone",
-                        ""
-                );
-
-        location =
-                DemoAuthStore.profileValue(
-                        user,
-                        "location",
-                        ""
-                );
-
-        bio =
-                DemoAuthStore.profileValue(
-                        user,
-                        "bio",
-                        ""
-                );
-
-        // =====================================================
-        // PAYMENT
-        // =====================================================
-
-        paymentMethod =
-                DemoAuthStore.profileValue(
-                        user,
-                        "paymentMethod",
-                        "UPI"
-                );
-
-        upiId =
-                DemoAuthStore.profileValue(
-                        user,
-                        "upiId",
-                        ""
-                );
-
-        cardLastFour =
-                DemoAuthStore.profileValue(
-                        user,
-                        "cardLastFour",
-                        ""
-                );
-
-        cardType =
-                DemoAuthStore.profileValue(
-                        user,
-                        "cardType",
-                        ""
-                );
-
-        billingName =
-                DemoAuthStore.profileValue(
-                        user,
-                        "billingName",
-                        fullName
-                );
-
-        billingAddress =
-                DemoAuthStore.profileValue(
-                        user,
-                        "billingAddress",
-                        location
-                );
-    }
-
+ 
     // =========================================================
     // SYNC TO CURRENT USER
     // =========================================================
 
-    private void syncToCurrentUser() {
+         private void syncFromCurrentUser() {
 
-        DemoAuthStore.User user =
-                Login.getCurrentUser();
 
-        if (user == null ||
-                user.getRole() !=
-                        DemoAuthStore.Role.TRAVELER) {
+                LoggedInUser currentUser =
+                        Login.getCurrentUser();
 
-            return;
+                if (currentUser == null) {
+                return;
+                }
+
+                TravelerController travelerController =
+                        new TravelerController();
+
+                Traveler traveler =
+                        travelerController.getTraveler(
+                                currentUser.getUid()
+                        );
+
+                // =====================================================
+                // FALLBACK DATA FROM LOGGED IN USER
+                // =====================================================
+
+                if (currentUser.getDisplayName() != null
+                        && !currentUser.getDisplayName()
+                                .trim()
+                                .isEmpty()) {
+
+                fullName =
+                        currentUser.getDisplayName()
+                                .trim();
+                }
+
+                if (currentUser.getEmail() != null
+                        && !currentUser.getEmail()
+                                .trim()
+                                .isEmpty()) {
+
+                email =
+                        currentUser.getEmail()
+                                .trim();
+                }
+
+                // =====================================================
+                // TRAVELER NOT FOUND
+                // =====================================================
+
+                if (traveler == null) {
+                return;
+                }
+
+                // =====================================================
+                // LOAD ACTUAL TRAVELER SIGNUP DATA
+                // =====================================================
+
+                if (traveler.getFullName() != null
+                        && !traveler.getFullName()
+                                .trim()
+                                .isEmpty()) {
+
+                fullName =
+                        traveler.getFullName()
+                                .trim();
+                }
+
+                if (traveler.getEmail() != null
+                        && !traveler.getEmail()
+                                .trim()
+                                .isEmpty()) {
+
+                email =
+                        traveler.getEmail()
+                                .trim();
+                }
+
+                if (traveler.getPhone() != null
+                        && !traveler.getPhone()
+                                .trim()
+                                .isEmpty()) {
+
+                phone =
+                        traveler.getPhone()
+                                .trim();
+                }
+
+                if (traveler.getLocation() != null
+                        && !traveler.getLocation()
+                                .trim()
+                                .isEmpty()) {
+
+                location =
+                        traveler.getLocation()
+                                .trim();
+                }
+
+                if (traveler.getBio() != null
+                        && !traveler.getBio()
+                                .trim()
+                                .isEmpty()) {
+
+                bio =
+                        traveler.getBio()
+                                .trim();
+                }
         }
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "fullName",
-                fullName
+    // =========================================================
+    // SYNC TO CURRENT USER
+    // =========================================================
+    private void syncToCurrentUser() {
+
+
+LoggedInUser currentUser =
+        Login.getCurrentUser();
+
+if (currentUser == null) {
+    return;
+}
+
+TravelerController travelerController =
+        new TravelerController();
+
+Traveler traveler =
+        travelerController.getTraveler(
+                currentUser.getUid()
         );
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "email",
-                email
-        );
+if (traveler == null) {
+    return;
+}
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "phone",
-                phone
-        );
+// =====================================================
+// UPDATE TRAVELER OBJECT
+// =====================================================
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "location",
-                location
-        );
+traveler.setFullName(fullName);
+traveler.setEmail(email);
+traveler.setPhone(phone);
+traveler.setLocation(location);
+traveler.setBio(bio);
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "bio",
-                bio
-        );
+// =====================================================
+// SAVE THROUGH CONTROLLER
+// =====================================================
 
-        // =====================================================
-        // PAYMENT
-        // =====================================================
+travelerController.updateTraveler(
+        traveler
+);
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "paymentMethod",
-                paymentMethod
-        );
 
-        DemoAuthStore.setProfileValue(
-                user,
-                "upiId",
-                upiId
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "cardLastFour",
-                cardLastFour
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "cardType",
-                cardType
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "billingName",
-                billingName
-        );
-
-        DemoAuthStore.setProfileValue(
-                user,
-                "billingAddress",
-                billingAddress
-        );
-
-        user.setDisplayName(
-                fullName
-        );
-    }
+}
 
     // =========================================================
     // PROFILE CONTENT
