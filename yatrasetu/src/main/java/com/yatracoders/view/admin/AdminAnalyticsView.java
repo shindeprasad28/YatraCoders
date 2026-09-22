@@ -1,1967 +1,293 @@
 package com.yatracoders.view.admin;
 
+import com.yatracoders.view.HomeStage;
+
+import com.yatracoders.dao.AdminAnalyticsDao;
+import com.yatracoders.dao.SubscriptionAnalyticsDao;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 import com.yatracoders.view.traveler.TravelerDashboard;
-
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
+import javafx.geometry.*;
+import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.chart.AreaChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.LineChart;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.PieChart;
-import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Tooltip;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
+import javafx.scene.chart.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import java.util.*;
 
 public class AdminAnalyticsView {
-
-    private Scene scene;
-    private BorderPane contentRoot;
-
-    private String selectedPeriod = "30 Days";
-
-    public Scene getAdminAnalyticsViewScene(Runnable callBackScene) {
-
-        Sidebar.SceneHolder sceneHolder = new Sidebar.SceneHolder();
-        sceneHolder.setNavigator(this::navigate);
-
-        BorderPane pageRoot = new BorderPane();
-
-        pageRoot.setStyle(
-                "-fx-background-color:" + TravelerDashboard.BG + ";"
-        );
-
-        Sidebar sidebar = new Sidebar();
-
-        pageRoot.setLeft(
-                sidebar.createSidebar(
-                        sceneHolder,
-                        "Admin",
-                        "Analytics"
-                )
-        );
-
-        TopBar topBar = new TopBar();
-
-        pageRoot.setTop(
-                topBar.createTopBar(
-                        sceneHolder,
-                        "Platform Analytics",
-                        "Advanced intelligence, revenue trends, growth and operational performance"
-                )
-        );
-
-        contentRoot = new BorderPane();
-
-        contentRoot.setStyle(
-                "-fx-background-color:" + TravelerDashboard.BG + ";"
-        );
-
-        pageRoot.setCenter(contentRoot);
-
-        buildAnalytics();
-
-        scene = new Scene(
-                pageRoot,
-                1400,
-                850
-        );
-
-        return scene;
-    }
-
-    // =========================================================
-    // BUILD ANALYTICS
-    // =========================================================
-
-    private void buildAnalytics() {
-
-        VBox page = new VBox(22);
-
-        page.setPadding(
-                new Insets(10, 20, 35, 20)
-        );
-
-        // =====================================================
-        // HEADER
-        // =====================================================
-
-        HBox header = new HBox();
-
-        header.setAlignment(Pos.CENTER_LEFT);
-
-        VBox titleBox = new VBox(6);
-
-        Label eyebrow = TravelerDashboard.label(
-                "ADMIN INTELLIGENCE CENTER",
-                11,
-                TravelerDashboard.GREEN_BRIGHT,
-                true
-        );
-
-        Label title = TravelerDashboard.label(
-                "Analytics & Performance",
-                30,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        Label subtitle = TravelerDashboard.label(
-                "Monitor growth, revenue intelligence, conversion performance and platform health.",
-                14,
-                TravelerDashboard.MUTED,
-                false
-        );
-
-        titleBox.getChildren().addAll(
-                eyebrow,
-                title,
-                subtitle
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Button refreshButton =
-                TravelerDashboard.outlineButton("↻ Refresh Data");
-
-        refreshButton.setOnAction(e -> buildAnalytics());
-
-        header.getChildren().addAll(
-                titleBox,
-                spacer,
-                refreshButton
-        );
-
-        // =====================================================
-        // FILTER BAR
-        // =====================================================
-
-        HBox filterBar = createFilterBar();
-
-        // =====================================================
-        // EXECUTIVE KPI
-        // =====================================================
-
-        Label overviewTitle = TravelerDashboard.label(
-                "Executive Performance Overview",
-                20,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        GridPane metricsGrid = createFourColumnGrid();
-
-        metricsGrid.add(
-                advancedMetricCard(
-                        "₹",
-                        "Total Platform Revenue",
-                        "₹8.46L",
-                        "+18.6%",
-                        "vs previous period",
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                ),
-                0,
-                0
-        );
-
-        metricsGrid.add(
-                advancedMetricCard(
-                        "👥",
-                        "Monthly Active Users",
-                        "12,840",
-                        "+8.4%",
-                        "1,924 new users",
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                ),
-                1,
-                0
-        );
-
-        metricsGrid.add(
-                advancedMetricCard(
-                        "📅",
-                        "Total Bookings",
-                        "1,964",
-                        "+12.1%",
-                        "63 bookings today",
-                        TravelerDashboard.ORANGE_LIGHT,
-                        true
-                ),
-                2,
-                0
-        );
-
-        metricsGrid.add(
-                advancedMetricCard(
-                        "◎",
-                        "Booking Conversion",
-                        "7.82%",
-                        "+1.14%",
-                        "Above platform benchmark",
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                ),
-                3,
-                0
-        );
-
-        // =====================================================
-        // REVENUE INTELLIGENCE
-        // =====================================================
-
-        Label revenueTitle = TravelerDashboard.label(
-                "Revenue Intelligence",
-                20,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        HBox revenueSection = new HBox(18);
-
-        VBox revenueTrend = createAdvancedRevenueTrendCard();
-        VBox revenueSources = createRevenueSourceCard();
-
-        HBox.setHgrow(revenueTrend, Priority.ALWAYS);
-        HBox.setHgrow(revenueSources, Priority.ALWAYS);
-
-        revenueTrend.setMinWidth(0);
-        revenueSources.setMinWidth(320);
-
-        revenueTrend.setPrefWidth(720);
-        revenueSources.setPrefWidth(390);
-
-        revenueSection.getChildren().addAll(
-                revenueTrend,
-                revenueSources
-        );
-
-        // =====================================================
-        // GROWTH INTELLIGENCE
-        // =====================================================
-
-        Label growthTitle = TravelerDashboard.label(
-                "Growth Intelligence",
-                20,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        HBox growthSection = new HBox(18);
-
-        VBox userGrowth = createUserGrowthChartCard();
-        VBox roleDistribution = createRoleDistributionCard();
-
-        HBox.setHgrow(userGrowth, Priority.ALWAYS);
-        HBox.setHgrow(roleDistribution, Priority.ALWAYS);
-
-        userGrowth.setMinWidth(0);
-        roleDistribution.setMinWidth(320);
-
-        userGrowth.setPrefWidth(720);
-        roleDistribution.setPrefWidth(390);
-
-        growthSection.getChildren().addAll(
-                userGrowth,
-                roleDistribution
-        );
-
-        // =====================================================
-        // CONVERSION + OPERATIONAL
-        // =====================================================
-
-        Label conversionTitle = TravelerDashboard.label(
-                "Conversion & Operational Intelligence",
-                20,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        HBox conversionSection = new HBox(18);
-
-        VBox funnelCard = createConversionFunnelCard();
-        VBox operationalCard = createOperationalIntelligenceCard();
-
-        HBox.setHgrow(funnelCard, Priority.ALWAYS);
-        HBox.setHgrow(operationalCard, Priority.ALWAYS);
-
-        funnelCard.setMinWidth(0);
-        operationalCard.setMinWidth(320);
-
-        funnelCard.setPrefWidth(600);
-        operationalCard.setPrefWidth(500);
-
-        conversionSection.getChildren().addAll(
-                funnelCard,
-                operationalCard
-        );
-
-        // =====================================================
-        // ACTIVITY ANALYSIS
-        // =====================================================
-
-        Label activityTitle = TravelerDashboard.label(
-                "User Activity & Demand Pattern",
-                20,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        HBox activitySection = new HBox(18);
-
-        VBox activityChart = createActivityChartCard();
-        VBox heatmap = createPeakActivityCard();
-
-        HBox.setHgrow(activityChart, Priority.ALWAYS);
-        HBox.setHgrow(heatmap, Priority.ALWAYS);
-
-        activityChart.setMinWidth(0);
-        heatmap.setMinWidth(360);
-
-        activityChart.setPrefWidth(650);
-        heatmap.setPrefWidth(450);
-
-        activitySection.getChildren().addAll(
-                activityChart,
-                heatmap
-        );
-
-        // =====================================================
-        // ADVANCED INSIGHTS
-        // =====================================================
-
-        Label insightTitle = TravelerDashboard.label(
-                "Advanced Platform Insights",
-                20,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        HBox insightSection = new HBox(18);
-
-        VBox predictiveCard = createPredictiveInsightsCard();
-        VBox topPerformanceCard = createTopActivityCard();
-        VBox platformHealthCard = createPlatformHealthCard();
-
-        HBox.setHgrow(predictiveCard, Priority.ALWAYS);
-        HBox.setHgrow(topPerformanceCard, Priority.ALWAYS);
-        HBox.setHgrow(platformHealthCard, Priority.ALWAYS);
-
-        predictiveCard.setMinWidth(0);
-        topPerformanceCard.setMinWidth(0);
-        platformHealthCard.setMinWidth(0);
-
-        predictiveCard.setPrefWidth(360);
-        topPerformanceCard.setPrefWidth(430);
-        platformHealthCard.setPrefWidth(350);
-
-        insightSection.getChildren().addAll(
-                predictiveCard,
-                topPerformanceCard,
-                platformHealthCard
-        );
-
-        page.getChildren().addAll(
-                header,
-                filterBar,
-
-                overviewTitle,
-                metricsGrid,
-
-                revenueTitle,
-                revenueSection,
-
-                growthTitle,
-                growthSection,
-
-                conversionTitle,
-                conversionSection,
-
-                activityTitle,
-                activitySection,
-
-                insightTitle,
-                insightSection
-        );
-
-        setScrollContent(page);
-    }
-
-    // =========================================================
-    // FILTER BAR
-    // =========================================================
-
-    private HBox createFilterBar() {
-
-        HBox bar = new HBox(10);
-
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(15));
-
-        bar.setStyle(
-                TravelerDashboard.cardStyle()
-        );
-
-        Label label = TravelerDashboard.label(
-                "Analytics Period:",
-                12,
-                TravelerDashboard.MUTED,
-                true
-        );
-
-        Button sevenDays = createPeriodButton("7 Days");
-        Button thirtyDays = createPeriodButton("30 Days");
-        Button threeMonths = createPeriodButton("3 Months");
-        Button oneYear = createPeriodButton("1 Year");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Circle statusDot = new Circle(4);
-        statusDot.setStyle(
-                "-fx-fill:" + TravelerDashboard.GREEN_BRIGHT + ";"
-        );
-
-        Label live = TravelerDashboard.label(
-                "Live analytics",
-                11,
-                TravelerDashboard.GREEN_BRIGHT,
-                true
-        );
-
-        Label updated = TravelerDashboard.label(
-                "Last sync: Just now",
-                11,
-                TravelerDashboard.MUTED,
-                false
-        );
-
-        bar.getChildren().addAll(
-                label,
-                sevenDays,
-                thirtyDays,
-                threeMonths,
-                oneYear,
-                spacer,
-                statusDot,
-                live,
-                updated
-        );
-
-        return bar;
-    }
-
-    private Button createPeriodButton(String period) {
-
-        Button button;
-
-        if (period.equals(selectedPeriod)) {
-            button = TravelerDashboard.primaryButton(period);
-        } else {
-            button = TravelerDashboard.outlineButton(period);
+        private final AdminAnalyticsDao dao = new AdminAnalyticsDao();
+        private final SubscriptionAnalyticsDao subscriptionDao = new SubscriptionAnalyticsDao();
+        private BorderPane contentRoot;
+
+        public Scene getAdminAnalyticsViewScene(Runnable callback) {
+                Sidebar.SceneHolder h = new Sidebar.SceneHolder();
+                h.setNavigator(this::navigate);
+                BorderPane root = new BorderPane();
+                root.setStyle("-fx-background-color:" + TravelerDashboard.BG + ";");
+                root.setLeft(new Sidebar().createSidebar(h, "Admin", "Analytics"));
+                root.setTop(new TopBar().createTopBar(h, "Platform Analytics",
+                                "Live platform statistics, trends and operational intelligence"));
+                contentRoot = new BorderPane();
+                root.setCenter(contentRoot);
+                showLoading();
+                loadData();
+                return new Scene(root, HomeStage.homeStage.getWidth(), HomeStage.homeStage.getHeight());
         }
 
-        button.setOnAction(e -> {
-            selectedPeriod = period;
-            buildAnalytics();
-        });
-
-        return button;
-    }
-
-    // =========================================================
-    // ADVANCED KPI CARD
-    // =========================================================
-
-    private VBox advancedMetricCard(
-            String icon,
-            String title,
-            String value,
-            String trend,
-            String detail,
-            String accent,
-            boolean positive
-    ) {
-
-        VBox card = new VBox(11);
-
-        card.setPadding(new Insets(18));
-        card.setPrefHeight(165);
-
-        card.setStyle(
-                TravelerDashboard.cardStyle()
-        );
-
-        HBox top = new HBox();
-
-        top.setAlignment(Pos.CENTER_LEFT);
-
-        StackPane iconBox = new StackPane();
-
-        iconBox.setPrefSize(40, 40);
-        iconBox.setStyle(
-                "-fx-background-color:" + TravelerDashboard.CARD_2 + ";" +
-                "-fx-background-radius:12;"
-        );
-
-        Label iconLabel = TravelerDashboard.label(
-                icon,
-                18,
-                accent,
-                true
-        );
-
-        iconBox.getChildren().add(iconLabel);
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label titleLabel = TravelerDashboard.label(
-                title,
-                10,
-                TravelerDashboard.MUTED,
-                true
-        );
-
-        top.getChildren().addAll(
-                iconBox,
-                spacer,
-                titleLabel
-        );
-
-        Label valueLabel = TravelerDashboard.label(
-                value,
-                27,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        HBox trendRow = new HBox(7);
-        trendRow.setAlignment(Pos.CENTER_LEFT);
-
-        Label trendLabel = TravelerDashboard.label(
-                (positive ? "↑ " : "↓ ") + trend,
-                11,
-                positive
-                        ? TravelerDashboard.GREEN_BRIGHT
-                        : TravelerDashboard.ORANGE_LIGHT,
-                true
-        );
-
-        Label detailLabel = TravelerDashboard.label(
-                detail,
-                10,
-                TravelerDashboard.MUTED,
-                false
-        );
-
-        trendRow.getChildren().addAll(
-                trendLabel,
-                detailLabel
-        );
-
-        card.getChildren().addAll(
-                top,
-                valueLabel,
-                trendRow
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // REVENUE TREND - REAL AREA CHART
-    // =========================================================
-
-    private VBox createAdvancedRevenueTrendCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        HBox header = new HBox();
-
-        header.setAlignment(Pos.CENTER_LEFT);
-
-        VBox titleBox = new VBox(4);
-
-        titleBox.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Revenue Performance Trend",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Daily revenue pattern and platform growth momentum",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        VBox statBox = new VBox(2);
-        statBox.setAlignment(Pos.CENTER_RIGHT);
-
-        statBox.getChildren().addAll(
-                TravelerDashboard.label(
-                        "₹8.46L",
-                        20,
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "↑ 18.6% growth",
-                        10,
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                )
-        );
-
-        header.getChildren().addAll(
-                titleBox,
-                spacer,
-                statBox
-        );
-
-        CategoryAxis xAxis = new CategoryAxis();
-        NumberAxis yAxis = new NumberAxis();
-
-        xAxis.setTickLabelFill(
-                javafx.scene.paint.Color.web(
-                        TravelerDashboard.MUTED
-                )
-        );
-
-        yAxis.setTickLabelFill(
-                javafx.scene.paint.Color.web(
-                        TravelerDashboard.MUTED
-                )
-        );
-
-        xAxis.setStyle(
-                "-fx-font-size:10px;"
-        );
-
-        yAxis.setStyle(
-                "-fx-font-size:10px;"
-        );
-
-        AreaChart<String, Number> chart =
-                new AreaChart<>(xAxis, yAxis);
-
-        chart.setLegendVisible(false);
-        chart.setCreateSymbols(true);
-        chart.setAnimated(false);
-
-        chart.setPrefHeight(270);
-        chart.setMinHeight(270);
-
-        chart.setStyle(
-                "-fx-background-color:transparent;"
-        );
-
-        XYChart.Series<String, Number> series =
-                new XYChart.Series<>();
-
-        series.getData().add(
-                new XYChart.Data<>("Aug 01", 52000)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Aug 05", 68000)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Aug 10", 61000)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Aug 15", 79000)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Aug 20", 87000)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Aug 25", 96000)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Today", 113000)
-        );
-
-        chart.getData().add(series);
-
-        card.getChildren().addAll(
-                header,
-                chart
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // REVENUE SOURCES
-    // =========================================================
-
-    private VBox createRevenueSourceCard() {
-
-        VBox card = new VBox(16);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Revenue Mix",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Contribution by business channel",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        card.getChildren().addAll(
-                advancedSourceRow(
-                        "Trip Bookings",
-                        "₹5.42L",
-                        64.1,
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                advancedSourceRow(
-                        "Marketplace",
-                        "₹1.78L",
-                        21.1,
-                        TravelerDashboard.ORANGE_LIGHT
-                ),
-                advancedSourceRow(
-                        "Subscriptions",
-                        "₹92K",
-                        10.9,
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                advancedSourceRow(
-                        "Other Fees",
-                        "₹32K",
-                        3.9,
-                        TravelerDashboard.ORANGE_LIGHT
-                )
-        );
-
-        return card;
-    }
-
-    private VBox advancedSourceRow(
-            String title,
-            String amount,
-            double percentage,
-            String accent
-    ) {
-
-        VBox box = new VBox(7);
-
-        HBox top = new HBox();
-
-        Label titleLabel = TravelerDashboard.label(
-                title,
-                12,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label amountLabel = TravelerDashboard.label(
-                amount,
-                12,
-                accent,
-                true
-        );
-
-        Label percentageLabel = TravelerDashboard.label(
-                String.format("%.1f%%", percentage),
-                10,
-                TravelerDashboard.MUTED,
-                false
-        );
-
-        top.getChildren().addAll(
-                titleLabel,
-                spacer,
-                percentageLabel,
-                amountLabel
-        );
-
-        StackPane progressTrack = new StackPane();
-
-        progressTrack.setPrefHeight(7);
-        progressTrack.setMaxWidth(Double.MAX_VALUE);
-
-        progressTrack.setStyle(
-                "-fx-background-color:" +
-                        TravelerDashboard.CARD_2 + ";" +
-                "-fx-background-radius:10;"
-        );
-
-        Region fill = new Region();
-
-        fill.setPrefHeight(7);
-        fill.setMaxWidth(Double.MAX_VALUE);
-
-        fill.setStyle(
-                "-fx-background-color:" + accent + ";" +
-                "-fx-background-radius:10;"
-        );
-
-        StackPane.setAlignment(fill, Pos.CENTER_LEFT);
-
-        fill.prefWidthProperty().bind(
-                progressTrack.widthProperty()
-                        .multiply(percentage / 100.0)
-        );
-
-        progressTrack.getChildren().add(fill);
-
-        box.getChildren().addAll(
-                top,
-                progressTrack
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // USER GROWTH CHART
-    // =========================================================
-
-    private VBox createUserGrowthChartCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "User Acquisition Growth",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "New registrations compared across recent weeks",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        CategoryAxis xAxis = new CategoryAxis();
-        NumberAxis yAxis = new NumberAxis();
-
-        xAxis.setStyle("-fx-font-size:10px;");
-        yAxis.setStyle("-fx-font-size:10px;");
-
-        xAxis.setTickLabelFill(
-                javafx.scene.paint.Color.web(
-                        TravelerDashboard.MUTED
-                )
-        );
-
-        yAxis.setTickLabelFill(
-                javafx.scene.paint.Color.web(
-                        TravelerDashboard.MUTED
-                )
-        );
-
-        LineChart<String, Number> chart =
-                new LineChart<>(xAxis, yAxis);
-
-        chart.setLegendVisible(false);
-        chart.setCreateSymbols(true);
-        chart.setAnimated(false);
-
-        chart.setPrefHeight(270);
-
-        XYChart.Series<String, Number> users =
-                new XYChart.Series<>();
-
-        users.getData().add(
-                new XYChart.Data<>("Week 1", 482)
-        );
-        users.getData().add(
-                new XYChart.Data<>("Week 2", 658)
-        );
-        users.getData().add(
-                new XYChart.Data<>("Week 3", 794)
-        );
-        users.getData().add(
-                new XYChart.Data<>("Week 4", 968)
-        );
-        users.getData().add(
-                new XYChart.Data<>("Week 5", 1142)
-        );
-
-        chart.getData().add(users);
-
-        card.getChildren().add(chart);
-
-        return card;
-    }
-
-    // =========================================================
-    // ROLE DISTRIBUTION - DONUT STYLE
-    // =========================================================
-
-    private VBox createRoleDistributionCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "User Distribution",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Current platform composition",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        PieChart pieChart = new PieChart(
-                FXCollections.observableArrayList(
-                        new PieChart.Data("Travelers", 85.2),
-                        new PieChart.Data("Organizers", 4.9),
-                        new PieChart.Data("Partners", 5.6),
-                        new PieChart.Data("Brands", 4.3)
-                )
-        );
-
-        pieChart.setLegendVisible(false);
-        pieChart.setLabelsVisible(false);
-        pieChart.setAnimated(false);
-
-        pieChart.setPrefHeight(175);
-
-        StackPane donutContainer = new StackPane();
-
-        Circle center = new Circle(48);
-
-        center.setStyle(
-                "-fx-fill:" + TravelerDashboard.BG + ";"
-        );
-
-        VBox centerText = new VBox(2);
-        centerText.setAlignment(Pos.CENTER);
-
-        centerText.getChildren().addAll(
-                TravelerDashboard.label(
-                        "12.8K",
-                        19,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Users",
-                        10,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        donutContainer.getChildren().addAll(
-                pieChart,
-                center,
-                centerText
-        );
-
-        VBox roles = new VBox(8);
-
-        roles.getChildren().addAll(
-                roleLegend("Travelers", "10,942", "85.2%"),
-                roleLegend("Organizers", "628", "4.9%"),
-                roleLegend("Partners", "716", "5.6%"),
-                roleLegend("Brands", "554", "4.3%")
-        );
-
-        card.getChildren().addAll(
-                donutContainer,
-                roles
-        );
-
-        return card;
-    }
-
-    private HBox roleLegend(
-            String role,
-            String count,
-            String percentage
-    ) {
-
-        HBox row = new HBox(8);
-
-        row.setAlignment(Pos.CENTER_LEFT);
-
-        Circle dot = new Circle(4);
-
-        dot.setStyle(
-                "-fx-fill:" + TravelerDashboard.GREEN_BRIGHT + ";"
-        );
-
-        Label roleLabel = TravelerDashboard.label(
-                role,
-                11,
-                TravelerDashboard.WHITE,
-                false
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label percentageLabel = TravelerDashboard.label(
-                percentage,
-                10,
-                TravelerDashboard.MUTED,
-                false
-        );
-
-        Label countLabel = TravelerDashboard.label(
-                count,
-                11,
-                TravelerDashboard.GREEN_BRIGHT,
-                true
-        );
-
-        row.getChildren().addAll(
-                dot,
-                roleLabel,
-                spacer,
-                percentageLabel,
-                countLabel
-        );
-
-        return row;
-    }
-
-    // =========================================================
-    // CONVERSION FUNNEL
-    // =========================================================
-
-    private VBox createConversionFunnelCard() {
-
-        VBox card = new VBox(14);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Booking Conversion Funnel",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Understand where users drop before completing a booking",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        card.getChildren().addAll(
-                funnelRow("Trip Discovery", "25,140", 100),
-                funnelRow("Trip Details Viewed", "14,892", 78),
-                funnelRow("Booking Started", "4,628", 52),
-                funnelRow("Payment Initiated", "2,518", 34),
-                funnelRow("Booking Completed", "1,964", 26)
-        );
-
-        return card;
-    }
-
-    private VBox funnelRow(
-            String stage,
-            String count,
-            double widthPercent
-    ) {
-
-        VBox box = new VBox(5);
-
-        HBox textRow = new HBox();
-
-        Label stageLabel = TravelerDashboard.label(
-                stage,
-                11,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label countLabel = TravelerDashboard.label(
-                count,
-                11,
-                TravelerDashboard.GREEN_BRIGHT,
-                true
-        );
-
-        textRow.getChildren().addAll(
-                stageLabel,
-                spacer,
-                countLabel
-        );
-
-        StackPane track = new StackPane();
-
-        track.setPrefHeight(18);
-        track.setMaxWidth(Double.MAX_VALUE);
-
-        track.setStyle(
-                "-fx-background-color:" +
-                        TravelerDashboard.CARD_2 + ";" +
-                "-fx-background-radius:8;"
-        );
-
-        Region fill = new Region();
-
-        fill.setPrefHeight(18);
-
-        fill.prefWidthProperty().bind(
-                track.widthProperty()
-                        .multiply(widthPercent / 100.0)
-        );
-
-        fill.setStyle(
-                "-fx-background-color:" +
-                        TravelerDashboard.GREEN_BRIGHT + ";" +
-                "-fx-background-radius:8;"
-        );
-
-        StackPane.setAlignment(fill, Pos.CENTER_LEFT);
-
-        track.getChildren().add(fill);
-
-        box.getChildren().addAll(
-                textRow,
-                track
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // OPERATIONAL INTELLIGENCE
-    // =========================================================
-
-    private VBox createOperationalIntelligenceCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().add(
-                TravelerDashboard.label(
-                        "Operational Intelligence",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                )
-        );
-
-        card.getChildren().addAll(
-                operationalRow(
-                        "Payment Success Rate",
-                        "98.7%",
-                        "+0.8%",
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                operationalRow(
-                        "Trip Completion Rate",
-                        "63.5%",
-                        "+4.2%",
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                operationalRow(
-                        "Avg Support Resolution",
-                        "4.2 hrs",
-                        "↓ 18 min",
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                operationalRow(
-                        "Cancellation Rate",
-                        "3.8%",
-                        "↓ 0.6%",
-                        TravelerDashboard.GREEN_BRIGHT
-                )
-        );
-
-        return card;
-    }
-
-    private VBox operationalRow(
-            String title,
-            String value,
-            String change,
-            String accent
-    ) {
-
-        VBox box = new VBox(5);
-
-        HBox top = new HBox();
-
-        Label titleLabel = TravelerDashboard.label(
-                title,
-                11,
-                TravelerDashboard.MUTED,
-                false
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label valueLabel = TravelerDashboard.label(
-                value,
-                15,
-                TravelerDashboard.WHITE,
-                true
-        );
-
-        top.getChildren().addAll(
-                titleLabel,
-                spacer,
-                valueLabel
-        );
-
-        Label changeLabel = TravelerDashboard.label(
-                change + " from previous period",
-                10,
-                accent,
-                true
-        );
-
-        box.getChildren().addAll(
-                top,
-                changeLabel
-        );
-
-        return box;
-    }
-
-    // =========================================================
-    // ACTIVITY CHART
-    // =========================================================
-
-    private VBox createActivityChartCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Daily User Activity",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Sessions and engagement pattern throughout the week",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        CategoryAxis xAxis = new CategoryAxis();
-        NumberAxis yAxis = new NumberAxis();
-
-        LineChart<String, Number> chart =
-                new LineChart<>(xAxis, yAxis);
-
-        chart.setAnimated(false);
-        chart.setLegendVisible(false);
-        chart.setCreateSymbols(true);
-        chart.setPrefHeight(260);
-
-        XYChart.Series<String, Number> series =
-                new XYChart.Series<>();
-
-        series.getData().add(
-                new XYChart.Data<>("Mon", 4200)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Tue", 5100)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Wed", 4700)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Thu", 6300)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Fri", 8100)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Sat", 10200)
-        );
-        series.getData().add(
-                new XYChart.Data<>("Sun", 9300)
-        );
-
-        chart.getData().add(series);
-
-        card.getChildren().add(chart);
-
-        return card;
-    }
-
-    // =========================================================
-    // PEAK ACTIVITY HEATMAP
-    // =========================================================
-
-    private VBox createPeakActivityCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Demand Heatmap",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Peak activity windows",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        GridPane heatmap = new GridPane();
-
-        heatmap.setHgap(7);
-        heatmap.setVgap(7);
-
-        String[] days = {
-                "M", "T", "W", "T", "F", "S", "S"
-        };
-
-        String[] times = {
-                "9AM", "12PM", "3PM", "6PM", "9PM"
-        };
-
-        for (int col = 0; col < days.length; col++) {
-
-            Label day = TravelerDashboard.label(
-                    days[col],
-                    9,
-                    TravelerDashboard.MUTED,
-                    true
-            );
-
-            day.setAlignment(Pos.CENTER);
-            day.setPrefWidth(28);
-
-            heatmap.add(day, col + 1, 0);
+        private void showLoading() {
+                contentRoot.setCenter(new StackPane(
+                                label("Loading live analytics from Firebase...", 18, TravelerDashboard.MUTED, false)));
         }
 
-        int[][] activity = {
-                {35, 48, 55, 62, 42, 72, 68},
-                {42, 58, 63, 71, 66, 88, 84},
-                {38, 52, 68, 76, 72, 94, 90},
-                {28, 46, 61, 82, 78, 96, 92},
-                {20, 35, 48, 70, 85, 98, 95}
-        };
-
-        for (int row = 0; row < times.length; row++) {
-
-            Label time = TravelerDashboard.label(
-                    times[row],
-                    9,
-                    TravelerDashboard.MUTED,
-                    false
-            );
-
-            heatmap.add(time, 0, row + 1);
-
-            for (int col = 0; col < days.length; col++) {
-
-                Rectangle cell = new Rectangle(28, 22);
-
-                int value = activity[row][col];
-
-                String opacity =
-                        String.format("%.2f",
-                                Math.max(0.18,
-                                        value / 100.0)
-                        );
-
-                cell.setStyle(
-                        "-fx-fill:" +
-                                TravelerDashboard.GREEN_BRIGHT +
-                                opacity + ";"
-                );
-
-                Tooltip.install(
-                        cell,
-                        new Tooltip(
-                                times[row] + " • " +
-                                days[col] + " : " +
-                                value + "% activity"
-                        )
-                );
-
-                heatmap.add(
-                        cell,
-                        col + 1,
-                        row + 1
-                );
-            }
+        private void loadData() {
+                new Thread(() -> {
+                        Map<String, Long> c = dao.counts(), p = subscriptionDao.totalPlanCounts(),
+                                        b = dao.bookingStatuses(), t = dao.tripStatuses(),
+                                        u = subscriptionDao.premiumUsersByRole(),
+                                        r = subscriptionDao.premiumRevenueByRole();
+                        Map<String, Double> e = dao.monthlyEarnings();
+                        Platform.runLater(() -> render(c, p, b, t, u, r, e));
+                }, "admin-analytics-loader").start();
         }
 
-        VBox peakBox = new VBox(4);
-
-        peakBox.setPadding(
-                new Insets(10, 0, 0, 0)
-        );
-
-        peakBox.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Peak Window",
-                        10,
-                        TravelerDashboard.MUTED,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Saturday • 6PM – 9PM",
-                        14,
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                )
-        );
-
-        card.getChildren().addAll(
-                heatmap,
-                peakBox
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // PREDICTIVE INSIGHTS
-    // =========================================================
-
-    private VBox createPredictiveInsightsCard() {
-
-        VBox card = new VBox(13);
-
-        card.setPadding(new Insets(20));
-
-        card.setStyle(
-                TravelerDashboard.cardStyle()
-        );
-
-        card.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Growth Forecast",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Data-driven next period estimates",
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                )
-        );
-
-        card.getChildren().addAll(
-                predictionRow(
-                        "Revenue Forecast",
-                        "₹9.72L",
-                        "↑ Expected +14.8%"
-                ),
-                predictionRow(
-                        "Expected Bookings",
-                        "2,210",
-                        "↑ High demand expected"
-                ),
-                predictionRow(
-                        "New Users Forecast",
-                        "3,840",
-                        "↑ Acquisition momentum"
-                )
-        );
-
-        VBox anomaly = new VBox(5);
-
-        anomaly.setPadding(new Insets(10));
-
-        anomaly.setStyle(
-                "-fx-background-color:" +
-                        TravelerDashboard.CARD_2 + ";" +
-                "-fx-background-radius:10;"
-        );
-
-        anomaly.getChildren().addAll(
-                TravelerDashboard.label(
-                        "⚡ Anomaly Detection",
-                        10,
-                        TravelerDashboard.ORANGE_LIGHT,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "Marketplace demand is 22% above normal baseline.",
-                        10,
-                        TravelerDashboard.WHITE,
-                        false
-                )
-        );
-
-        card.getChildren().add(anomaly);
-
-        return card;
-    }
-
-    private HBox predictionRow(
-            String title,
-            String value,
-            String trend
-    ) {
-
-        HBox row = new HBox();
-
-        row.setAlignment(Pos.CENTER_LEFT);
-
-        VBox left = new VBox(3);
-
-        left.getChildren().addAll(
-                TravelerDashboard.label(
-                        title,
-                        11,
-                        TravelerDashboard.MUTED,
-                        false
-                ),
-                TravelerDashboard.label(
-                        value,
-                        17,
-                        TravelerDashboard.WHITE,
-                        true
-                )
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label trendLabel = TravelerDashboard.label(
-                trend,
-                9,
-                TravelerDashboard.GREEN_BRIGHT,
-                true
-        );
-
-        row.getChildren().addAll(
-                left,
-                spacer,
-                trendLabel
-        );
-
-        return row;
-    }
-
-    // =========================================================
-    // TOP PERFORMANCE
-    // =========================================================
-
-    private VBox createTopActivityCard() {
-
-        VBox card = new VBox(12);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().add(
-                TravelerDashboard.label(
-                        "Top Performing Areas",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                )
-        );
-
-        card.getChildren().addAll(
-                insightRow(
-                        "🏆",
-                        "Most Popular Trip",
-                        "Rajmachi Night Trek",
-                        "286 bookings"
-                ),
-                insightRow(
-                        "🛍",
-                        "Top Marketplace",
-                        "Trekking Equipment",
-                        "₹78.4K"
-                ),
-                insightRow(
-                        "🧭",
-                        "Top Organizer",
-                        "Explore Maharashtra",
-                        "18 trips"
-                ),
-                insightRow(
-                        "🏷",
-                        "Top Campaign",
-                        "Adventure Ready 2026",
-                        "24.8K reach"
-                )
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // PLATFORM HEALTH
-    // =========================================================
-
-    private VBox createPlatformHealthCard() {
-
-        VBox card = new VBox(13);
-
-        card.setPadding(new Insets(20));
-        card.setStyle(TravelerDashboard.cardStyle());
-
-        card.getChildren().add(
-                TravelerDashboard.label(
-                        "Platform Health",
-                        18,
-                        TravelerDashboard.WHITE,
-                        true
-                )
-        );
-
-        card.getChildren().addAll(
-                healthRow(
-                        "Core Platform",
-                        "99.99% Uptime",
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                healthRow(
-                        "Booking Engine",
-                        "Operational",
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                healthRow(
-                        "Payment Processing",
-                        "98.7% Success",
-                        TravelerDashboard.GREEN_BRIGHT
-                ),
-                healthRow(
-                        "Support Queue",
-                        "14 Open",
-                        TravelerDashboard.ORANGE_LIGHT
-                )
-        );
-
-        VBox scoreBox = new VBox(3);
-
-        scoreBox.setPadding(
-                new Insets(10, 0, 0, 0)
-        );
-
-        scoreBox.getChildren().addAll(
-                TravelerDashboard.label(
-                        "Overall Platform Score",
-                        10,
-                        TravelerDashboard.MUTED,
-                        true
-                ),
-                TravelerDashboard.label(
-                        "96 / 100  Excellent",
-                        17,
-                        TravelerDashboard.GREEN_BRIGHT,
-                        true
-                )
-        );
-
-        card.getChildren().add(scoreBox);
-
-        return card;
-    }
-
-    // =========================================================
-    // INSIGHT ROW
-    // =========================================================
-
-    private HBox insightRow(
-            String icon,
-            String title,
-            String mainValue,
-            String detail
-    ) {
-
-        HBox row = new HBox(10);
-
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setPadding(new Insets(6, 0, 6, 0));
-
-        Label iconLabel = TravelerDashboard.label(
-                icon,
-                17,
-                TravelerDashboard.GREEN_BRIGHT,
-                true
-        );
-
-        VBox text = new VBox(3);
-
-        text.getChildren().addAll(
-                TravelerDashboard.label(
-                        title,
-                        9,
-                        TravelerDashboard.MUTED,
-                        true
-                ),
-                TravelerDashboard.label(
-                        mainValue,
-                        12,
-                        TravelerDashboard.WHITE,
-                        true
-                )
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label detailLabel = TravelerDashboard.label(
-                detail,
-                9,
-                TravelerDashboard.ORANGE_LIGHT,
-                true
-        );
-
-        row.getChildren().addAll(
-                iconLabel,
-                text,
-                spacer,
-                detailLabel
-        );
-
-        return row;
-    }
-
-    // =========================================================
-    // HEALTH ROW
-    // =========================================================
-
-    private HBox healthRow(
-            String title,
-            String status,
-            String color
-    ) {
-
-        HBox row = new HBox();
-
-        row.setAlignment(Pos.CENTER_LEFT);
-
-        Label titleLabel = TravelerDashboard.label(
-                title,
-                11,
-                TravelerDashboard.WHITE,
-                false
-        );
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label statusLabel = TravelerDashboard.label(
-                "● " + status,
-                10,
-                color,
-                true
-        );
-
-        row.getChildren().addAll(
-                titleLabel,
-                spacer,
-                statusLabel
-        );
-
-        return row;
-    }
-
-    // =========================================================
-    // GRID HELPERS
-    // =========================================================
-
-    private GridPane createFourColumnGrid() {
-
-        GridPane grid = new GridPane();
-
-        grid.setHgap(16);
-        grid.setVgap(16);
-
-        for (int i = 0; i < 4; i++) {
-
-            ColumnConstraints column =
-                    new ColumnConstraints();
-
-            column.setPercentWidth(25);
-            column.setHgrow(Priority.ALWAYS);
-
-            grid.getColumnConstraints().add(column);
+        private void render(Map<String, Long> c, Map<String, Long> plans, Map<String, Long> bookings,
+                        Map<String, Long> trips, Map<String, Long> users, Map<String, Long> revenue,
+                        Map<String, Double> earnings) {
+                VBox page = new VBox(18);
+                page.setPadding(new Insets(22));
+                HBox head = new HBox(12);
+                head.setAlignment(Pos.CENTER_LEFT);
+                VBox titles = new VBox(4);
+                titles.getChildren().addAll(
+                                label("ADMIN INTELLIGENCE CENTER", 12, TravelerDashboard.GREEN_BRIGHT, true),
+                                label("Analytics & Performance", 30, TravelerDashboard.WHITE, true),
+                                label("Live operational intelligence from Firebase", 14, TravelerDashboard.MUTED,
+                                                false));
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                Button refresh = new Button("↻ Refresh Data");
+                styleButton(refresh, false);
+                refresh.setOnAction(x -> {
+                        showLoading();
+                        loadData();
+                });
+                head.getChildren().addAll(titles, sp, refresh);
+                page.getChildren().add(head);
+                GridPane grid = new GridPane();
+                grid.setHgap(14);
+                grid.setVgap(14);
+                for (int i = 0; i < 4; i++) {
+                        ColumnConstraints cc = new ColumnConstraints();
+                        cc.setPercentWidth(25);
+                        grid.getColumnConstraints().add(cc);
+                }
+                String[] keys = { "Travelers", "Organizers", "Partners", "Brands", "Trips", "Products", "Bookings",
+                                "Subscriptions", "Payments" };
+                String[] icons = { "♟", "⚑", "🤝", "▣", "⌖", "▣", "▦", "♛", "▤" };
+                String[] colors = { "#1597E5", "#16B364", "#8B5CF6", "#F79009", "#F43F5E", "#06B6D4", "#EAB308",
+                                "#EC4899", "#6366F1" };
+                for (int i = 0; i < keys.length; i++)
+                        grid.add(kpi(keys[i], icons[i], String.valueOf(c.getOrDefault(keys[i], 0L)), colors[i]), i % 4,
+                                        i / 4);
+                page.getChildren().add(section("Platform Overview", grid));
+                HBox row1 = new HBox(16);
+                row1.getChildren().addAll(chartCard("Free vs Premium Users", pie(plans)),
+                                chartCard("Premium Users by Login", bar(loginOnly(users))));
+                page.getChildren().add(section("Subscription Intelligence", row1));
+                HBox rowPremiumRevenue = new HBox(16);
+                rowPremiumRevenue.getChildren()
+                                .add(chartCard("Premium Revenue by Login", currencyBar(loginOnly(revenue))));
+                page.getChildren().add(section("Premium Revenue Analysis", rowPremiumRevenue));
+                HBox row2 = new HBox(16);
+                row2.getChildren().addAll(chartCard("Booking Status", bar(bookings)),
+                                chartCard("Trip Status", bar(trips)),
+                                chartCard("Monthly Subscription Earnings", line(earnings)));
+                page.getChildren().add(section("Operational & Revenue Analysis", row2));
+                VBox text = card();
+                text.getChildren().add(label("Textual Analytics", 20, TravelerDashboard.WHITE, true));
+                long total = c.getOrDefault("Travelers", 0L) + c.getOrDefault("Organizers", 0L)
+                                + c.getOrDefault("Partners", 0L) + c.getOrDefault("Brands", 0L);
+                double totalEarn = earnings.values().stream().mapToDouble(Double::doubleValue).sum();
+                text.getChildren().addAll(insight("User ecosystem",
+                                total + " total user, organizer, partner and brand records are currently available."),
+                                insight("Subscription users", users.values().stream().mapToLong(Long::longValue).sum()
+                                                + " unique users are represented in subscription plans."),
+                                insight("Subscription earnings", "₹" + String.format("%,.2f", totalEarn)
+                                                + " recorded across the displayed six-month payment window."),
+                                insight("Demand",
+                                                "" + c.getOrDefault("Bookings", 0L)
+                                                                + " bookings are distributed across "
+                                                                + c.getOrDefault("Trips", 0L) + " trips."));
+                page.getChildren().add(text);
+                ScrollPane scroll = new ScrollPane(page);
+                scroll.setFitToWidth(true);
+                scroll.setStyle("-fx-background:" + TravelerDashboard.BG + ";-fx-background-color:"
+                                + TravelerDashboard.BG + ";");
+                contentRoot.setCenter(scroll);
         }
 
-        return grid;
-    }
-
-    // =========================================================
-    // NAVIGATION
-    // =========================================================
-
-    private void navigate(String key) {
-
-        if (Login.homeStage == null) {
-            return;
+        private VBox kpi(String name, String icon, String value, String color) {
+                VBox b = card();
+                b.setPrefHeight(118);
+                b.setMinHeight(118);
+                HBox row = new HBox(12);
+                row.setAlignment(Pos.CENTER_LEFT);
+                Label ic = label(icon, 34, "#F5F4EE", true);
+                ic.setMinSize(62, 62);
+                ic.setPrefSize(62, 62);
+                ic.setAlignment(Pos.CENTER);
+                ic.setStyle("-fx-background-color:" + color
+                                + "; -fx-background-radius:16; -fx-text-fill:#F5F4EE; -fx-font-size:30px;");
+                VBox info = new VBox(3);
+                info.setAlignment(Pos.CENTER_LEFT);
+                info.getChildren().addAll(label(name, 14, TravelerDashboard.WHITE, true),
+                                label(value, 29, TravelerDashboard.WHITE, true),
+                                label("● Live records", 12, TravelerDashboard.GREEN_BRIGHT, false));
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                Label chart = label("▮▮▮", 20, color, true);
+                row.getChildren().addAll(ic, info, sp, chart);
+                b.getChildren().add(row);
+                return b;
         }
 
-        switch (key) {
-
-            case "Dashboard" ->
-                    Login.homeStage.setScene(
-                            new AdminDashboard()
-                                    .getAdminDashboardScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-
-        /*    case "Users" ->
-                    Login.homeStage.setScene(
-                            new AdminUserManagementView()
-                                    .getAdminUserManagementViewScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-                    */
-
-            case "Payments" ->
-                    Login.homeStage.setScene(
-                            new AdminPaymentManagementView()
-                                    .getAdminPaymentManagementViewScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-
-            case "" ->
-                    Login.homeStage.setScene(
-                            new AdminTravelerChatManagementView()
-                                    .getAdminTravelerChatControlScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-
-            case "Disputes" ->
-                    Login.homeStage.setScene(
-                            new AdminSupportManagementView()
-                                    .getAdminSupportManagementViewScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-
-            case "Analytics" -> {
-                // Already on analytics page
-            }
-
-            case "Notifications" ->
-                    Login.homeStage.setScene(
-                            new AdminNotificationView()
-                                    .getAdminNotificationViewScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-
-            case "Profile" ->
-                    Login.homeStage.setScene(
-                            new AdminProfileView()
-                                    .getAdminProfileViewScene(
-                                            () -> Login.homeStage.setScene(scene)
-                                    )
-                    );
-
-            case "Logout" ->
-                    Login.homeStage.close();
-
-            default -> {
-            }
+        private Chart chartBase(Chart c) {
+                c.setLegendVisible(true);
+                c.setAnimated(false);
+                c.setPrefHeight(270);
+                return c;
         }
-    }
 
-    // =========================================================
-    // SCROLL CONTENT
-    // =========================================================
+        private <T> Map<String, T> loginOnly(Map<String, T> source) {
+                Map<String, T> result = new LinkedHashMap<>();
+                for (String role : Arrays.asList("Brand", "Partner", "Organizer")) {
+                        if (source.containsKey(role))
+                                result.put(role, source.get(role));
+                        else if (source.containsKey(role.toLowerCase()))
+                                result.put(role, source.get(role.toLowerCase()));
+                        else
+                                result.put(role, null);
+                }
+                return result;
+        }
 
-    private void setScrollContent(VBox content) {
+        private PieChart pie(Map<String, Long> d) {
+                PieChart p = new PieChart();
+                d.forEach((k, v) -> p.getData().add(new PieChart.Data(k, v)));
+                return (PieChart) chartBase(p);
+        }
 
-        ScrollPane scroll = new ScrollPane(content);
+        private BarChart<String, Number> bar(Map<String, Long> d) {
+                CategoryAxis x = new CategoryAxis();
+                NumberAxis y = new NumberAxis();
+                BarChart<String, Number> b = new BarChart<>(x, y);
+                b.setLegendVisible(false);
+                XYChart.Series<String, Number> s = new XYChart.Series<>();
+                d.forEach((k, v) -> s.getData().add(new XYChart.Data<>(k, v)));
+                b.getData().add(s);
+                return (BarChart<String, Number>) chartBase(b);
+        }
 
-        scroll.setFitToWidth(true);
+        private BarChart<String, Number> currencyBar(Map<String, Long> d) {
+                CategoryAxis x = new CategoryAxis();
+                NumberAxis y = new NumberAxis();
+                y.setLabel("Revenue (₹)");
+                BarChart<String, Number> b = new BarChart<>(x, y);
+                b.setLegendVisible(false);
+                XYChart.Series<String, Number> s = new XYChart.Series<>();
+                d.forEach((k, v) -> s.getData().add(new XYChart.Data<>(k, v)));
+                b.getData().add(s);
+                return (BarChart<String, Number>) chartBase(b);
+        }
 
-        scroll.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
+        private LineChart<String, Number> line(Map<String, Double> d) {
+                CategoryAxis x = new CategoryAxis();
+                NumberAxis y = new NumberAxis();
+                LineChart<String, Number> l = new LineChart<>(x, y);
+                l.setLegendVisible(false);
+                XYChart.Series<String, Number> s = new XYChart.Series<>();
+                d.forEach((k, v) -> s.getData().add(new XYChart.Data<>(k, v)));
+                l.getData().add(s);
+                return (LineChart<String, Number>) chartBase(l);
+        }
 
-        scroll.setVbarPolicy(
-                ScrollPane.ScrollBarPolicy.AS_NEEDED
-        );
+        private VBox chartCard(String title, Chart chart) {
+                VBox b = card();
+                b.setPrefWidth(400);
+                b.getChildren().addAll(label(title, 17, TravelerDashboard.WHITE, true), chart);
+                return b;
+        }
 
-        scroll.setPannable(true);
+        private VBox section(String title, Node n) {
+                VBox b = new VBox(10);
+                b.getChildren().addAll(label(title, 20, TravelerDashboard.WHITE, true), n);
+                return b;
+        }
 
-        scroll.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background:transparent;" +
-                "-fx-border-color:transparent;"
-        );
+        private VBox insight(String t, String s) {
+                VBox b = new VBox(3);
+                b.getChildren().addAll(label(t, 14, TravelerDashboard.GREEN_BRIGHT, true),
+                                label(s, 13, TravelerDashboard.TEXT, false));
+                return b;
+        }
 
-        contentRoot.setCenter(scroll);
-    }
+        private VBox card() {
+                VBox b = new VBox(10);
+                b.setPadding(new Insets(16));
+                b.setStyle("-fx-background-color:" + TravelerDashboard.CARD
+                                + ";-fx-background-radius:14;-fx-border-color:" + TravelerDashboard.BORDER
+                                + ";-fx-border-radius:14;");
+                HBox.setHgrow(b, Priority.ALWAYS);
+                return b;
+        }
+
+        private Label label(String t, double z, String c, boolean bold) {
+                Label l = new Label(t);
+                l.setWrapText(true);
+                l.setStyle("-fx-text-fill:" + c + ";-fx-font-size:" + z + "px;-fx-font-weight:"
+                                + (bold ? "bold" : "normal") + ";");
+                return l;
+        }
+
+        private void styleButton(Button b, boolean p) {
+                b.setStyle("-fx-background-color:" + (p ? TravelerDashboard.ORANGE : TravelerDashboard.CARD_2)
+                                + ";-fx-text-fill:" + TravelerDashboard.WHITE
+                                + ";-fx-padding:10 16;-fx-background-radius:9;-fx-border-color:"
+                                + TravelerDashboard.BORDER + ";-fx-border-radius:9;");
+        }
+
+        private void navigate(String k) {
+                if (HomeStage.homeStage == null)
+                        return;
+                switch (k) {
+                        case "Dashboard":
+                                HomeStage.homeStage.setScene(new AdminDashboard().getAdminDashboardScene(null));
+                                break;
+                        case "Users":
+                        case "User Management":
+                                HomeStage.homeStage.setScene(
+                                                new AdminUserManagementView().getAdminUserManagementViewScene(null));
+                                break;
+                        case "Subscriptions":
+                                HomeStage.homeStage.setScene(new AdminSubscriptionManagementView()
+                                                .getAdminSubscriptionManagementViewScene(null));
+                                break;
+                        case "Payments":
+                                HomeStage.homeStage.setScene(new AdminPaymentManagementView()
+                                                .getAdminPaymentManagementViewScene(null));
+                                break;
+                        case "About Us":
+                                HomeStage.homeStage.setScene(new AboutUsView().getAboutUsViewScene(null));
+                                break;
+                        case "Logout":
+                                Login.logout();
+                                break;
+                        default:
+                                break;
+                }
+        }
 }

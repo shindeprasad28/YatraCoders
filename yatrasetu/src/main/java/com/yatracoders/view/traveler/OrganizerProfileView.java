@@ -1,5 +1,7 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.dao.OrganizerDao;
 import com.yatracoders.model.Organizer;
@@ -155,9 +157,9 @@ private void openBack() {
         return;
     }
 
-    if (Login.homeStage != null) {
+    if (HomeStage.homeStage != null) {
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 new ExploreView()
                         .getExploreViewScene(
                                 this::showCurrentScene
@@ -172,14 +174,16 @@ private void openBack() {
 
 private void openChat() {
 
-    if (Login.homeStage == null) {
+    if (HomeStage.homeStage == null) {
         return;
     }
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new ChatView()
                     .getChatViewScene(
-                            () -> showCurrentScene()
+                            () -> showCurrentScene(),
+                            profileId,
+                            name
                     )
     );
 }
@@ -192,7 +196,7 @@ private void navigate(
         String key
 ) {
 
-    if (Login.homeStage == null) {
+    if (HomeStage.homeStage == null) {
         return;
     }
 
@@ -200,7 +204,7 @@ private void navigate(
 
         case "Dashboard":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new TravelerDashboard()
                             .getTravelerDashboardScene(
                                     this::showCurrentScene
@@ -210,7 +214,7 @@ private void navigate(
 
         case "Explore":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new ExploreView()
                             .getExploreViewScene(
                                     this::showCurrentScene
@@ -220,7 +224,7 @@ private void navigate(
 
         case "My Bookings":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new MyBookingsView()
                             .getMyBookingsViewScene(
                                     this::showCurrentScene
@@ -230,7 +234,7 @@ private void navigate(
 
         case "Marketplace":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new MarketplaceView()
                             .getMarketplaceViewScene(
                                     this::showCurrentScene
@@ -240,7 +244,7 @@ private void navigate(
 
         case "Chat":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new ChatView()
                             .getChatViewScene(
                                     this::showCurrentScene
@@ -250,7 +254,7 @@ private void navigate(
 
         case "Map":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new MapView()
                             .getMapViewScene(
                                     this::showCurrentScene
@@ -260,7 +264,7 @@ private void navigate(
 
         case "AI Assistant":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AIAssistantView()
                             .getAIAssistantViewScene(
                                     this::showCurrentScene
@@ -270,7 +274,7 @@ private void navigate(
 
         case "Support":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new SupportView()
                             .getSupportViewScene(
                                     this::showCurrentScene
@@ -280,7 +284,7 @@ private void navigate(
 
         case "Profile":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new TravelerProfileView()
                             .getTravelerProfileViewScene(
                                     this::showCurrentScene
@@ -290,7 +294,7 @@ private void navigate(
 
         case "Notification":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new TravelerNotificationView()
                             .getTravelerNotificationViewScene(
                                     this::showCurrentScene
@@ -316,11 +320,11 @@ private void navigate(
 private void showCurrentScene() {
 
     if (
-            Login.homeStage != null
+            HomeStage.homeStage != null
                     && scene != null
     ) {
 
-        Login.homeStage.setScene(scene);
+        HomeStage.homeStage.setScene(scene);
     }
 }
 

@@ -1,5 +1,7 @@
 package com.yatracoders.view.admin;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -320,8 +322,8 @@ public class AdminTravelerChatManagementView {
         scene =
                 new Scene(
                         root,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -1851,7 +1853,7 @@ public class AdminTravelerChatManagementView {
             String key
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -1859,11 +1861,11 @@ public class AdminTravelerChatManagementView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminDashboard()
                                 .getAdminDashboardScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1874,10 +1876,10 @@ public class AdminTravelerChatManagementView {
 
 
            case "Users" :
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new AdminUserManagementView()
                                     .getAdminUserManagementViewScene(
-                                            () -> Login.homeStage.setScene(scene)
+                                            () -> HomeStage.homeStage.setScene(scene)
                                     )
                     );
                     
@@ -1889,11 +1891,11 @@ public class AdminTravelerChatManagementView {
         
              case "Payments":
                 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminPaymentManagementView()
                                 .getAdminPaymentManagementViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1903,36 +1905,45 @@ public class AdminTravelerChatManagementView {
 
       
                 case "Support/Ticekts":
-                        Login.homeStage.setScene(
+                        HomeStage.homeStage.setScene(
                                 new AdminSupportManagementView()
                                 .getAdminSupportManagementViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(scene)
                                 )
                         );
                         break;
 
                  case "Analytics":
-                        Login.homeStage.setScene(
+                        HomeStage.homeStage.setScene(
                                 new AdminAnalyticsView()
                                 .getAdminAnalyticsViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(scene)
                                 )
                         );
                         break;       
 
+            case "About Us":
+                HomeStage.homeStage.setScene(
+                        new AboutUsView()
+                                .getAboutUsViewScene(
+                                        () -> HomeStage.homeStage.setScene(scene)
+                                )
+                );
+                break;
+
  
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminProfileView()
                                 .getAdminProfileViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1943,11 +1954,11 @@ public class AdminTravelerChatManagementView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminNotificationView()
                                 .getAdminNotificationViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )

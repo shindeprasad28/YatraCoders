@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.dao.BookingDao;
 import com.yatracoders.dao.TravelerDao;
 import com.yatracoders.model.Booking;
@@ -12,7 +14,6 @@ import com.yatracoders.view.common.TopBar;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -29,10 +30,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -51,7 +48,7 @@ public class OrganizerTripDetailsView {
     private static final String WHITE = Sidebar.WHITE;
     private static final String TEXT = Sidebar.TEXT;
     private static final String MUTED = Sidebar.MUTED;
-    private static final String ORANGE = Sidebar.ORANGE;
+    //private static final String ORANGE = Sidebar.ORANGE;
     private static final String GREEN = "#A7D638";
 
     private final BookingDao bookingDao = new BookingDao();
@@ -113,7 +110,8 @@ public class OrganizerTripDetailsView {
         scroll.setStyle("-fx-background-color:" + BG + ";-fx-background:" + BG + ";-fx-border-color:transparent;");
 
         root.setCenter(scroll);
-        scene = new Scene(root, 1400, 850);
+        scene = new Scene(root,HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight());
 
         showTripManagement();
         return scene;
@@ -582,13 +580,6 @@ public class OrganizerTripDetailsView {
         return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase(Locale.ROOT);
     }
 
-    private String formatDate(long millis) {
-        if (millis <= 0) return "";
-        return DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a")
-                .withZone(ZoneId.systemDefault())
-                .format(Instant.ofEpochMilli(millis));
-    }
-
     private Scene buildErrorScene(String message) {
         BorderPane root = new BorderPane();
         root.setStyle("-fx-background-color:" + BG + ";");
@@ -601,17 +592,18 @@ public class OrganizerTripDetailsView {
         });
         content.getChildren().add(back);
         root.setCenter(content);
-        return new Scene(root, 1400, 850);
+        return new Scene(root,HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight());
     }
 
     private void navigate(String key) {
-        if (Login.homeStage == null) return;
+        if (HomeStage.homeStage == null) return;
 
         switch (key) {
             case "Trips" -> {
                 if (callbackScene != null) callbackScene.run();
             }
-            case "Dashboard" -> Login.homeStage.setScene(new OrganizerDashboard(key).getOrganizerDashboardScene(() -> Login.homeStage.setScene(scene)));
+            case "Dashboard" -> HomeStage.homeStage.setScene(new OrganizerDashboard(key).getOrganizerDashboardScene(() -> HomeStage.homeStage.setScene(scene)));
             case "Logout" -> Login.logout();
             default -> {
                 // Keep the detail page focused on the selected trip.

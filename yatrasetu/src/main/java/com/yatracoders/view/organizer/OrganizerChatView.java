@@ -1,5 +1,21 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.HomeStage;
+
+import com.google.cloud.firestore.ListenerRegistration;
+import com.yatracoders.controller.ImageUploadController;
+import com.yatracoders.controller.OrganizerTripController;
+import com.yatracoders.dao.BookingDao;
+import com.yatracoders.dao.RealtimeChatDao;
+import com.yatracoders.dao.TravelerDao;
+import com.yatracoders.dao.PartnerDao;
+import com.yatracoders.model.Booking;
+import com.yatracoders.model.ChatConversation;
+import com.yatracoders.model.ChatMessage;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.Trip;
+import com.yatracoders.model.Traveler;
+import com.yatracoders.model.Partner;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -8,2394 +24,635 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextArea;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
-/**
- * Organizer Chat
- *
- * Supports:
- *
- * 1. Explore Services & Brands
- *      Profile -> Chat
- *
- * 2. Traveler -> Organizer
- *
- * 3. Organizer Groups
- *      Create Group
- *      Add Member by Email
- *      Group Chat
- */
 public class OrganizerChatView {
 
     private Scene scene;
-
     private VBox conversationList;
     private VBox messageContainer;
-
+    private VBox actionPanel;
     private Label conversationTitle;
     private Label conversationSubtitle;
-
-    private VBox actionPanel;
     private ScrollPane messageScroll;
+    private String selectedConversationId;
+    private String selectedOtherUid;
 
-    // =========================================================
-    // EXPLORE CHAT MODEL
-    // =========================================================
+    private final RealtimeChatDao chatDao = new RealtimeChatDao();
+    private final TravelerDao travelerDao = new TravelerDao();
+    private final PartnerDao partnerDao = new PartnerDao();
+    private final ImageUploadController imageUploader = new ImageUploadController();
+    private final OrganizerTripController tripController = new OrganizerTripController();
+    private final BookingDao bookingDao = new BookingDao();
+    private ListenerRegistration conversationListener;
+    private ListenerRegistration messageListener;
+    private final List<ChatConversation> conversations = new ArrayList<>();
 
-    private static final List<ExploreChat> exploreChats =
-            new ArrayList<>();
-
-    private static class ExploreChat {
-
-        final String name;
-        final String type;
-        final String category;
-        final String profileId;
-
-        ExploreChat(
-                String name,
-                String type,
-                String category,
-                String profileId
-        ) {
-
-            this.name = name;
-            this.type = type;
-            this.category = category;
-            this.profileId = profileId;
-        }
+    public Scene getOrganizerChatViewScene(Runnable callback) {
+        return buildScene(callback);
     }
 
-    // =========================================================
-    // SCENE
-    // =========================================================
-
-    public Scene getOrganizerChatViewScene(
-            Runnable callback
-    ) {
-
-        Sidebar.SceneHolder holder =
-                new Sidebar.SceneHolder();
-
-        holder.setNavigator(
-                this::navigate
-        );
-
-        BorderPane root =
-                new BorderPane();
-
-        root.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";"
-        );
-
-        root.setLeft(
-                new Sidebar()
-                        .createSidebar(
-                                holder,
-                                "Organizer",
-                                "Chat"
-                        )
-        );
-
+    private Scene buildScene(Runnable callback) {
+        Sidebar.SceneHolder holder = new Sidebar.SceneHolder();
+        holder.setNavigator(this::navigate);
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color:" + Sidebar.BG + ";");
+        root.setLeft(new Sidebar().createSidebar(holder, "Organizer", "Chat"));
         root.setTop(
-                new TopBar()
-                        .createTopBar(
-                                holder,
-                                "Chat",
-                                "Connect with travelers, partners, brands and groups"
-                        )
-        );
+                new TopBar().createTopBar(holder, "Chat", "Private trip groups and real-time traveler communication"));
 
-        HBox chatRoot =
-                new HBox(14);
+        HBox chatRoot = new HBox(14);
+        // chatRoot.setPadding(new Insets(18));
+        chatRoot.setPadding(new Insets(34, 54, 70, 54) );
 
-        chatRoot.setPadding(
-                new Insets(18)
-        );
+        chatRoot.setStyle("-fx-background-color:" + Sidebar.BG + ";");
+        VBox sidebar = createChatSidebar();
+        VBox window = createChatWindow();
+        HBox.setHgrow(window, Priority.ALWAYS);
+        chatRoot.getChildren().addAll(sidebar, window);
+        root.setCenter(chatRoot);
+        scene = new Scene(root, HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight());
 
-        chatRoot.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";"
-        );
-
-        VBox chatSidebar =
-                createChatSidebar();
-
-        chatRoot.getChildren().add(
-                chatSidebar
-        );
-
-        VBox chatWindow =
-                createChatWindow();
-
-        HBox.setHgrow(
-                chatWindow,
-                Priority.ALWAYS
-        );
-
-        chatRoot.getChildren().add(
-                chatWindow
-        );
-
-        root.setCenter(
-                chatRoot
-        );
-
-        scene =
-                new Scene(
-                        root,
-                        1400,
-                        850
-                );
-
+        LoggedInUser user = Login.getCurrentUser();
+        if (user != null)
+            startConversationListener(user.getUid());
         return scene;
     }
 
-    // =========================================================
-    // CHAT SIDEBAR
-    // =========================================================
-
     private VBox createChatSidebar() {
+        VBox root = new VBox(12);
+        root.setPrefWidth(340);
+        root.setMinWidth(300);
+        root.setPadding(new Insets(16));
+        root.setStyle(cardStyle());
 
-        VBox root =
-                new VBox(12);
+        HBox titleRow = new HBox(8);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+        VBox titles = new VBox(3);
+        titles.getChildren().addAll(label("Chat", 20, Sidebar.CARD, true),
+                label("Travelers & Trip Groups", 11, Sidebar.MUTED, false));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Button createGroup = new Button("+ Group");
+        createGroup.setTooltip(new Tooltip("Creat a Private Trip Group"));
+        createGroup.setStyle(buttonStyle());
+        createGroup.setOnAction(e -> showCreateCustomGroupDialog());
+        titleRow.getChildren().addAll(titles, spacer, createGroup);
+        root.getChildren().add(titleRow);
 
-        root.setPrefWidth(320);
-        root.setMinWidth(290);
+        TextField search = new TextField();
+        search.setPromptText("Search groups or travelers...");
+        search.setStyle(inputStyle());
+        root.getChildren().add(search);
 
-        root.setPadding(
-                new Insets(16)
-        );
-
-        root.setStyle(
-                "-fx-background-color:" +
-                Sidebar.CARD +
-                ";" +
-                "-fx-background-radius:16;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:16;"
-        );
-
-        // =====================================================
-        // HEADER
-        // =====================================================
-
-        HBox header =
-                new HBox(8);
-
-        header.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        VBox titleBox =
-                new VBox(3);
-
-        titleBox.getChildren().addAll(
-
-                label(
-                        "Messages",
-                        20,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        "Organizer conversations",
-                        10,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        // =====================================================
-        // CREATE GROUP BUTTON
-        // =====================================================
-
-        Button createGroupButton =
-                new Button(
-                        "+ Group"
-                );
-
-        createGroupButton.setStyle(
-                "-fx-background-color:" +
-                Sidebar.ORANGE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:9;" +
-                "-fx-padding:8 12;" +
-                "-fx-cursor:hand;"
-        );
-
-        createGroupButton.setOnAction(
-                e -> showCreateGroupDialog()
-        );
-
-        header.getChildren().addAll(
-                titleBox,
-                spacer,
-                createGroupButton
-        );
-
-        root.getChildren().add(
-                header
-        );
-
-        // =====================================================
-        // SEARCH
-        // =====================================================
-
-        TextField search =
-                new TextField();
-
-        search.setPromptText(
-                "Search conversations..."
-        );
-
-        search.setStyle(
-                inputStyle()
-        );
-
-        root.getChildren().add(
-                search
-        );
-
-        // =====================================================
-        // CONVERSATION LIST
-        // =====================================================
-
-        conversationList =
-                new VBox(8);
-
-        createConversationItems();
-
-        ScrollPane scroll =
-                new ScrollPane(
-                        conversationList
-                );
-
+        conversationList = new VBox(8);
+        ScrollPane scroll = new ScrollPane(conversationList);
         scroll.setFitToWidth(true);
-
-        scroll.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        scroll.setVbarPolicy(
-                ScrollPane.ScrollBarPolicy.AS_NEEDED
-        );
-
-        scroll.setPannable(
-                true
-        );
-
-        scroll.setStyle(
-                "-fx-background-color:" +
-                Sidebar.CARD +
-                ";" +
-                "-fx-background:" +
-                Sidebar.CARD +
-                ";" +
-                "-fx-border-color:transparent;"
-        );
-
-        VBox.setVgrow(
-                scroll,
-                Priority.ALWAYS
-        );
-
-        root.getChildren().add(
-                scroll
-        );
-
-        search.textProperty().addListener(
-                (obs, oldValue, newValue) ->
-                        filterConversations(
-                                newValue
-                        )
-        );
-
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+scroll.setStyle(
+    "-fx-background-color:" +
+    Sidebar.BG +
+    ";-fx-background:" +
+    Sidebar.BG +
+    ";-fx-border-color:transparent;"
+);        VBox.setVgrow(scroll, Priority.ALWAYS);
+        root.getChildren().add(scroll);
+        search.textProperty().addListener((obs, oldValue, newValue) -> refreshConversationList(newValue));
         return root;
     }
-
-    // =========================================================
-    // CREATE CONVERSATION ITEMS
-    // =========================================================
-
-    private void createConversationItems() {
-
-        if (conversationList == null) {
-            return;
-        }
-
-        conversationList
-                .getChildren()
-                .clear();
-
-        // =====================================================
-        // GROUPS
-        // =====================================================
-
-        for (
-                OrganizerGroupChat.Group group :
-                OrganizerGroupChat.getGroups()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            groupConversationItem(
-                                    group
-                            )
-                    );
-        }
-
-        // =====================================================
-        // EXPLORE CONVERSATIONS
-        // =====================================================
-
-        for (
-                ExploreChat chat :
-                getExploreChatsSnapshot()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            conversationItem(
-                                    chat.name,
-                                    buildExploreSubtitle(chat),
-                                    chat.type,
-                                    0
-                            )
-                    );
-        }
-
-        // =====================================================
-        // TRAVELER -> ORGANIZER
-        // =====================================================
-
-        for (
-                ChatRecord chat :
-                loadTravelerOrganizerChatsFromDatabase()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            conversationItem(
-                                    chat.name,
-                                    chat.subtitle,
-                                    chat.type,
-                                    chat.unread
-                            )
-                    );
-        }
-
-        // =====================================================
-        // EMPTY
-        // =====================================================
-
-        if (
-                conversationList
-                        .getChildren()
-                        .isEmpty()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            label(
-                                    "No conversations yet.",
-                                    11,
-                                    Sidebar.MUTED,
-                                    false
-                            )
-                    );
-        }
-    }
-
-    // =========================================================
-    // GROUP CONVERSATION ITEM
-    // =========================================================
-
-    private HBox groupConversationItem(
-            OrganizerGroupChat.Group group
-    ) {
-
-        HBox item =
-                new HBox(10);
-
-        item.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        item.setPadding(
-                new Insets(12)
-        );
-
-        item.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:10;" +
-                "-fx-cursor:hand;"
-        );
-
-        Label icon =
-                new Label("👥");
-
-        icon.setStyle(
-                "-fx-font-size:20px;"
-        );
-
-        VBox text =
-                new VBox(4);
-
-        text.getChildren().addAll(
-
-                label(
-                        group.getGroupName(),
-                        13,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        group.getMembers().size() +
-                        " members",
-                        10,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        item.getChildren().addAll(
-                icon,
-                text,
-                spacer
-        );
-
-        item.setOnMouseClicked(
-                e ->
-                        selectGroup(
-                                group
-                        )
-        );
-
-        return item;
-    }
-
-    // =========================================================
-    // CREATE GROUP DIALOG
-    // =========================================================
-
-    private void showCreateGroupDialog() {
-
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
-
-        dialog.setTitle(
-                "Create Group"
-        );
-
-        dialog.setHeaderText(
-                "Create a new organizer group"
-        );
-
-        ButtonType createButton =
-                new ButtonType(
-                        "Create Group"
-                );
-
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .addAll(
-                        createButton,
-                        ButtonType.CANCEL
-                );
-
-        VBox content =
-                new VBox(12);
-
-        content.setPadding(
-                new Insets(15)
-        );
-
-        TextField groupName =
-                new TextField();
-
-        groupName.setPromptText(
-                "Group name"
-        );
-
-        groupName.setStyle(
-                inputStyle()
-        );
-
-        TextArea description =
-                new TextArea();
-
-        description.setPromptText(
-                "Group description (optional)"
-        );
-
-        description.setPrefRowCount(
-                3
-        );
-
-        description.setWrapText(
-                true
-        );
-
-        description.setStyle(
-                inputStyle()
-        );
-
-        content.getChildren().addAll(
-
-                label(
-                        "Group Name",
-                        11,
-                        Sidebar.MUTED,
-                        true
-                ),
-
-                groupName,
-
-                label(
-                        "Description",
-                        11,
-                        Sidebar.MUTED,
-                        true
-                ),
-
-                description
-        );
-
-        dialog.getDialogPane()
-                .setContent(
-                        content
-                );
-
-        Button create =
-                (Button)
-                        dialog.getDialogPane()
-                                .lookupButton(
-                                        createButton
-                                );
-
-        create.addEventFilter(
-                javafx.event.ActionEvent.ACTION,
-                event -> {
-
-                    String name =
-                            groupName
-                                    .getText()
-                                    .trim();
-
-                    if (name.isEmpty()) {
-
-                        showError(
-                                "Please enter a group name."
-                        );
-
-                        event.consume();
-
-                        return;
-                    }
-
-                    OrganizerGroupChat.Group group =
-                            OrganizerGroupChat.createGroup(
-                                    name,
-                                    description.getText()
-                            );
-
-                    if (group == null) {
-
-                        showError(
-                                "A group with this name already exists."
-                        );
-
-                        event.consume();
-
-                        return;
-                    }
-
-                    refreshConversationList();
-
-                    Platform.runLater(
-                            () ->
-                                    selectGroup(
-                                            group
-                                    )
-                    );
-                }
-        );
-
-        dialog.showAndWait();
-    }
-
-    // =========================================================
-    // ADD MEMBER DIALOG
-    // =========================================================
-
-    private void showAddMemberDialog(
-            OrganizerGroupChat.Group group
-    ) {
-
-        if (group == null) {
-            return;
-        }
-
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
-
-        dialog.setTitle(
-                "Add Group Member"
-        );
-
-        dialog.setHeaderText(
-                "Add member using email"
-        );
-
-        ButtonType addButton =
-                new ButtonType(
-                        "Add Member"
-                );
-
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .addAll(
-                        addButton,
-                        ButtonType.CANCEL
-                );
-
-        VBox content =
-                new VBox(12);
-
-        content.setPadding(
-                new Insets(15)
-        );
-
-        TextField emailField =
-                new TextField();
-
-        emailField.setPromptText(
-                "member@example.com"
-        );
-
-        emailField.setStyle(
-                inputStyle()
-        );
-
-        content.getChildren().addAll(
-
-                label(
-                        "Member Email",
-                        11,
-                        Sidebar.MUTED,
-                        true
-                ),
-
-                emailField,
-
-                label(
-                        "Member will be added to this group.",
-                        10,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        dialog.getDialogPane()
-                .setContent(
-                        content
-                );
-
-        Button add =
-                (Button)
-                        dialog.getDialogPane()
-                                .lookupButton(
-                                        addButton
-                                );
-
-        add.addEventFilter(
-                javafx.event.ActionEvent.ACTION,
-                event -> {
-
-                    String email =
-                            emailField
-                                    .getText()
-                                    .trim();
-
-                    if (email.isEmpty()) {
-
-                        showError(
-                                "Please enter member email."
-                        );
-
-                        event.consume();
-
-                        return;
-                    }
-
-                    if (!isValidEmail(email)) {
-
-                        showError(
-                                "Please enter a valid email address."
-                        );
-
-                        event.consume();
-
-                        return;
-                    }
-
-                    if (
-                            group.hasMember(
-                                    email
-                            )
-                    ) {
-
-                        showError(
-                                "This member is already in the group."
-                        );
-
-                        event.consume();
-
-                        return;
-                    }
-
-                    boolean added =
-                            OrganizerGroupChat
-                                    .addMemberByEmail(
-                                            group,
-                                            email
-                                    );
-
-                    if (!added) {
-
-                        showError(
-                                "Unable to add member."
-                        );
-
-                        event.consume();
-
-                        return;
-                    }
-
-                    refreshConversationList();
-
-                    Platform.runLater(
-                            () ->
-                                    selectGroup(
-                                            group
-                                    )
-                    );
-                }
-        );
-
-        dialog.showAndWait();
-    }
-
-    // =========================================================
-    // SELECT GROUP
-    // =========================================================
-
-    private void selectGroup(
-            OrganizerGroupChat.Group group
-    ) {
-
-        if (
-                group == null
-                        || conversationTitle == null
-                        || messageContainer == null
-        ) {
-            return;
-        }
-
-        conversationTitle.setText(
-                group.getGroupName()
-        );
-
-        conversationSubtitle.setText(
-                group.getMembers().size() +
-                " members • Group Chat"
-        );
-
-        messageContainer
-                .getChildren()
-                .clear();
-
-        // =====================================================
-        // EXISTING MESSAGES
-        // =====================================================
-
-        for (
-                OrganizerGroupChat.GroupMessage message :
-                group.getMessages()
-        ) {
-
-            messageContainer
-                    .getChildren()
-                    .add(
-                            createMessage(
-                                    message.getSender(),
-                                    message.getMessage(),
-                                    "You".equalsIgnoreCase(
-                                            message.getSender()
-                                    )
-                            )
-                    );
-        }
-
-        if (
-                group.getMessages()
-                        .isEmpty()
-        ) {
-
-            messageContainer
-                    .getChildren()
-                    .add(
-                            createMessage(
-                                    "System",
-                                    "Group created successfully. Add members and start chatting.",
-                                    false
-                            )
-                    );
-        }
-
-        // =====================================================
-        // GROUP ACTIONS
-        // =====================================================
-
-        actionPanel
-                .getChildren()
-                .clear();
-
-        HBox actions =
-                new HBox(10);
-
-        actions.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Button addMember =
-                new Button(
-                        "+ Add Member"
-                );
-
-        addMember.setStyle(
-                "-fx-background-color:" +
-                Sidebar.ORANGE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:9;" +
-                "-fx-padding:8 14;" +
-                "-fx-cursor:hand;"
-        );
-
-        addMember.setOnAction(
-                e ->
-                        showAddMemberDialog(
-                                group
-                        )
-        );
-
-        Button members =
-                new Button(
-                        "Members (" +
-                        group.getMembers().size() +
-                        ")"
-                );
-
-        members.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-text-fill:" +
-                Sidebar.WHITE +
-                ";" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:9;" +
-                "-fx-background-radius:9;" +
-                "-fx-padding:8 14;" +
-                "-fx-cursor:hand;"
-        );
-
-        members.setOnAction(
-                e ->
-                        showMembersDialog(
-                                group
-                        )
-        );
-
-        actions.getChildren().addAll(
-                addMember,
-                members
-        );
-
-        actionPanel
-                .getChildren()
-                .add(
-                        actions
-                );
-
-        scrollToBottom();
-    }
-
-    // =========================================================
-    // MEMBERS DIALOG
-    // =========================================================
-
-    private void showMembersDialog(
-            OrganizerGroupChat.Group group
-    ) {
-
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
-
-        dialog.setTitle(
-                "Group Members"
-        );
-
-        dialog.setHeaderText(
-                group.getGroupName()
-        );
-
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .add(
-                        ButtonType.CLOSE
-                );
-
-        VBox content =
-                new VBox(10);
-
-        content.setPadding(
-                new Insets(15)
-        );
-
-        if (
-                group.getMembers()
-                        .isEmpty()
-        ) {
-
-            content.getChildren()
-                    .add(
-                            label(
-                                    "No members added yet.",
-                                    11,
-                                    Sidebar.MUTED,
-                                    false
-                            )
-                    );
-
-        } else {
-
-            for (
-                    OrganizerGroupChat.Member member :
-                    group.getMembers()
-            ) {
-
-                HBox row =
-                        new HBox(10);
-
-                row.setAlignment(
-                        Pos.CENTER_LEFT
-                );
-
-                row.setPadding(
-                        new Insets(9)
-                );
-
-                row.setStyle(
-                        "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";" +
-                        "-fx-background-radius:9;" +
-                        "-fx-border-color:" +
-                        Sidebar.BORDER +
-                        ";" +
-                        "-fx-border-radius:9;"
-                );
-
-                Label icon =
-                        new Label("●");
-
-                icon.setStyle(
-                        "-fx-text-fill:" +
-                        Sidebar.ORANGE +
-                        ";"
-                );
-
-                VBox memberText =
-                        new VBox(2);
-
-                memberText.getChildren().addAll(
-
-                        label(
-                                member.getName(),
-                                12,
-                                Sidebar.WHITE,
-                                true
-                        ),
-
-                        label(
-                                member.getEmail(),
-                                10,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
-
-                row.getChildren().addAll(
-                        icon,
-                        memberText
-                );
-
-                content.getChildren()
-                        .add(
-                                row
-                        );
-            }
-        }
-
-        ScrollPane scroll =
-                new ScrollPane(
-                        content
-                );
-
-        scroll.setFitToWidth(
-                true
-        );
-
-        scroll.setPrefHeight(
-                350
-        );
-
-        dialog.getDialogPane()
-                .setContent(
-                        scroll
-                );
-
-        dialog.showAndWait();
-    }
-
-    // =========================================================
-    // FILTER CONVERSATIONS
-    // =========================================================
-
-    private void filterConversations(
-            String value
-    ) {
-
-        String query =
-                value == null
-                        ? ""
-                        : value.trim().toLowerCase();
-
-        if (conversationList == null) {
-            return;
-        }
-
-        conversationList
-                .getChildren()
-                .clear();
-
-        // =====================================================
-        // GROUPS
-        // =====================================================
-
-        for (
-                OrganizerGroupChat.Group group :
-                OrganizerGroupChat.getGroups()
-        ) {
-
-            String searchable =
-                    (
-                            group.getGroupName() +
-                            " " +
-                            group.getDescription()
-                    ).toLowerCase();
-
-            if (
-                    query.isEmpty()
-                            ||
-                    searchable.contains(query)
-            ) {
-
-                conversationList
-                        .getChildren()
-                        .add(
-                                groupConversationItem(
-                                        group
-                                )
-                        );
-            }
-        }
-
-        // =====================================================
-        // EXPLORE
-        // =====================================================
-
-        for (
-                ExploreChat chat :
-                getExploreChatsSnapshot()
-        ) {
-
-            String searchable =
-                    (
-                            chat.name +
-                            " " +
-                            chat.type +
-                            " " +
-                            chat.category
-                    ).toLowerCase();
-
-            if (
-                    query.isEmpty()
-                            ||
-                    searchable.contains(query)
-            ) {
-
-                conversationList
-                        .getChildren()
-                        .add(
-                                conversationItem(
-                                        chat.name,
-                                        buildExploreSubtitle(chat),
-                                        chat.type,
-                                        0
-                                )
-                        );
-            }
-        }
-
-        // =====================================================
-        // TRAVELER
-        // =====================================================
-
-        for (
-                ChatRecord chat :
-                loadTravelerOrganizerChatsFromDatabase()
-        ) {
-
-            String searchable =
-                    (
-                            chat.name +
-                            " " +
-                            chat.subtitle
-                    ).toLowerCase();
-
-            if (
-                    query.isEmpty()
-                            ||
-                    searchable.contains(query)
-            ) {
-
-                conversationList
-                        .getChildren()
-                        .add(
-                                conversationItem(
-                                        chat.name,
-                                        chat.subtitle,
-                                        chat.type,
-                                        chat.unread
-                                )
-                        );
-            }
-        }
-
-        if (
-                conversationList
-                        .getChildren()
-                        .isEmpty()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            label(
-                                    "No matching conversations.",
-                                    11,
-                                    Sidebar.MUTED,
-                                    false
-                            )
-                    );
-        }
-    }
-
-    // =========================================================
-    // REFRESH LIST
-    // =========================================================
-
-    private void refreshConversationList() {
-
-        if (conversationList == null) {
-            return;
-        }
-
-        createConversationItems();
-    }
-
-    // =========================================================
-    // EXPLORE SUBTITLE
-    // =========================================================
-
-    private String buildExploreSubtitle(
-            ExploreChat chat
-    ) {
-
-        String category =
-                chat.category == null
-                        ? ""
-                        : chat.category.trim();
-
-        String type =
-                chat.type == null
-                        ? ""
-                        : chat.type.trim();
-
-        if (category.isEmpty()) {
-            return type;
-        }
-
-        return category +
-                " • " +
-                type;
-    }
-
-    private List<ExploreChat>
-    getExploreChatsSnapshot() {
-
-        return new ArrayList<>(
-                exploreChats
-        );
-    }
-
-    // =========================================================
-    // DATABASE CHAT RECORD
-    // =========================================================
-
-    private static class ChatRecord {
-
-        String name;
-        String subtitle;
-        String type;
-        int unread;
-
-        ChatRecord(
-                String name,
-                String subtitle,
-                String type,
-                int unread
-        ) {
-
-            this.name = name;
-            this.subtitle = subtitle;
-            this.type = type;
-            this.unread = unread;
-        }
-    }
-
-    // =========================================================
-    // DATABASE / DAO
-    // =========================================================
-
-    private List<ChatRecord>
-    loadTravelerOrganizerChatsFromDatabase() {
-
-        /*
-         * Replace this with DAO/Firebase later.
-         */
-        return new ArrayList<>();
-    }
-
-    // =========================================================
-    // CONVERSATION ITEM
-    // =========================================================
-
-    private HBox conversationItem(
-            String name,
-            String subtitle,
-            String type,
-            int unread
-    ) {
-
-        HBox item =
-                new HBox(10);
-
-        item.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        item.setPadding(
-                new Insets(12)
-        );
-
-        item.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:10;" +
-                "-fx-cursor:hand;"
-        );
-
-        VBox text =
-                new VBox(4);
-
-        text.getChildren().addAll(
-
-                label(
-                        name,
-                        13,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        subtitle,
-                        10,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        item.getChildren().addAll(
-                text,
-                spacer
-        );
-
-        if (unread > 0) {
-
-            Label unreadLabel =
-                    new Label(
-                            String.valueOf(unread)
-                    );
-
-            unreadLabel.setStyle(
-                    "-fx-background-color:" +
-                    Sidebar.ORANGE +
-                    ";" +
-                    "-fx-text-fill:white;" +
-                    "-fx-background-radius:20;" +
-                    "-fx-padding:4 7;" +
-                    "-fx-font-size:9px;" +
-                    "-fx-font-weight:bold;"
-            );
-
-            item.getChildren().add(
-                    unreadLabel
-            );
-        }
-
-        item.setOnMouseClicked(
-                e ->
-                        selectConversation(
-                                name,
-                                subtitle,
-                                type
-                        )
-        );
-
-        return item;
-    }
-
-    // =========================================================
-    // CHAT WINDOW
-    // =========================================================
 
     private VBox createChatWindow() {
+        VBox root = new VBox();
+        root.setStyle(cardStyle());
+        VBox header = new VBox(4);
+        header.setPadding(new Insets(16));
+        conversationTitle = label("Select a chat", 18, Sidebar.WHITE, true);
+        conversationSubtitle = label("Trip groups appear here automatically when you create trips.", 11, Sidebar.MUTED,
+                false);
+        header.getChildren().addAll(conversationTitle, conversationSubtitle);
 
-        VBox root =
-                new VBox(0);
+        messageContainer = new VBox(12);
+        messageContainer.setPadding(new Insets(18));
+        messageScroll = new ScrollPane(messageContainer);
+        messageScroll.setFitToWidth(true);
+        messageScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        messageScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        messageScroll.setStyle("-fx-background:" + Sidebar.BG + ";-fx-background-color:" + Sidebar.BG
+                + ";-fx-border-color:transparent;");
+        VBox.setVgrow(messageScroll, Priority.ALWAYS);
 
-        root.setStyle(
-                "-fx-background-color:" +
-                Sidebar.CARD +
-                ";" +
-                "-fx-background-radius:16;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:16;"
-        );
+        actionPanel = new VBox(6);
+        actionPanel.setPadding(new Insets(8, 12, 0, 12));
 
-        // =====================================================
-        // HEADER
-        // =====================================================
+        TextField field = new TextField();
+        field.setPromptText("Write a message...");
+        field.setStyle(inputStyle());
+        HBox.setHgrow(field, Priority.ALWAYS);
 
-        VBox header =
-                new VBox(4);
+        Button image = new Button("🎥");
+        image.setTooltip(new Tooltip("Send image"));
+        image.setStyle(imageButtonStyle());
+        image.setOnAction(e -> chooseAndSendImage());
 
-        header.setPadding(
-                new Insets(16)
-        );
+        Button send = new Button("Send");
+        send.setStyle(buttonStyle());
+        send.setOnAction(e -> sendMessage(field));
+        field.setOnAction(e -> sendMessage(field));
 
-        conversationTitle =
-                label(
-                        "Select a conversation",
-                        17,
-                        Sidebar.WHITE,
-                        true
-                );
-
-        conversationSubtitle =
-                label(
-                        "Choose a conversation from the left.",
-                        11,
-                        Sidebar.MUTED,
-                        false
-                );
-
-        header.getChildren().addAll(
-                conversationTitle,
-                conversationSubtitle
-        );
-
-        root.getChildren().add(
-                header
-        );
-
-        // =====================================================
-        // MESSAGES
-        // =====================================================
-
-        messageContainer =
-                new VBox(12);
-
-        messageContainer.setPadding(
-                new Insets(18)
-        );
-
-        messageScroll =
-                new ScrollPane(
-                        messageContainer
-                );
-
-        messageScroll.setFitToWidth(
-                true
-        );
-
-        messageScroll.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        messageScroll.setVbarPolicy(
-                ScrollPane.ScrollBarPolicy.AS_NEEDED
-        );
-
-        messageScroll.setPannable(
-                true
-        );
-
-        messageScroll.setStyle(
-                "-fx-background:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-border-color:transparent;"
-        );
-
-        VBox.setVgrow(
-                messageScroll,
-                Priority.ALWAYS
-        );
-
-        root.getChildren().add(
-                messageScroll
-        );
-
-        // =====================================================
-        // ACTION PANEL
-        // =====================================================
-
-        actionPanel =
-                new VBox(8);
-
-        actionPanel.setPadding(
-                new Insets(
-                        10,
-                        12,
-                        0,
-                        12
-                )
-        );
-
-        root.getChildren().add(
-                actionPanel
-        );
-
-        // =====================================================
-        // MESSAGE INPUT
-        // =====================================================
-
-        HBox input =
-                new HBox(10);
-
-        input.setPadding(
-                new Insets(12)
-        );
-
-        TextField messageField =
-                new TextField();
-
-        messageField.setPromptText(
-                "Write a message..."
-        );
-
-        messageField.setStyle(
-                inputStyle()
-        );
-
-        HBox.setHgrow(
-                messageField,
-                Priority.ALWAYS
-        );
-
-        Button send =
-                new Button(
-                        "Send"
-                );
-
-        send.setStyle(
-                "-fx-background-color:" +
-                Sidebar.ORANGE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:10;" +
-                "-fx-padding:10 18;" +
-                "-fx-cursor:hand;"
-        );
-
-        send.setOnAction(
-                e ->
-                        sendMessage(
-                                messageField
-                        )
-        );
-
-        messageField.setOnAction(
-                e ->
-                        sendMessage(
-                                messageField
-                        )
-        );
-
-        input.getChildren().addAll(
-                messageField,
-                send
-        );
-
-        root.getChildren().add(
-                input
-        );
-
+        HBox input = new HBox(8, image, field, send);
+        input.setAlignment(Pos.CENTER_LEFT);
+        input.setPadding(new Insets(12));
+        root.getChildren().addAll(header, messageScroll, actionPanel, input);
         return root;
     }
 
-    // =========================================================
-    // SELECT CONVERSATION
-    // =========================================================
+    private void startConversationListener(String uid) {
+        if (conversationListener != null)
+            conversationListener.remove();
+        conversationListener = chatDao.listenConversations(uid, (snapshots, error) -> {
+            if (error != null) {
+                error.printStackTrace();
+                return;
+            }
+            List<ChatConversation> fresh = chatDao.getConversationsForUser(uid);
+            Platform.runLater(() -> {
+                conversations.clear();
+                conversations.addAll(fresh);
+                refreshConversationList("");
+                ChatConversation selected = findConversation(selectedConversationId);
+                if (selected != null)
+                    updateHeader(selected);
+            });
+        });
+    }
 
-    private void selectConversation(
-            String title,
-            String subtitle,
-            String type
-    ) {
-
-        if (
-                conversationTitle == null
-                        ||
-                messageContainer == null
-        ) {
+    private void refreshConversationList(String query) {
+        if (conversationList == null)
             return;
+        conversationList.getChildren().clear();
+        String q = query == null ? "" : query.trim().toLowerCase();
+        List<ChatConversation> sorted = new ArrayList<>(conversations);
+        sorted.sort(Comparator.comparingLong(ChatConversation::getLastMessageAt).reversed());
+        for (ChatConversation c : sorted) {
+            String searchable = (safe(c.getName()) + " " + safe(c.getSubtitle()) + " " + safe(c.getLastMessage()))
+                    .toLowerCase();
+            if (q.isEmpty() || searchable.contains(q))
+                conversationList.getChildren().add(conversationItem(c));
         }
+        if (conversationList.getChildren().isEmpty()) {
+            conversationList.getChildren().add(
+                    label("No chats yet.\nCreate a trip or start a traveler conversation.", 11, Sidebar.MUTED, false));
+        }
+    }
 
-        conversationTitle.setText(
-                title
-        );
+    private HBox conversationItem(ChatConversation c) {
+        HBox item = new HBox(10);
+        item.setAlignment(Pos.CENTER_LEFT);
+        item.setPadding(new Insets(12));
+        item.setStyle("-fx-background-color:" + Sidebar.BG + ";-fx-background-radius:10;-fx-border-color:"
+                + Sidebar.BORDER + ";-fx-border-radius:10;-fx-cursor:hand;");
 
-        conversationSubtitle.setText(
-                subtitle
-        );
-
-        messageContainer
-                .getChildren()
-                .clear();
-
-        if (
-                "BRAND".equalsIgnoreCase(type)
-        ) {
-
-            createBrandMessages(
-                    title
-            );
-
-            createBrandActions(
-                    title
-            );
-
-        } else if (
-                "PARTNER".equalsIgnoreCase(type)
-        ) {
-
-            createPartnerMessages(
-                    title
-            );
-
-            createPartnerActions(
-                    title
-            );
-
-        } else if (
-                "TRAVELER_ORGANIZER"
-                        .equalsIgnoreCase(type)
-        ) {
-
-            createTravelerMessages(
-                    title
-            );
-
-            createTravelerActions(
-                    title
-            );
-
+        Label icon = label(c.isGroup() ? "👥" : "💬", 17, c.isGroup() ? Sidebar.ORANGE : Sidebar.WHITE, false);
+        VBox text = new VBox(4);
+        String displayName = c.isGroup()
+                ? safe(c.getName(), "Trip Group")
+                : resolvePrivateProfileName(c);
+        String displaySubtitle;
+        if (c.isGroup()) {
+            displaySubtitle = safe(c.getSubtitle(), "Private group");
+        } else if (isPartnerConversation(c)) {
+            displaySubtitle = "Partner • Private conversation";
         } else {
+            displaySubtitle = "Traveler • Private conversation"
+                    + (blank(c.getOrganizerName()) ? "" : " • " + c.getOrganizerName());
+        }
+        text.getChildren().addAll(
+                label(displayName, 13, Sidebar.WHITE, true),
+                label(displaySubtitle, 10, Sidebar.MUTED, false),
+                label(safe(c.getLastMessage(), "No messages yet"), 10, Sidebar.MUTED, false));
 
-            messageContainer
-                    .getChildren()
-                    .add(
-                            createMessage(
-                                    "System",
-                                    "Conversation loaded.",
-                                    false
-                            )
-                    );
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-            actionPanel
-                    .getChildren()
-                    .clear();
+        Button delete = new Button("🗑");
+        delete.setTooltip(new Tooltip("Delete chat"));
+        delete.setStyle(deleteButtonStyle());
+        delete.setOnAction(e -> {
+            e.consume();
+            deleteChat(c);
+        });
+
+        item.getChildren().addAll(icon, text, spacer, delete);
+        item.setOnMouseClicked(e -> selectConversation(c));
+        return item;
+    }
+
+    private boolean isPartnerConversation(ChatConversation c) {
+        return c != null && c.getId() != null
+                && c.getId().trim().toUpperCase().startsWith("PRIVATE_");
+    }
+
+    private String resolvePrivateProfileName(ChatConversation c) {
+        if (c == null)
+            return "Conversation";
+
+        if (isPartnerConversation(c)) {
+            // Partner <-> Organizer chats store the Partner UID in travelerUid
+            // for compatibility with the existing ChatConversation model.
+            String partnerUid = safe(c.getTravelerUid());
+            if (!partnerUid.isEmpty()) {
+                try {
+                    Partner partner = partnerDao.getByUid(partnerUid);
+                    if (partner != null && !blank(partner.getBusinessName())) {
+                        return partner.getBusinessName().trim();
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+            return safe(c.getTravelerName(), "Partner");
         }
 
-        scrollToBottom();
+        // Traveler <-> Organizer chats: resolve the actual Traveler profile
+        // from Firestore by UID instead of trusting stale chat metadata.
+        String travelerUid = safe(c.getTravelerUid());
+        if (!travelerUid.isEmpty()) {
+            try {
+                Traveler traveler = travelerDao.findByUid(travelerUid);
+                if (traveler != null && !blank(traveler.getFullName())) {
+                    return traveler.getFullName().trim();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        String name = safe(c.getTravelerName());
+        if (!name.isEmpty())
+            return name;
+
+        // Final fallback for older conversation documents.
+        String organizerUid = safe(c.getOrganizerUid());
+        for (ChatMessage message : chatDao.getMessages(c.getId())) {
+            if (!safe(message.getSenderUid()).equals(organizerUid) && !blank(message.getSenderName())) {
+                return message.getSenderName().trim();
+            }
+        }
+        return "Traveler";
     }
 
-    // =========================================================
-    // BRAND
-    // =========================================================
+    private void deleteChat(ChatConversation c) {
+        if (c == null)
+            return;
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.setTitle("Delete Chat");
+        confirm.setHeaderText(null);
+        confirm.setContentText(c.isGroup()
+                ? "Delete the group '" + safe(c.getName(), "Trip Group") + "' and all its messages?"
+                : "Delete the private chat with " + resolvePrivateProfileName(c) + " and all its messages?");
+        ButtonType deleteType = new ButtonType("Delete", ButtonBar.ButtonData.OK_DONE);
+        confirm.getButtonTypes().setAll(deleteType, ButtonType.CANCEL);
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != deleteType)
+            return;
 
-    private void createBrandMessages(
-            String brand
-    ) {
-
-        messageContainer
-                .getChildren()
-                .addAll(
-
-                        createMessage(
-                                brand,
-                                "Hello! Thank you for connecting with us.",
-                                false
-                        ),
-
-                        createMessage(
-                                "You",
-                                "I am interested in your travel products and partnership options.",
-                                true
-                        ),
-
-                        createMessage(
-                                brand,
-                                "Sure. We can share our product catalogue and partnership details.",
-                                false
-                        )
-                );
-    }
-
-    // =========================================================
-    // PARTNER
-    // =========================================================
-
-    private void createPartnerMessages(
-            String partner
-    ) {
-
-        messageContainer
-                .getChildren()
-                .addAll(
-
-                        createMessage(
-                                partner,
-                                "Hello Organizer! How can we help with your trip?",
-                                false
-                        ),
-
-                        createMessage(
-                                "You",
-                                "I would like to discuss services for my upcoming trip.",
-                                true
-                        ),
-
-                        createMessage(
-                                partner,
-                                "Absolutely. Please share your requirements.",
-                                false
-                        )
-                );
-    }
-
-    // =========================================================
-    // TRAVELER
-    // =========================================================
-
-    private void createTravelerMessages(
-            String traveler
-    ) {
-
-        messageContainer
-                .getChildren()
-                .add(
-                        createMessage(
-                                "System",
-                                "Traveler conversation loaded from the database.",
-                                false
-                        )
-                );
-    }
-
-    // =========================================================
-    // ACTIONS
-    // =========================================================
-
-    private void createBrandActions(
-            String brand
-    ) {
-
-        actionPanel
-                .getChildren()
-                .setAll(
-                        label(
-                                "Brand conversation started from Explore Services & Brands.",
-                                10,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
-    }
-
-    private void createPartnerActions(
-            String partner
-    ) {
-
-        actionPanel
-                .getChildren()
-                .setAll(
-                        label(
-                                "Partner conversation started from Explore Services & Brands.",
-                                10,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
-    }
-
-    private void createTravelerActions(
-            String traveler
-    ) {
-
-        actionPanel
-                .getChildren()
-                .setAll(
-                        label(
-                                "Traveler conversation loaded from database.",
-                                10,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
-    }
-
-    // =========================================================
-    // SEND MESSAGE
-    // =========================================================
-
-    private void sendMessage(
-            TextField field
-    ) {
-
-        if (field == null) {
+        boolean deleted = chatDao.deleteConversation(c.getId());
+        if (!deleted) {
+            showAlert("Delete Chat", "The chat could not be deleted.");
             return;
         }
 
-        String text =
-                field.getText()
-                        .trim();
-
-        if (text.isEmpty()) {
-            return;
+        if (c.getId().equals(selectedConversationId)) {
+            selectedConversationId = null;
+            selectedOtherUid = null;
+            if (messageListener != null) {
+                messageListener.remove();
+                messageListener = null;
+            }
+            conversationTitle.setText("Select a chat");
+            conversationSubtitle.setText("Select a traveler or trip group to start chatting.");
+            actionPanel.getChildren().clear();
+            messageContainer.getChildren().clear();
         }
+        conversations.removeIf(existing -> c.getId().equals(existing.getId()));
+        refreshConversationList("");
+    }
 
-        /*
-         * If currently selected conversation is a group,
-         * this simple implementation adds the message
-         * visually.
-         *
-         * For Firebase later, save it through GroupMessageDAO.
-         */
+    private void selectConversation(ChatConversation c) {
+        if (c == null)
+            return;
+        selectedConversationId = c.getId();
+        selectedOtherUid = c.isGroup() ? null : c.getTravelerUid();
+        updateHeader(c);
+        if (messageListener != null)
+            messageListener.remove();
+        messageListener = chatDao.listenMessages(c.getId(), (snapshots, error) -> {
+            if (error != null) {
+                error.printStackTrace();
+                return;
+            }
+            List<ChatMessage> messages = chatDao.getMessages(c.getId());
+            Platform.runLater(() -> renderMessages(messages));
+        });
+        renderMessages(chatDao.getMessages(c.getId()));
+    }
 
-        messageContainer
-                .getChildren()
-                .add(
-                        createMyMessage(
-                                text
-                        )
-                );
+    private void updateHeader(ChatConversation c) {
+        conversationTitle.setText(c.isGroup()
+                ? "👥 " + safe(c.getName(), "Trip Group")
+                : resolvePrivateProfileName(c));
+        if (c.isGroup()) {
+            conversationSubtitle.setText("🔒 Private group • " + c.getParticipantIds().size() + " members"
+                    + (blank(c.getTripId()) ? "" : " • Trip: " + safe(c.getName(), "Trip")));
+            actionPanel.getChildren()
+                    .setAll(label("Organizer is the group owner • booked travelers are added automatically.", 10,
+                            Sidebar.MUTED, false));
+        } else {
+            String displayName = resolvePrivateProfileName(c);
+            conversationTitle.setText(displayName);
 
-        field.clear();
+            if (isPartnerConversation(c)) {
+                conversationSubtitle.setText("Partner • Private conversation");
+            } else {
+                String organizerName = safe(c.getOrganizerName(), "Organizer");
+                conversationSubtitle.setText("Traveler • Private conversation • " + organizerName);
+            }
 
+            actionPanel.getChildren().setAll(label(
+                    "Real-time private conversation • stored in Firestore",
+                    10, Sidebar.MUTED, false));
+        }
+    }
+
+    private void renderMessages(List<ChatMessage> messages) {
+        if (messageContainer == null)
+            return;
+        String currentUid = Login.getCurrentUser() == null ? "" : Login.getCurrentUser().getUid();
+        messageContainer.getChildren().clear();
+        for (ChatMessage m : messages)
+            messageContainer.getChildren().add(createMessage(m, currentUid.equals(m.getSenderUid())));
         scrollToBottom();
     }
 
-    // =========================================================
-    // MESSAGE UI
-    // =========================================================
-
-    private HBox createMessage(
-            String sender,
-            String message,
-            boolean mine
-    ) {
-
-        HBox row =
-                new HBox();
-
-        row.setAlignment(
-                mine
-                        ? Pos.CENTER_RIGHT
-                        : Pos.CENTER_LEFT
-        );
-
-        VBox bubble =
-                new VBox(4);
-
-        bubble.setPadding(
-                new Insets(10)
-        );
-
-        bubble.setMaxWidth(
-                520
-        );
-
-        bubble.setStyle(
-                "-fx-background-color:" +
-                (
-                        mine
-                                ? Sidebar.ORANGE
-                                : Sidebar.BG
-                ) +
-                ";" +
-                "-fx-background-radius:12;"
-        );
-
-        bubble.getChildren().addAll(
-
-                label(
-                        sender,
-                        9,
-                        mine
-                                ? "white"
-                                : Sidebar.MUTED,
-                        true
-                ),
-
-                label(
-                        message,
-                        12,
-                        "white",
-                        false
-                )
-        );
-
-        row.getChildren().add(
-                bubble
-        );
-
+    private HBox createMessage(ChatMessage m, boolean mine) {
+        HBox row = new HBox();
+        row.setAlignment(mine ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        VBox bubble = new VBox(5);
+        bubble.setPadding(new Insets(10));
+        bubble.setMaxWidth(380);
+        bubble.setStyle("-fx-background-color:" + (mine ? Sidebar.ORANGE : Sidebar.BG) + ";-fx-background-radius:12;");
+        bubble.getChildren().add(label(safe(m.getSenderName(), "User"), 9, mine ? "white" : Sidebar.MUTED, true));
+        if (m.isImage() && !blank(m.getMediaUrl())) {
+            ImageView imageView = new ImageView();
+            imageView.setFitWidth(290);
+            imageView.setFitHeight(200);
+            imageView.setPreserveRatio(true);
+            imageView.setSmooth(true);
+            imageView.setCache(true);
+            try {
+                imageView.setImage(new Image(m.getMediaUrl(), true));
+            } catch (Exception ignored) {
+            }
+            bubble.getChildren().add(imageView);
+        } else {
+            bubble.getChildren().add(label(safe(m.getMessage(), ""), 12, "white", false));
+        }
+        row.getChildren().add(bubble);
         return row;
     }
 
-    private HBox createMyMessage(
-            String message
-    ) {
-
-        return createMessage(
-                "You",
-                message,
-                true
-        );
+    private void sendMessage(TextField field) {
+        if (field == null || blank(selectedConversationId))
+            return;
+        String text = safe(field.getText());
+        if (text.isEmpty())
+            return;
+        LoggedInUser user = Login.getCurrentUser();
+        ChatConversation selected = findConversation(selectedConversationId);
+        if (user == null || selected == null)
+            return;
+        boolean sent = selected.isGroup()
+                ? chatDao.sendGroupMessage(selectedConversationId, user.getUid(),
+                        safe(user.getDisplayName(), "Organizer"), text)
+                : chatDao.sendMessage(selectedConversationId, user.getUid(), safe(user.getDisplayName(), "Organizer"),
+                        selectedOtherUid, text);
+        if (sent)
+            field.clear();
     }
 
-    // =========================================================
-    // EXPLORE -> CHAT
-    // =========================================================
+    private void chooseAndSendImage() {
+        if (blank(selectedConversationId) || Login.getCurrentUser() == null)
+            return;
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Select Chat Image");
+        chooser.getExtensionFilters()
+                .add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.webp"));
+        File file = chooser.showOpenDialog(HomeStage.homeStage);
+        if (file == null)
+            return;
+        String url = imageUploader.imageUpload(file);
+        if (blank(url)) {
+            showAlert("Image Upload", "The image could not be uploaded to Cloudinary.");
+            return;
+        }
+        LoggedInUser user = Login.getCurrentUser();
+        ChatConversation selected = findConversation(selectedConversationId);
+        boolean sent = selected != null && (selected.isGroup()
+                ? chatDao.sendGroupImageMessage(selectedConversationId, user.getUid(),
+                        safe(user.getDisplayName(), "Organizer"), url)
+                : chatDao.sendImageMessage(selectedConversationId, user.getUid(),
+                        safe(user.getDisplayName(), "Organizer"), selectedOtherUid, url));
+        if (!sent)
+            showAlert("Send Image", "The image could not be sent.");
+    }
 
-    public static void openChatFromProfile(
-            String name,
-            String type,
-            String category,
-            String profileId
-    ) {
+    private void showCreateCustomGroupDialog() {
+        LoggedInUser user = Login.getCurrentUser();
+        if (user == null)
+            return;
 
-        if (Login.homeStage == null) {
+        List<Trip> trips = tripController.getOrganizerTrips(user.getUid());
+        if (trips.isEmpty()) {
+            showAlert("Create Group",
+                    "Create a trip first. A private group is also created automatically for every new trip.");
             return;
         }
 
-        String safeName =
-                name == null
-                        || name.trim().isEmpty()
-                        ? "Profile"
-                        : name.trim();
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Create Private Trip Group");
+        dialog.setHeaderText("Create a private group for selected trip");
+        ButtonType createType = new ButtonType("Create Group", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(createType, ButtonType.CANCEL);
 
-        String safeType =
-                type == null
-                        || type.trim().isEmpty()
-                        ? "PARTNER"
-                        : type.trim().toUpperCase();
+        VBox form = new VBox(10);
+        form.setPadding(new Insets(18));
+        TextField name = new TextField();
+        name.setPromptText("Private group name");
+        name.setStyle(inputStyle());
+        TextArea description = new TextArea();
+        description.setPromptText("Group description / purpose");
+        description.setPrefRowCount(3);
+        description.setStyle(inputStyle());
 
-        String safeCategory =
-                category == null
-                        ? ""
-                        : category.trim();
-
-        String safeProfileId =
-                profileId == null
-                        ? ""
-                        : profileId.trim();
-
-        if (
-                !"BRAND".equals(safeType)
-                        &&
-                !"PARTNER".equals(safeType)
-        ) {
-
-            return;
+        ComboBox<String> tripBox = new ComboBox<>();
+        for (Trip trip : trips) {
+            tripBox.getItems().add(safe(trip.getTripName(), "Trip") + " • " + safe(trip.getLocation(), ""));
         }
+        tripBox.setMaxWidth(Double.MAX_VALUE);
+        tripBox.setValue(tripBox.getItems().get(0));
+        tripBox.setStyle(inputStyle());
 
-        boolean exists =
-                false;
+        form.getChildren().addAll(label("GROUP NAME", 11, Sidebar.MUTED, true), name,
+                label("TRIP", 11, Sidebar.MUTED, true), tripBox,
+                label("DESCRIPTION", 11, Sidebar.MUTED, true), description,
+                label("Booked travelers for the selected trip will be included automatically.", 10, Sidebar.MUTED,
+                        false));
+        dialog.getDialogPane().setContent(form);
+        dialog.getDialogPane().setStyle("-fx-background-color:" + Sidebar.CARD + ";");
 
-        for (
-                ExploreChat chat :
-                exploreChats
-        ) {
+        dialog.setResultConverter(button -> {
+            if (button != createType)
+                return button;
+            if (blank(name.getText())) {
+                showAlert("Validation", "Enter a group name.");
+                return null;
+            }
+            int tripIndex = tripBox.getSelectionModel().getSelectedIndex();
+            Trip trip = tripIndex >= 0 && tripIndex < trips.size() ? trips.get(tripIndex) : null;
+            List<String> members = new ArrayList<>();
+            if (trip != null)
+                for (Booking b : bookingDao.getByTripId(trip.getTripId()))
+                    if (!blank(b.getTravelerUid()))
+                        members.add(b.getTravelerUid());
+            ChatConversation created = chatDao.createCustomGroup(user.getUid(),
+                    safe(user.getDisplayName(), "Organizer"),
+                    name.getText().trim(), description.getText().trim(), trip == null ? "" : trip.getTripId(), members);
+            if (created == null) {
+                showAlert("Create Group", "The custom group could not be created.");
+                return null;
+            }
+            conversations.removeIf(c -> c.getId().equals(created.getId()));
+            conversations.add(created);
+            refreshConversationList("");
+            selectConversation(created);
+            return button;
+        });
+        dialog.showAndWait();
+    }
 
-            boolean sameId =
-                    !safeProfileId.isEmpty()
-                            &&
-                    !chat.profileId.isEmpty()
-                            &&
-                    chat.profileId.equalsIgnoreCase(
-                            safeProfileId
-                    );
+    public static void openChatFromProfile(String name, String type, String category, String profileId) {
+        if (HomeStage.homeStage == null)
+            return;
+        HomeStage.homeStage.setScene(new OrganizerChatView().getOrganizerChatViewScene(null));
+    }
 
-            boolean sameNameAndType =
-                    chat.name.equalsIgnoreCase(
-                            safeName
-                    )
-                            &&
-                    chat.type.equalsIgnoreCase(
-                            safeType
-                    );
-
-            if (
-                    sameId
-                            ||
-                    sameNameAndType
-            ) {
-
-                exists = true;
-                break;
+    private void navigate(String key) {
+        if (HomeStage.homeStage == null)
+            return;
+        switch (key) {
+            case "Dashboard" -> HomeStage.homeStage
+                    .setScene(new OrganizerDashboard(key).getOrganizerDashboardScene(this::showCurrentScene));
+            case "Trips" ->
+                HomeStage.homeStage.setScene(new OrganizerTripsView().getOrganizerTripsViewScene(this::showCurrentScene));
+            case "Chat" -> {
+            }
+            case "Explore Services & Brands" -> HomeStage.homeStage
+                    .setScene(new OrganizerExploreServices_Brands().getExploreViewScene(this::showCurrentScene));
+            case "Subscription" -> HomeStage.homeStage.setScene(
+                    new OrganizerSubscriptionView().getOrganizerSubscriptionViewScene(this::showCurrentScene));
+            case "Profile" -> HomeStage.homeStage
+                    .setScene(new OrganizerProfileView().getOrganizerProfileViewScene(this::showCurrentScene));
+            case "Notification" -> HomeStage.homeStage.setScene(
+                    new OrganizerNotificationView().getOrganizerNotificationViewScene(this::showCurrentScene));
+            case "Support" ->
+                HomeStage.homeStage.setScene(new OrganizerSupportView().getSupportViewScene(this::showCurrentScene));
+            case "Logout" -> Login.logout();
+            default -> {
             }
         }
-
-        if (!exists) {
-
-            exploreChats.add(
-                    new ExploreChat(
-                            safeName,
-                            safeType,
-                            safeCategory,
-                            safeProfileId
-                    )
-            );
-        }
-
-        OrganizerChatView chatView =
-                new OrganizerChatView();
-
-        String subtitle =
-                buildSubtitle(
-                        safeCategory,
-                        safeType
-                );
-
-        Scene chatScene =
-                chatView.getOrganizerChatViewScene(
-                        null
-                );
-
-        Login.homeStage.setScene(
-                chatScene
-        );
-
-        Platform.runLater(
-                () ->
-                        chatView.selectConversation(
-                                safeName,
-                                subtitle,
-                                safeType
-                        )
-        );
     }
 
-    // =========================================================
-    // BUILD SUBTITLE
-    // =========================================================
-
-    private static String buildSubtitle(
-            String category,
-            String type
-    ) {
-
-        if (
-                category == null
-                        ||
-                category.isEmpty()
-        ) {
-
-            return type +
-                    " • Explore Services & Brands";
-        }
-
-        return category +
-                " • " +
-                type;
+    private void showCurrentScene() {
+        if (HomeStage.homeStage != null && scene != null)
+            HomeStage.homeStage.setScene(scene);
     }
 
-    // =========================================================
-    // SCROLL
-    // =========================================================
+    private ChatConversation findConversation(String id) {
+        if (id == null)
+            return null;
+        for (ChatConversation c : conversations)
+            if (id.equals(c.getId()))
+                return c;
+        return null;
+    }
 
     private void scrollToBottom() {
-
-        if (messageScroll == null) {
-            return;
-        }
-
-        Platform.runLater(
-                () ->
-                        messageScroll.setVvalue(
-                                1.0
-                        )
-        );
+        Platform.runLater(() -> {
+            if (messageScroll != null)
+                messageScroll.setVvalue(1.0);
+        });
     }
 
-    // =========================================================
-    // NAVIGATION
-    // =========================================================
-
-    private void navigate(
-            String key
-    ) {
-
-        if (Login.homeStage == null) {
-            return;
-        }
-
-        switch (key) {
-
-            case "Dashboard":
-
-                Login.homeStage.setScene(
-                        new OrganizerDashboard(key)
-                                .getOrganizerDashboardScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Trips":
-
-                Login.homeStage.setScene(
-                        new OrganizerTripsView()
-                                .getOrganizerTripsViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Explore Services & Brands":
-
-                Login.homeStage.setScene(
-                        new OrganizerExploreServices_Brands()
-                                .getExploreViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Chat":
-
-                break;
-
-            case "Subscription":
-
-                Login.homeStage.setScene(
-                        new OrganizerSubscriptionView()
-                                .getOrganizerSubscriptionViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Profile":
-
-                Login.homeStage.setScene(
-                        new OrganizerProfileView()
-                                .getOrganizerProfileViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Notification":
-
-                Login.homeStage.setScene(
-                        new OrganizerNotificationView()
-                                .getOrganizerNotificationViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Support":
-
-                Login.homeStage.setScene(
-                        new OrganizerSupportView()
-                                .getSupportViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
-            case "Logout":
-
-                Login.logout();
-
-                break;
-
-            default:
-
-                break;
-        }
+    private Label label(String text, double size, String color, boolean bold) {
+        Label l = new Label(text);
+        l.setWrapText(true);
+        l.setStyle("-fx-text-fill:" + color + ";-fx-font-size:" + size + "px;-fx-font-weight:"
+                + (bold ? "bold" : "normal") + ";");
+        return l;
     }
-
-    // =========================================================
-    // EMAIL VALIDATION
-    // =========================================================
-
-    private boolean isValidEmail(
-            String email
-    ) {
-
-        return email.matches(
-                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$"
-        );
-    }
-
-    // =========================================================
-    // ERROR
-    // =========================================================
-
-    private void showError(
-            String message
-    ) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.ERROR
-                );
-
-        alert.setTitle(
-                "Error"
-        );
-
-        alert.setHeaderText(
-                null
-        );
-
-        alert.setContentText(
-                message
-        );
-
-        alert.showAndWait();
-    }
-
-    // =========================================================
-    // INPUT STYLE
-    // =========================================================
 
     private String inputStyle() {
-
-        return
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-text-fill:" +
-                Sidebar.WHITE +
-                ";" +
-                "-fx-prompt-text-fill:" +
-                Sidebar.MUTED +
-                ";" +
-                "-fx-background-radius:10;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:10;" +
-                "-fx-padding:10;";
+        return "-fx-background-color:" + Sidebar.BG + ";-fx-text-fill:" + Sidebar.WHITE + ";-fx-prompt-text-fill:"
+                + Sidebar.MUTED + ";-fx-background-radius:10;-fx-border-color:" + Sidebar.BORDER
+                + ";-fx-border-radius:10;-fx-padding:10;";
     }
 
-    // =========================================================
-    // LABEL HELPER
-    // =========================================================
+    private String buttonStyle() {
+        return "-fx-background-color:" + Sidebar.ORANGE
+                + ";-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:10;-fx-padding:8 12;-fx-cursor:hand;";
+    }
 
-    private Label label(
-            String text,
-            double size,
-            String color,
-            boolean bold
-    ) {
+    private String imageButtonStyle() {
+        return "-fx-background-color:" + Sidebar.BG + ";-fx-text-fill:" + Sidebar.ORANGE
+                + ";-fx-font-size:16px;-fx-border-color:" + Sidebar.ORANGE
+                + ";-fx-border-radius:10;-fx-background-radius:10;-fx-padding:8 12;-fx-cursor:hand;";
+    }
 
-        Label label =
-                new Label(
-                        text == null
-                                ? ""
-                                : text
-                );
+    private String deleteButtonStyle() {
+        return "-fx-background-color:transparent;-fx-text-fill:" + Sidebar.MUTED
+                + ";-fx-font-size:13px;-fx-background-radius:8;-fx-padding:5 7;-fx-cursor:hand;";
+    }
 
-        label.setWrapText(
-                true
-        );
+    private String cardStyle() {
+        return "-fx-background-color:" + Sidebar.CARD + ";-fx-background-radius:16;-fx-border-color:" + Sidebar.BORDER
+                + ";-fx-border-radius:16;";
+    }
 
-        label.setStyle(
-                "-fx-text-fill:" +
-                color +
-                ";" +
-                "-fx-font-size:" +
-                size +
-                "px;" +
-                "-fx-font-weight:" +
-                (
-                        bold
-                                ? "bold"
-                                : "normal"
-                ) +
-                ";"
-        );
+    private String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
 
-        return label;
+    private String safe(String value, String fallback) {
+        return blank(value) ? fallback : value.trim();
+    }
+
+    private boolean blank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
+
+    private void showAlert(String title, String message) {
+        Alert a = new Alert(Alert.AlertType.ERROR);
+        a.setTitle(title);
+        a.setHeaderText(null);
+        a.setContentText(message);
+        a.showAndWait();
     }
 }

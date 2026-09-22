@@ -1,5 +1,7 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.model.Trip;
 import com.yatracoders.view.common.Sidebar;
@@ -438,8 +440,8 @@ public class TripDetailsView {
         scene =
                 new Scene(
                         pageRoot,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -451,17 +453,17 @@ public class TripDetailsView {
 
     private void openTripBooking() {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
         TripBookingView bookingView =
                 new TripBookingView();
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 bookingView.getTripBookingViewScene(
                         trip,
-                        () -> Login.homeStage.setScene(
+                        () -> HomeStage.homeStage.setScene(
                                 scene
                         )
                 )
@@ -568,11 +570,11 @@ public class TripDetailsView {
 
     private void openOrganizerProfile() {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 new OrganizerProfileView(
                         organizerUid,
                         organizerName,
@@ -592,7 +594,7 @@ public class TripDetailsView {
                                   safe(trip.getDifficulty(),
                                           "Adventure experiences")
                                 : "Adventure experiences",
-                        () -> Login.homeStage.setScene(scene)
+                        () -> HomeStage.homeStage.setScene(scene)
                 ).getOrganizerProfileViewScene()
         );
     }
@@ -771,7 +773,7 @@ public class TripDetailsView {
             String key
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -779,10 +781,10 @@ public class TripDetailsView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerDashboard()
                                 .getTravelerDashboardScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -790,10 +792,10 @@ public class TripDetailsView {
 
             case "Explore":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ExploreView()
                                 .getExploreViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -801,10 +803,10 @@ public class TripDetailsView {
 
             case "My Bookings":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MyBookingsView()
                                 .getMyBookingsViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -812,10 +814,10 @@ public class TripDetailsView {
 
             case "Marketplace":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MarketplaceView()
                                 .getMarketplaceViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -823,10 +825,12 @@ public class TripDetailsView {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ChatView()
                                 .getChatViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene),
+                                        trip.getOrganizerUid(),
+                                        trip.getOrganizerName()
                                 )
                 );
 
@@ -834,10 +838,10 @@ public class TripDetailsView {
 
             case "Map":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MapView()
                                 .getMapViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -845,10 +849,10 @@ public class TripDetailsView {
 
             case "AI Assistant":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AIAssistantView()
                                 .getAIAssistantViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -856,10 +860,10 @@ public class TripDetailsView {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new SupportView()
                                 .getSupportViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -867,10 +871,10 @@ public class TripDetailsView {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerProfileView()
                                 .getTravelerProfileViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -878,10 +882,10 @@ public class TripDetailsView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerNotificationView()
                                 .getTravelerNotificationViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 

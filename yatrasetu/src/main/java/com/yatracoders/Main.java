@@ -1,6 +1,8 @@
 package com.yatracoders;
 
-import com.yatracoders.view.Login;
+import com.yatracoders.view.HomeStage;
+
+import javafx.application.Application;
 
 
 public class Main {
@@ -13,6 +15,6 @@ public class Main {
         catch (ClassNotFoundException e) {
             e.printStackTrace();
         }
-        javafx.application.Application.launch(Login.class, args);
+        Application.launch(HomeStage.class, args);
     }
 }

@@ -1,6 +1,12 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
+import com.yatracoders.dao.RealtimeChatDao;
+import com.yatracoders.model.ChatConversation;
+import com.yatracoders.model.ChatMessage;
+import com.google.cloud.firestore.ListenerRegistration;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -20,24 +26,6 @@ import javafx.scene.layout.VBox;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Partner Chat
- *
- * Supports:
- *
- * 1. Explore Organizer & Brand
- *    Profile -> Chat
- *
- * 2. Organizer -> Partner
- *
- * 3. Brand -> Partner
- *
- * IMPORTANT:
- * Partner Chat does NOT support:
- * - Create Group
- * - Add Member
- * - Group Chat
- */
 public class PartnerChatView {
 
     private Scene scene;
@@ -55,37 +43,15 @@ public class PartnerChatView {
     private String selectedSubtitle;
     private String selectedType;
 
-    // =========================================================
-    // EXPLORE CHAT MODEL
-    // =========================================================
+    private final RealtimeChatDao chatDao = new RealtimeChatDao();
+    private ListenerRegistration conversationListener;
+    private ListenerRegistration messageListener;
+    private String selectedConversationId;
+    private String selectedOtherUid;
+    private String initialConversationId;
+    private List<ChatConversation> conversations = new ArrayList<>();
 
-    private static final List<ExploreChat> exploreChats =
-            new ArrayList<>();
-
-    private static class ExploreChat {
-
-        final String name;
-        final String type;
-        final String category;
-        final String profileId;
-
-        ExploreChat(
-                String name,
-                String type,
-                String category,
-                String profileId
-        ) {
-
-            this.name = name;
-            this.type = type;
-            this.category = category;
-            this.profileId = profileId;
-        }
-    }
-
-    // =========================================================
-    // SCENE
-    // =========================================================
+   
 
     public Scene getPartnerChatViewScene(
             Runnable callback
@@ -128,9 +94,11 @@ public class PartnerChatView {
         HBox chatRoot =
                 new HBox(14);
 
-        chatRoot.setPadding(
-                new Insets(18)
-        );
+        // chatRoot.setPadding(
+        //         new Insets(18)
+        // );
+        chatRoot.setPadding(new Insets(34, 54, 70, 54) );
+
 
         chatRoot.setStyle(
                 "-fx-background-color:" +
@@ -164,9 +132,30 @@ public class PartnerChatView {
         scene =
                 new Scene(
                         root,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
+
+        com.yatracoders.model.LoggedInUser user = Login.getCurrentUser();
+        if (user != null && user.getUid() != null && !user.getUid().isBlank()) {
+            conversationListener = chatDao.listenConversations(user.getUid(), (snap, error) -> {
+                if (error != null) {
+                    error.printStackTrace();
+                    return;
+                }
+                Platform.runLater(() -> {
+                    conversations = chatDao.getConversationsForUser(user.getUid());
+                    filterConversations("");
+                    if (initialConversationId != null) {
+                        ChatConversation initial = findConversationById(initialConversationId);
+                        if (initial != null) {
+                            selectConversation(initial);
+                            initialConversationId = null;
+                        }
+                    }
+                });
+            });
+        }
 
         return scene;
     }
@@ -305,462 +294,122 @@ public class PartnerChatView {
     }
 
     // =========================================================
-    // CREATE CONVERSATION ITEMS
+    // FIRESTORE CONVERSATIONS
     // =========================================================
 
     private void createConversationItems() {
+        if (conversationList == null) return;
 
-        if (conversationList == null) {
-            return;
+        conversationList.getChildren().clear();
+        conversations = getPartnerConversations();
+
+        for (ChatConversation conversation : conversations) {
+            conversationList.getChildren().add(conversationItem(conversation));
         }
 
-        conversationList
-                .getChildren()
-                .clear();
-
-        // =====================================================
-        // EXPLORE ORGANIZER / BRAND CONVERSATIONS
-        // =====================================================
-
-        for (
-                ExploreChat chat :
-                getExploreChatsSnapshot()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            conversationItem(
-                                    chat.name,
-                                    buildExploreSubtitle(chat),
-                                    chat.type,
-                                    0
-                            )
-                    );
-        }
-
-        // =====================================================
-        // ORGANIZER -> PARTNER CHATS
-        // =====================================================
-
-        for (
-                ChatRecord chat :
-                loadOrganizerPartnerChatsFromDatabase()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            conversationItem(
-                                    chat.name,
-                                    chat.subtitle,
-                                    chat.type,
-                                    chat.unread
-                            )
-                    );
-        }
-
-        // =====================================================
-        // BRAND -> PARTNER CHATS
-        // =====================================================
-
-        for (
-                ChatRecord chat :
-                loadBrandPartnerChatsFromDatabase()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            conversationItem(
-                                    chat.name,
-                                    chat.subtitle,
-                                    chat.type,
-                                    chat.unread
-                            )
-                    );
-        }
-
-        // =====================================================
-        // EMPTY
-        // =====================================================
-
-        if (
-                conversationList
-                        .getChildren()
-                        .isEmpty()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            label(
-                                    "No conversations yet.",
-                                    11,
-                                    Sidebar.MUTED,
-                                    false
-                            )
-                    );
+        if (conversationList.getChildren().isEmpty()) {
+            conversationList.getChildren().add(label(
+                    "No conversations yet. Open an Organizer or Brand profile and select Chat.",
+                    11, Sidebar.MUTED, false));
         }
     }
 
-    // =========================================================
-    // FILTER CONVERSATIONS
-    // =========================================================
+    private void filterConversations(String value) {
+        if (conversationList == null) return;
 
-    private void filterConversations(
-            String value
-    ) {
+        String query = value == null ? "" : value.trim().toLowerCase();
+        conversationList.getChildren().clear();
+        conversations = getPartnerConversations();
 
-        String query =
-                value == null
-                        ? ""
-                        : value.trim().toLowerCase();
-
-        if (conversationList == null) {
-            return;
-        }
-
-        conversationList
-                .getChildren()
-                .clear();
-
-        // =====================================================
-        // EXPLORE
-        // =====================================================
-
-        for (
-                ExploreChat chat :
-                getExploreChatsSnapshot()
-        ) {
-
-            String searchable =
-                    (
-                            chat.name +
-                                    " " +
-                                    chat.type +
-                                    " " +
-                                    chat.category
-                    ).toLowerCase();
-
-            if (
-                    query.isEmpty()
-                            ||
-                            searchable.contains(query)
-            ) {
-
-                conversationList
-                        .getChildren()
-                        .add(
-                                conversationItem(
-                                        chat.name,
-                                        buildExploreSubtitle(chat),
-                                        chat.type,
-                                        0
-                                )
-                        );
+        for (ChatConversation conversation : conversations) {
+            String searchable = (safe(conversation.getName(), "") + " "
+                    + safe(conversation.getSubtitle(), "") + " "
+                    + safe(conversation.getType(), "" )).toLowerCase();
+            if (query.isEmpty() || searchable.contains(query)) {
+                conversationList.getChildren().add(conversationItem(conversation));
             }
         }
 
-        // =====================================================
-        // ORGANIZER
-        // =====================================================
+        if (conversationList.getChildren().isEmpty()) {
+            conversationList.getChildren().add(label(
+                    query.isEmpty() ? "No conversations yet." : "No matching conversations.",
+                    11, Sidebar.MUTED, false));
+        }
+    }
 
-        for (
-                ChatRecord chat :
-                loadOrganizerPartnerChatsFromDatabase()
-        ) {
+    private List<ChatConversation> getPartnerConversations() {
+        com.yatracoders.model.LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null || user.getUid().isBlank()) {
+            return new ArrayList<>();
+        }
 
-            String searchable =
-                    (
-                            chat.name +
-                                    " " +
-                                    chat.subtitle +
-                                    " " +
-                                    chat.type
-                    ).toLowerCase();
+        List<ChatConversation> result = new ArrayList<>();
+        for (ChatConversation conversation : chatDao.getConversationsForUser(user.getUid())) {
+            if (conversation == null || conversation.isGroup()) continue;
+            if (conversation.getParticipantIds() == null || conversation.getParticipantIds().size() != 2) continue;
+            result.add(conversation);
+        }
+        result.sort((a, b) -> Long.compare(b.getLastMessageAt(), a.getLastMessageAt()));
+        return result;
+    }
 
-            if (
-                    query.isEmpty()
-                            ||
-                            searchable.contains(query)
-            ) {
+    private ChatConversation findConversationById(String id) {
+        if (id == null || id.isBlank()) return null;
+        for (ChatConversation conversation : getPartnerConversations()) {
+            if (id.equals(conversation.getId())) return conversation;
+        }
+        return null;
+    }
 
-                conversationList
-                        .getChildren()
-                        .add(
-                                conversationItem(
-                                        chat.name,
-                                        chat.subtitle,
-                                        chat.type,
-                                        chat.unread
-                                )
-                        );
+    private ChatConversation findConversationByName(String name, String type) {
+        for (ChatConversation conversation : getPartnerConversations()) {
+            if (safe(conversation.getName(), "").equalsIgnoreCase(safe(name, ""))) {
+                return conversation;
             }
         }
-
-        // =====================================================
-        // BRAND
-        // =====================================================
-
-        for (
-                ChatRecord chat :
-                loadBrandPartnerChatsFromDatabase()
-        ) {
-
-            String searchable =
-                    (
-                            chat.name +
-                                    " " +
-                                    chat.subtitle +
-                                    " " +
-                                    chat.type
-                    ).toLowerCase();
-
-            if (
-                    query.isEmpty()
-                            ||
-                            searchable.contains(query)
-            ) {
-
-                conversationList
-                        .getChildren()
-                        .add(
-                                conversationItem(
-                                        chat.name,
-                                        chat.subtitle,
-                                        chat.type,
-                                        chat.unread
-                                )
-                        );
-            }
-        }
-
-        // =====================================================
-        // EMPTY
-        // =====================================================
-
-        if (
-                conversationList
-                        .getChildren()
-                        .isEmpty()
-        ) {
-
-            conversationList
-                    .getChildren()
-                    .add(
-                            label(
-                                    "No matching conversations.",
-                                    11,
-                                    Sidebar.MUTED,
-                                    false
-                            )
-                    );
-        }
+        return null;
     }
 
-    // =========================================================
-    // REFRESH LIST
-    // =========================================================
-
-    private void refreshConversationList() {
-
-        if (conversationList == null) {
-            return;
-        }
-
-        createConversationItems();
-    }
-
-    // =========================================================
-    // EXPLORE SUBTITLE
-    // =========================================================
-
-    private String buildExploreSubtitle(
-            ExploreChat chat
-    ) {
-
-        String category =
-                chat.category == null
-                        ? ""
-                        : chat.category.trim();
-
-        String type =
-                chat.type == null
-                        ? ""
-                        : chat.type.trim();
-
-        if (category.isEmpty()) {
-            return type;
-        }
-
-        return category +
-                " • " +
-                type;
-    }
-
-    private List<ExploreChat>
-    getExploreChatsSnapshot() {
-
-        return new ArrayList<>(
-                exploreChats
-        );
-    }
-
-    // =========================================================
-    // DATABASE CHAT RECORD
-    // =========================================================
-
-    private static class ChatRecord {
-
-        String name;
-        String subtitle;
-        String type;
-        int unread;
-
-        ChatRecord(
-                String name,
-                String subtitle,
-                String type,
-                int unread
-        ) {
-
-            this.name = name;
-            this.subtitle = subtitle;
-            this.type = type;
-            this.unread = unread;
-        }
-    }
-
-    // =========================================================
-    // DATABASE / DAO
-    // =========================================================
-
-    private List<ChatRecord>
-    loadOrganizerPartnerChatsFromDatabase() {
-
-        /*
-         * Replace with PartnerChatDAO / Firebase later.
-         *
-         * Type:
-         * ORGANIZER
-         */
-
-        return new ArrayList<>();
-    }
-
-    private List<ChatRecord>
-    loadBrandPartnerChatsFromDatabase() {
-
-        /*
-         * Replace with PartnerChatDAO / Firebase later.
-         *
-         * Type:
-         * BRAND
-         */
-
-        return new ArrayList<>();
+    private String safe(String value, String fallback) {
+        return value == null || value.trim().isEmpty() ? fallback : value.trim();
     }
 
     // =========================================================
     // CONVERSATION ITEM
     // =========================================================
 
-    private HBox conversationItem(
-            String name,
-            String subtitle,
-            String type,
-            int unread
-    ) {
+    private HBox conversationItem(ChatConversation conversation) {
+        String name = safe(conversation.getName(), "Conversation");
+        String subtitle = safe(conversation.getSubtitle(), "Private conversation");
+        int unread = 0;
 
-        HBox item =
-                new HBox(10);
+        HBox item = new HBox(10);
+        item.setAlignment(Pos.CENTER_LEFT);
+        item.setPadding(new Insets(12));
+        item.setStyle("-fx-background-color:" + Sidebar.BG + ";"
+                + "-fx-background-radius:10;"
+                + "-fx-border-color:" + Sidebar.BORDER + ";"
+                + "-fx-border-radius:10;"
+                + "-fx-cursor:hand;");
 
-        item.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        item.setPadding(
-                new Insets(12)
-        );
-
-        item.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";" +
-                        "-fx-background-radius:10;" +
-                        "-fx-border-color:" +
-                        Sidebar.BORDER +
-                        ";" +
-                        "-fx-border-radius:10;" +
-                        "-fx-cursor:hand;"
-        );
-
-        VBox text =
-                new VBox(4);
-
+        VBox text = new VBox(4);
         text.getChildren().addAll(
+                label(name, 13, Sidebar.WHITE, true),
+                label(subtitle, 10, Sidebar.MUTED, false));
 
-                label(
-                        name,
-                        13,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        subtitle,
-                        10,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        item.getChildren().addAll(
-                text,
-                spacer
-        );
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        item.getChildren().addAll(text, spacer);
 
         if (unread > 0) {
-
-            Label unreadLabel =
-                    new Label(
-                            String.valueOf(unread)
-                    );
-
-            unreadLabel.setStyle(
-                    "-fx-background-color:" +
-                            Sidebar.ORANGE +
-                            ";" +
-                            "-fx-text-fill:white;" +
-                            "-fx-background-radius:20;" +
-                            "-fx-padding:4 7;" +
-                            "-fx-font-size:9px;" +
-                            "-fx-font-weight:bold;"
-            );
-
-            item.getChildren().add(
-                    unreadLabel
-            );
+            Label unreadLabel = new Label(String.valueOf(unread));
+            unreadLabel.setStyle("-fx-background-color:" + Sidebar.ORANGE + ";"
+                    + "-fx-text-fill:white;-fx-background-radius:20;"
+                    + "-fx-padding:4 7;-fx-font-size:9px;-fx-font-weight:bold;");
+            item.getChildren().add(unreadLabel);
         }
 
-        item.setOnMouseClicked(
-                e ->
-                        selectConversation(
-                                name,
-                                subtitle,
-                                type
-                        )
-        );
-
+        item.setOnMouseClicked(e -> selectConversation(conversation));
         return item;
     }
 
@@ -964,224 +613,104 @@ public class PartnerChatView {
     // SELECT CONVERSATION
     // =========================================================
 
-    private void selectConversation(
-            String title,
-            String subtitle,
-            String type
-    ) {
+    private void selectConversation(ChatConversation conversation) {
+        if (conversation == null || conversationTitle == null || messageContainer == null) return;
 
-        if (
-                conversationTitle == null
-                        ||
-                        messageContainer == null
-        ) {
-            return;
+        selectedConversationId = conversation.getId();
+        selectedName = safe(conversation.getName(), "Conversation");
+        selectedSubtitle = safe(conversation.getSubtitle(), "Private conversation");
+        selectedType = conversation.getType();
+
+        com.yatracoders.model.LoggedInUser user = Login.getCurrentUser();
+        selectedOtherUid = null;
+        if (user != null && conversation.getParticipantIds() != null) {
+            for (String uid : conversation.getParticipantIds()) {
+                if (uid != null && !uid.equals(user.getUid())) {
+                    selectedOtherUid = uid;
+                    break;
+                }
+            }
         }
 
-        selectedName = title;
-        selectedSubtitle = subtitle;
-        selectedType = type;
+        conversationTitle.setText(selectedName);
+        conversationSubtitle.setText(selectedSubtitle);
+        messageContainer.getChildren().clear();
+        actionPanel.getChildren().setAll(label(
+                "Private conversation • messages are stored in Firestore.",
+                10, Sidebar.MUTED, false));
 
-        conversationTitle.setText(
-                title
-        );
+        if (messageListener != null) {
+            messageListener.remove();
+            messageListener = null;
+        }
 
-        conversationSubtitle.setText(
-                subtitle
-        );
+        loadMessagesFromFirestore();
 
-        messageContainer
-                .getChildren()
-                .clear();
+        if (selectedConversationId != null) {
+            messageListener = chatDao.listenMessages(selectedConversationId, (snap, error) -> {
+                if (error != null) {
+                    error.printStackTrace();
+                    return;
+                }
+                Platform.runLater(this::loadMessagesFromFirestore);
+            });
+        }
+    }
 
-        if (
-                "ORGANIZER"
-                        .equalsIgnoreCase(type)
-        ) {
+    private void selectConversation(String title, String subtitle, String type) {
+        ChatConversation conversation = findConversationByName(title, type);
+        if (conversation != null) {
+            selectConversation(conversation);
+        }
+    }
 
-            createOrganizerMessages(
-                    title
-            );
+    private void loadMessagesFromFirestore() {
+        if (messageContainer == null || selectedConversationId == null) return;
+        messageContainer.getChildren().clear();
 
-            createOrganizerActions(
-                    title
-            );
+        com.yatracoders.model.LoggedInUser user = Login.getCurrentUser();
+        String myUid = user == null ? "" : safe(user.getUid(), "");
 
-        } else if (
-                "BRAND"
-                        .equalsIgnoreCase(type)
-        ) {
-
-            createBrandMessages(
-                    title
-            );
-
-            createBrandActions(
-                    title
-            );
-
+        List<ChatMessage> messages = chatDao.getMessages(selectedConversationId);
+        if (messages.isEmpty()) {
+            messageContainer.getChildren().add(label(
+                    "No messages yet. Start the conversation.",
+                    11, Sidebar.MUTED, false));
         } else {
-
-            messageContainer
-                    .getChildren()
-                    .add(
-                            createMessage(
-                                    "System",
-                                    "Conversation loaded.",
-                                    false
-                            )
-                    );
-
-            actionPanel
-                    .getChildren()
-                    .clear();
+            for (ChatMessage message : messages) {
+                boolean mine = myUid.equals(message.getSenderUid());
+                messageContainer.getChildren().add(createMessage(
+                        safe(message.getSenderName(), mine ? "You" : selectedName),
+                        safe(message.getMessage(), ""),
+                        mine));
+            }
         }
-
         scrollToBottom();
-    }
-
-    // =========================================================
-    // ORGANIZER MESSAGES
-    // =========================================================
-
-    private void createOrganizerMessages(
-            String organizer
-    ) {
-
-        messageContainer
-                .getChildren()
-                .addAll(
-
-                        createMessage(
-                                organizer,
-                                "Hello! We are looking for reliable services for our upcoming trip.",
-                                false
-                        ),
-
-                        createMessage(
-                                "You",
-                                "Hello! Please share your trip requirements and we will help you with suitable services.",
-                                true
-                        ),
-
-                        createMessage(
-                                organizer,
-                                "Sure. I would like to discuss the available service options.",
-                                false
-                        )
-                );
-    }
-
-    // =========================================================
-    // BRAND MESSAGES
-    // =========================================================
-
-    private void createBrandMessages(
-            String brand
-    ) {
-
-        messageContainer
-                .getChildren()
-                .addAll(
-
-                        createMessage(
-                                brand,
-                                "Hello! We would like to discuss possible business opportunities.",
-                                false
-                        ),
-
-                        createMessage(
-                                "You",
-                                "Hello! We would be happy to discuss services and partnership opportunities.",
-                                true
-                        ),
-
-                        createMessage(
-                                brand,
-                                "Great. Let's discuss our requirements and available options.",
-                                false
-                        )
-                );
-    }
-
-    // =========================================================
-    // ACTIONS
-    // =========================================================
-
-    private void createOrganizerActions(
-            String organizer
-    ) {
-
-        actionPanel
-                .getChildren()
-                .setAll(
-                        label(
-                                "Organizer conversation started from Explore Organizer & Brand.",
-                                10,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
-    }
-
-    private void createBrandActions(
-            String brand
-    ) {
-
-        actionPanel
-                .getChildren()
-                .setAll(
-                        label(
-                                "Brand conversation started from Explore Organizer & Brand.",
-                                10,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
     }
 
     // =========================================================
     // SEND MESSAGE
     // =========================================================
 
-    private void sendMessage(
-            TextField field
-    ) {
+    private void sendMessage(TextField field) {
+        if (field == null || selectedConversationId == null || selectedOtherUid == null) return;
 
-        if (
-                field == null
-                        ||
-                        selectedName == null
-                        ||
-                        selectedName.trim().isEmpty()
-        ) {
-            return;
-        }
+        String text = field.getText() == null ? "" : field.getText().trim();
+        if (text.isEmpty()) return;
 
-        String text =
-                field.getText()
-                        .trim();
+        com.yatracoders.model.LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null) return;
 
-        if (text.isEmpty()) {
-            return;
-        }
+        boolean saved = chatDao.sendMessage(
+                selectedConversationId,
+                user.getUid(),
+                safe(user.getDisplayName(), "Partner"),
+                selectedOtherUid,
+                text);
 
-        messageContainer
-                .getChildren()
-                .add(
-                        createMyMessage(
-                                text
-                        )
-                );
-
-        /*
-         * Later:
-         * Save this message using PartnerChatDAO / Firebase.
-         */
-
+        if (!saved) return;
         field.clear();
-
-        scrollToBottom();
+        loadMessagesFromFirestore();
     }
 
     // =========================================================
@@ -1262,9 +791,7 @@ public class PartnerChatView {
         );
     }
 
-    // =========================================================
-    // EXPLORE PROFILE -> CHAT
-    // =========================================================
+    
 
     public static void openChatFromProfile(
             String name,
@@ -1272,117 +799,29 @@ public class PartnerChatView {
             String category,
             String profileId
     ) {
+        if (HomeStage.homeStage == null) return;
 
-        if (Login.homeStage == null) {
-            return;
-        }
+        String safeType = type == null ? "" : type.trim();
+        if (!"Organizer".equalsIgnoreCase(safeType) && !"Brand".equalsIgnoreCase(safeType)) return;
 
-        String safeName =
-                name == null
-                        || name.trim().isEmpty()
-                        ? "Profile"
-                        : name.trim();
+        com.yatracoders.model.LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null || user.getUid().isBlank()
+                || profileId == null || profileId.trim().isEmpty()) return;
 
-        String safeType =
-                type == null
-                        || type.trim().isEmpty()
-                        ? "ORGANIZER"
-                        : type.trim().toUpperCase();
+        RealtimeChatDao dao = new RealtimeChatDao();
+        ChatConversation conversation = dao.getOrCreatePartnerPrivateChat(
+                user.getUid(),
+                user.getDisplayName(),
+                profileId.trim(),
+                name,
+                safeType);
 
-        String safeCategory =
-                category == null
-                        ? ""
-                        : category.trim();
+        if (conversation == null) return;
 
-        String safeProfileId =
-                profileId == null
-                        ? ""
-                        : profileId.trim();
+        PartnerChatView chatView = new PartnerChatView();
+        chatView.initialConversationId = conversation.getId();
 
-        // Partner can chat only with Organizer and Brand
-        if (
-                !"ORGANIZER".equals(safeType)
-                        &&
-                        !"BRAND".equals(safeType)
-        ) {
-            return;
-        }
-
-        boolean exists =
-                false;
-
-        for (
-                ExploreChat chat :
-                exploreChats
-        ) {
-
-            boolean sameId =
-                    !safeProfileId.isEmpty()
-                            &&
-                            !chat.profileId.isEmpty()
-                            &&
-                            chat.profileId.equalsIgnoreCase(
-                                    safeProfileId
-                            );
-
-            boolean sameNameAndType =
-                    chat.name.equalsIgnoreCase(
-                            safeName
-                    )
-                            &&
-                            chat.type.equalsIgnoreCase(
-                                    safeType
-                            );
-
-            if (
-                    sameId
-                            ||
-                            sameNameAndType
-            ) {
-
-                exists = true;
-                break;
-            }
-        }
-
-        if (!exists) {
-
-            exploreChats.add(
-                    new ExploreChat(
-                            safeName,
-                            safeType,
-                            safeCategory,
-                            safeProfileId
-                    )
-            );
-        }
-
-        PartnerChatView chatView =
-                new PartnerChatView();
-
-        String subtitle =
-                buildSubtitle(
-                        safeCategory,
-                        safeType
-                );
-
-        Scene chatScene =
-                chatView.getPartnerChatViewScene(
-                        null
-                );
-
-        Login.homeStage.setScene(
-                chatScene
-        );
-
-        Platform.runLater(
-                () ->
-                        chatView.selectConversation(
-                                safeName,
-                                subtitle,
-                                safeType
-                        )
-        );
+        HomeStage.homeStage.setScene(chatView.getPartnerChatViewScene(null));
     }
 
     // =========================================================
@@ -1435,7 +874,7 @@ public class PartnerChatView {
             String key
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -1443,11 +882,11 @@ public class PartnerChatView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerDashboard(key)
                                 .getPartnerDashboardScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1458,11 +897,11 @@ public class PartnerChatView {
 
             case "Services":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerServicesView()
                                 .getPartnerServicesViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1473,11 +912,11 @@ public class PartnerChatView {
 
             case "Explore Organizer & Brand":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerExploreServices_Brands()
                                 .getExploreViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1492,11 +931,11 @@ public class PartnerChatView {
 
             case "Subscription":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSubscriptionView()
                                 .getPartnerSubscriptionViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1507,11 +946,11 @@ public class PartnerChatView {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSupportView()
                                 .getSupportViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1522,11 +961,11 @@ public class PartnerChatView {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerProfileView()
                                 .getPartnerProfileViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -1537,11 +976,11 @@ public class PartnerChatView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerNotificationView()
                                 .getPartnerNotificationViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )

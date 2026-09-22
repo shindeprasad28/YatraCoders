@@ -1,8 +1,10 @@
 package com.yatracoders.controller;
 
 import com.yatracoders.dao.TripDao;
+import com.yatracoders.dao.RealtimeChatDao;
 import com.yatracoders.model.Trip;
 import com.yatracoders.model.TripStatus;
+import com.yatracoders.model.ChatConversation;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -12,10 +14,12 @@ public class OrganizerTripController {
 
     private final TripDao tripDao;
     private final ImageUploadController imageUploadController;
+    private final RealtimeChatDao chatDao;
 
     public OrganizerTripController() {
         this.tripDao = new TripDao();
         this.imageUploadController = new ImageUploadController();
+        this.chatDao = new RealtimeChatDao();
     }
 
     public boolean createTrip(
@@ -86,7 +90,22 @@ public class OrganizerTripController {
             return false;
         }
 
-        return tripDao.save(trip);
+        // The Trip must be saved first because TripDao generates the permanent tripId.
+        boolean saved = tripDao.save(trip);
+        if (!saved) {
+            return false;
+        }
+
+        // Automatically create the private Trip Group immediately after successful
+        // Trip creation. The organizer is the first member.
+        ChatConversation group = chatDao.createTripGroup(trip);
+        if (group == null) {
+            // Do not pretend the Trip failed: the Trip already exists. The booking
+            // flow also ensures this group exists before adding the first traveler.
+            System.err.println("Automatic Trip Group creation failed for Trip: " + trip.getTripId());
+        }
+
+        return true;
     }
 
     public Trip getTrip(String tripId) {
@@ -106,7 +125,13 @@ public class OrganizerTripController {
     public boolean updateTrip(Trip trip) {
         if (!isValidTrip(trip)) return false;
         trip.setUpdatedAt(System.currentTimeMillis());
-        return tripDao.update(trip);
+        boolean updated = tripDao.update(trip);
+        if (updated) {
+            // Keeps the automatic group's name/location metadata synchronized and
+            // also repairs groups for Trips created before this feature existed.
+            chatDao.createTripGroup(trip);
+        }
+        return updated;
     }
 
     public boolean addImages(Trip trip, List<File> imageFiles) {
@@ -117,7 +142,13 @@ public class OrganizerTripController {
 
     public boolean publishTrip(String tripId) {
         if (isEmpty(tripId)) return false;
-        return tripDao.updateStatus(tripId.trim(), TripStatus.PUBLISHED);
+        String id = tripId.trim();
+        boolean published = tripDao.updateStatus(id, TripStatus.PUBLISHED);
+        if (published) {
+            Trip trip = tripDao.getById(id);
+            if (trip != null) chatDao.createTripGroup(trip);
+        }
+        return published;
     }
 
     public boolean unpublishTrip(String tripId) {
@@ -127,7 +158,14 @@ public class OrganizerTripController {
 
     public boolean deleteTrip(String tripId) {
         if (isEmpty(tripId)) return false;
-        return tripDao.delete(tripId.trim());
+
+        String id = tripId.trim();
+        boolean deleted = tripDao.delete(id);
+        if (deleted) {
+            // Remove the automatic primary Trip Group with the Trip.
+            chatDao.deleteConversation(RealtimeChatDao.buildTripGroupId(id));
+        }
+        return deleted;
     }
 
     private boolean uploadImagesIntoTrip(Trip trip, List<File> imageFiles, boolean replaceExisting) {

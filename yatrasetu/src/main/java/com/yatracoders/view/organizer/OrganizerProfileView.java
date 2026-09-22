@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.controller.OrganizerController;
 import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.model.Organizer;
@@ -30,6 +32,7 @@ public class OrganizerProfileView {
     // =========================================================
 
     private static String organizationName =
+        
             "Sahyadri Adventure Tours";
 
     private static String ownerName =
@@ -82,6 +85,7 @@ public class OrganizerProfileView {
             "Verified";
 
     private static Image profileImage;
+    private static String profileImageUrl;
 
     public static Image getProfileImage() {
         return profileImage;
@@ -190,8 +194,8 @@ public class OrganizerProfileView {
         scene =
                 new Scene(
                         pageRoot,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -394,6 +398,10 @@ private void syncToCurrentUser() {
     // PROFILE IMAGE
     // =====================================================
 
+    if (profileImageUrl != null && !profileImageUrl.trim().isEmpty()) {
+        organizer.setProfileImageUrl(profileImageUrl);
+    }
+
     /*
      * सध्या profileImage ही JavaFX Image आहे.
      * ती थेट Firestore मध्ये save करता येत नाही.
@@ -512,70 +520,71 @@ private void syncToCurrentUser() {
                 Pos.CENTER_LEFT
         );
 
-        StackPane imageContainer =
-                new StackPane();
+        // image container for profile image 
+StackPane imageContainer = new StackPane();
 
-        imageContainer.setPrefSize(
-                110,
-                110
-        );
+                imageContainer.setPrefSize(
+                                150,
+                                150);
 
-        imageContainer.setMinSize(
-                110,
-                110
-        );
+                imageContainer.setMinSize(
+                                150,
+                                150);
 
-        imageContainer.setMaxSize(
-                110,
-                110
-        );
+                imageContainer.setMaxSize(
+                                150,
+                                150);
 
-        imageContainer.setStyle(
-                "-fx-background-color:" + ORANGE + ";" +
-                "-fx-background-radius:55;"
-        );
+                imageContainer.setStyle(
+                                "-fx-background-color:" +
+                                                CARD +
+                                                ";" +
+                                                "-fx-background-radius:50;" +
+                                                "-fx-border-color:" +
+                                                BORDER +
+                                                ";" +
+                                                "-fx-border-width:1;" +
+                                                "-fx-border-radius:75;");
 
-        ImageView imageView =
-                new ImageView();
+                ImageView imageView = new ImageView();
 
-        imageView.setFitWidth(110);
-        imageView.setFitHeight(110);
-        imageView.setPreserveRatio(false);
+                imageView.setFitWidth(
+                                150);
 
-        Label initials =
-                new Label(
-                        getInitials(
-                                organizationName
-                        )
-                );
+                imageView.setFitHeight(
+                                150);
 
-        initials.setStyle(
-                "-fx-text-fill:white;" +
-                "-fx-font-size:30px;" +
-                "-fx-font-weight:bold;"
-        );
+                imageView.setPreserveRatio(
+                                true);
 
-        if (profileImage != null) {
+                imageView.setSmooth(
+                                true);
 
-            imageView.setImage(
-                    profileImage
-            );
+                Label initials = new Label(
+                                getInitials(
+                                                organizationName));
 
-            imageContainer.getChildren().add(
-                    imageView
-            );
+                initials.setStyle(
+                                "-fx-text-fill:white;" +
+                                                "-fx-font-size:28px;" +
+                                                "-fx-font-weight:bold;");
 
-            imageContainer.setStyle(
-                    "-fx-background-color:" + BG + ";" +
-                    "-fx-background-radius:55;"
-            );
+                if (profileImage != null) {
 
-        } else {
+                        imageView.setImage(
+                                        profileImage);
 
-            imageContainer.getChildren().add(
-                    initials
-            );
-        }
+                        imageContainer.getChildren().add(
+                                        imageView);
+
+                } else {
+
+                        imageContainer.getChildren().add(
+                                        initials);
+                }
+
+       
+        // Change Photo Button
 
         Button changePhoto =
                 new Button(
@@ -991,7 +1000,7 @@ private void syncToCurrentUser() {
 
         File file =
                 chooser.showOpenDialog(
-                        Login.homeStage
+                        HomeStage.homeStage
                 );
 
         if (file == null) {
@@ -1003,12 +1012,27 @@ private void syncToCurrentUser() {
                         file.toURI().toString()
                 );
 
-        profileImage =
-                image;
+        profileImage = image;
+        profileImageUrl = file.toURI().toString();
 
-        TopBar.setProfileImage(
-                image
-        );
+        TopBar.setProfileImage(image);
+
+        LoggedInUser currentUser = Login.getCurrentUser();
+        if (currentUser != null) {
+            OrganizerController controller = new OrganizerController();
+            Organizer organizer = controller.getOrganizer(currentUser.getUid());
+
+            if (organizer != null) {
+                organizer.setProfileImageUrl(profileImageUrl);
+                boolean saved = controller.update(organizer);
+
+                if (!saved) {
+                    new Alert(Alert.AlertType.ERROR,
+                            "Profile photo could not be saved to Firestore.")
+                            .showAndWait();
+                }
+            }
+        }
 
         imageView.setImage(
                 image
@@ -1424,7 +1448,7 @@ private void syncToCurrentUser() {
     private void refreshProfile() {
 
         if (scene == null ||
-                Login.homeStage == null) {
+                HomeStage.homeStage == null) {
             return;
         }
 
@@ -1433,7 +1457,7 @@ private void syncToCurrentUser() {
                         callbackScene
                 );
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 scene
         );
     }
@@ -1583,7 +1607,7 @@ private void syncToCurrentUser() {
             Runnable callback
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -1591,7 +1615,7 @@ private void syncToCurrentUser() {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerDashboard(key)
                                 .getOrganizerDashboardScene(
                                         callback
@@ -1601,7 +1625,7 @@ private void syncToCurrentUser() {
 
             case "Trips":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerTripsView()
                                 .getOrganizerTripsViewScene(
                                         callback
@@ -1611,7 +1635,7 @@ private void syncToCurrentUser() {
 
             case "Explore Services & Brands":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerExploreServices_Brands()
                                 .getExploreViewScene(
                                         callback
@@ -1621,7 +1645,7 @@ private void syncToCurrentUser() {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerChatView()
                                 .getOrganizerChatViewScene(
                                         callback
@@ -1631,7 +1655,7 @@ private void syncToCurrentUser() {
 
             case "Subscription":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerSubscriptionView()
                                 .getOrganizerSubscriptionViewScene(
                                         callback
@@ -1641,7 +1665,7 @@ private void syncToCurrentUser() {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         getOrganizerProfileViewScene(
                                 callback
                         )
@@ -1650,7 +1674,7 @@ private void syncToCurrentUser() {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerNotificationView()
                                 .getOrganizerNotificationViewScene(
                                         callback
@@ -1660,7 +1684,7 @@ private void syncToCurrentUser() {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerSupportView()
                                 .getSupportViewScene(
                                         callback

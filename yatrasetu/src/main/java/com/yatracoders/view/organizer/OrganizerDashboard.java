@@ -1,7 +1,13 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.HomeStage;
+
 
 import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.Trip;
+import com.yatracoders.controller.OrganizerTripController;
+
+import java.util.List;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -26,6 +32,8 @@ public class OrganizerDashboard {
     private final LoggedInUser currentUser;
 
     private final String organizerName;
+
+    private final OrganizerTripController tripController = new OrganizerTripController();
 
     public OrganizerDashboard(String string) {
 
@@ -105,8 +113,8 @@ public class OrganizerDashboard {
 
         scene = new Scene(
                 root,
-                1400,
-                850
+                HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
         );
 
         return scene;
@@ -163,18 +171,6 @@ public class OrganizerDashboard {
 
         Label avatar =
                 new Label(getInitials(organizerName));
-
-        avatar.setPrefSize(58, 58);
-
-        avatar.setAlignment(Pos.CENTER);
-
-        avatar.setStyle(
-                "-fx-background-color:" + Sidebar.ORANGE + ";"
-                        + "-fx-text-fill:white;"
-                        + "-fx-font-size:19px;"
-                        + "-fx-font-weight:bold;"
-                        + "-fx-background-radius:30;"
-        );
 
         VBox organizerInfo = new VBox(5);
 
@@ -238,8 +234,20 @@ public class OrganizerDashboard {
 
         // =====================================================
         // STATS
-        // Database नंतर dynamic होतील
+        // Live Firestore trip data
         // =====================================================
+
+        List<Trip> organizerTrips = tripController.getOrganizerTrips(
+                currentUser != null ? currentUser.getUid() : "");
+
+        long activeTripsCount = organizerTrips.stream()
+                .filter(t -> t.getStatus() != null
+                        && t.getStatus().name().equals("PUBLISHED"))
+                .count();
+
+        long confirmedTravelersCount = organizerTrips.stream()
+                .mapToLong(Trip::getBookedSeats)
+                .sum();
 
         GridPane stats = new GridPane();
 
@@ -249,15 +257,15 @@ public class OrganizerDashboard {
         VBox activeTrips =
                 statCard(
                         "Active Trips",
-                        "--",
-                        "No live data yet"
+                        String.valueOf(activeTripsCount),
+                        "Published trips currently active"
                 );
 
         VBox travelers =
                 statCard(
                         "Confirmed Travelers",
-                        "--",
-                        "No live data yet"
+                        String.valueOf(confirmedTravelersCount),
+                        "Across your trips"
                 );
 
         VBox requests =
@@ -455,6 +463,7 @@ public class OrganizerDashboard {
         return content;
     }
 
+
     // =========================================================
     // STAT CARD
     // =========================================================
@@ -636,7 +645,7 @@ public class OrganizerDashboard {
             String key
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -644,9 +653,9 @@ public class OrganizerDashboard {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         getOrganizerDashboardScene(
-                                () -> Login.homeStage.setScene(scene)
+                                () -> HomeStage.homeStage.setScene(scene)
                         )
                 );
 
@@ -654,10 +663,10 @@ public class OrganizerDashboard {
 
             case "Trips":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerTripsView()
                                 .getOrganizerTripsViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -665,10 +674,10 @@ public class OrganizerDashboard {
 
             case "Explore Services & Brands":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerExploreServices_Brands()
                                 .getExploreViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -676,10 +685,10 @@ public class OrganizerDashboard {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerChatView()
                                 .getOrganizerChatViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -687,10 +696,10 @@ public class OrganizerDashboard {
 
             case "Subscription":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerSubscriptionView()
                                 .getOrganizerSubscriptionViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -698,10 +707,10 @@ public class OrganizerDashboard {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerProfileView()
                                 .getOrganizerProfileViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -709,10 +718,10 @@ public class OrganizerDashboard {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerNotificationView()
                                 .getOrganizerNotificationViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -720,10 +729,10 @@ public class OrganizerDashboard {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerSupportView()
                                 .getSupportViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 

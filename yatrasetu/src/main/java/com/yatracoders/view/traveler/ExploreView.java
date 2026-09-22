@@ -1,5 +1,7 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.dao.TripDao;
 import com.yatracoders.model.Trip;
@@ -145,8 +147,8 @@ public Scene getExploreViewScene(
     scene =
             new Scene(
                     pageRoot,
-                    1400,
-                    850
+                   HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight()
             );
 
     return scene;
@@ -543,26 +545,26 @@ private Label chip(
 
 private void openTripDetails(Trip trip) {
 
-    if (Login.homeStage == null || trip == null) {
+    if (HomeStage.homeStage == null || trip == null) {
         return;
     }
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new TripDetailsView()
                     .getTripDetailsViewScene(
                             trip,
-                            () -> Login.homeStage.setScene(scene)
+                            () -> HomeStage.homeStage.setScene(scene)
                     )
     );
 }
 
 private void openOrganizerProfile(Trip trip) {
 
-    if (Login.homeStage == null || trip == null) {
+    if (HomeStage.homeStage == null || trip == null) {
         return;
     }
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new OrganizerProfileView(
                     trip.getOrganizerUid(),
                     trip.getOrganizerName(),
@@ -573,7 +575,7 @@ private void openOrganizerProfile(Trip trip) {
                             "No organizer description available."),
                     "Trip organizer • " +
                             safe(trip.getDifficulty(), "Adventure experiences"),
-                    () -> Login.homeStage.setScene(scene)
+                    () -> HomeStage.homeStage.setScene(scene)
             ).getOrganizerProfileViewScene()
     );
 }
@@ -617,17 +619,17 @@ private void navigate(
         String key
 ) {
 
-    if (Login.homeStage == null) {
+    if (HomeStage.homeStage == null) {
         return;
     }
 
     switch (key) {
 
         case "Dashboard" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerDashboard()
                                 .getTravelerDashboardScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -635,66 +637,66 @@ private void navigate(
         }
 
         case "My Bookings" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MyBookingsView()
                                 .getMyBookingsViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "Marketplace" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MarketplaceView()
                                 .getMarketplaceViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "Chat" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ChatView()
                                 .getChatViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "Map" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MapView()
                                 .getMapViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "AI Assistant" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AIAssistantView()
                                 .getAIAssistantViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "Support" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new SupportView()
                                 .getSupportViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "Profile" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerProfileView()
                                 .getTravelerProfileViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
         case "Notification" ->
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerNotificationView()
                                 .getTravelerNotificationViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 

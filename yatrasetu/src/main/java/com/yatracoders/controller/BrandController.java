@@ -1,5 +1,6 @@
 package com.yatracoders.controller;
 
+import com.google.cloud.firestore.DocumentSnapshot;
 import com.yatracoders.dao.BrandDao;
 import com.yatracoders.model.AccountStatus;
 import com.yatracoders.model.Brand;
@@ -46,4 +47,14 @@ public class BrandController {
     private boolean isEmpty(String value) {
         return value == null || value.trim().isEmpty();
     }
+
+    public Brand getByUid(String uid) {
+
+                return brandDao.getByUid(uid);
+        }
+
+        public boolean exists(String uid) {
+
+                return brandDao.exists(uid);
+        }
 }

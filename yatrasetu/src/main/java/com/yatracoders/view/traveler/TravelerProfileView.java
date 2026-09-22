@@ -1,5 +1,7 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 
 import com.yatracoders.controller.TravelerController;
@@ -203,8 +205,8 @@ public class TravelerProfileView {
         scene =
                 new Scene(
                         pageRoot,
-                        1400,
-                        850
+                       HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -912,7 +914,7 @@ travelerController.updateTraveler(
 
         File file =
                 chooser.showOpenDialog(
-                        Login.homeStage
+                        HomeStage.homeStage
                 );
 
         if (file == null) {
@@ -1433,7 +1435,7 @@ travelerController.updateTraveler(
         scene =
                 newScene;
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 scene
         );
     }
@@ -1596,7 +1598,7 @@ travelerController.updateTraveler(
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerDashboard()
                                 .getTravelerDashboardScene(
                                         callback
@@ -1607,7 +1609,7 @@ travelerController.updateTraveler(
 
             case "Explore":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ExploreView()
                                 .getExploreViewScene(
                                         callback
@@ -1618,7 +1620,7 @@ travelerController.updateTraveler(
 
             case "My Bookings":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MyBookingsView()
                                 .getMyBookingsViewScene(
                                         callback
@@ -1629,7 +1631,7 @@ travelerController.updateTraveler(
 
             case "Marketplace":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MarketplaceView()
                                 .getMarketplaceViewScene(
                                         callback
@@ -1640,7 +1642,7 @@ travelerController.updateTraveler(
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ChatView()
                                 .getChatViewScene(
                                         callback
@@ -1651,7 +1653,7 @@ travelerController.updateTraveler(
 
             case "Map":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MapView()
                                 .getMapViewScene(
                                         callback
@@ -1662,7 +1664,7 @@ travelerController.updateTraveler(
 
             case "AI Assistant":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AIAssistantView()
                                 .getAIAssistantViewScene(
                                         callback
@@ -1673,7 +1675,7 @@ travelerController.updateTraveler(
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new SupportView()
                                 .getSupportViewScene(
                                         callback
@@ -1684,7 +1686,7 @@ travelerController.updateTraveler(
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         getTravelerProfileViewScene(
                                 callback
                         )
@@ -1694,7 +1696,7 @@ travelerController.updateTraveler(
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerNotificationView()
                                 .getTravelerNotificationViewScene(
                                         callback

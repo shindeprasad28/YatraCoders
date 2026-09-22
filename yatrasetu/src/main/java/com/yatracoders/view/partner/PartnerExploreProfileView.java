@@ -1,5 +1,6 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.view.HomeStage;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.ExploreProfileView;
 import javafx.scene.Scene;
@@ -15,6 +16,7 @@ public class PartnerExploreProfileView {
             String category,
             String location,
             String description,
+            String profileImageUrl,
             Runnable callback
     ) {
 
@@ -28,6 +30,8 @@ public class PartnerExploreProfileView {
                 "No description available."
         );
 
+        String safeProfileImageUrl = safe(profileImageUrl, "");
+
         ExploreProfileView.ProfileData profileData =
                 new ExploreProfileView.ProfileData(
                         safeProfileId,
@@ -39,7 +43,8 @@ public class PartnerExploreProfileView {
                         createServiceText(
                                 safeType,
                                 safeCategory
-                        )
+                        ),
+                        safeProfileImageUrl
                 );
 
         scene = new ExploreProfileView()
@@ -109,16 +114,16 @@ public class PartnerExploreProfileView {
 
     private void openExplore() {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 new PartnerExploreServices_Brands()
                         .getExploreViewScene(
                                 () -> {
                                     if (scene != null) {
-                                        Login.homeStage.setScene(scene);
+                                        HomeStage.homeStage.setScene(scene);
                                     }
                                 }
                         )
@@ -127,14 +132,14 @@ public class PartnerExploreProfileView {
 
     private void navigate(String key) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
         switch (key) {
 
             case "Dashboard":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerDashboard(key)
                                 .getPartnerDashboardScene(
                                         () -> showCurrentScene()
@@ -143,7 +148,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Services":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerServicesView()
                                 .getPartnerServicesViewScene(
                                         () -> showCurrentScene()
@@ -156,7 +161,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Chat":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerChatView()
                                 .getPartnerChatViewScene(
                                         () -> showCurrentScene()
@@ -165,7 +170,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Subscription":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSubscriptionView()
                                 .getPartnerSubscriptionViewScene(
                                         () -> showCurrentScene()
@@ -174,7 +179,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Profile":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerProfileView()
                                 .getPartnerProfileViewScene(
                                         () -> showCurrentScene()
@@ -183,7 +188,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Notification":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerNotificationView()
                                 .getPartnerNotificationViewScene(
                                         () -> showCurrentScene()
@@ -192,7 +197,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Support":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSupportView()
                                 .getSupportViewScene(
                                         () -> showCurrentScene()
@@ -201,9 +206,7 @@ public class PartnerExploreProfileView {
                 break;
 
             case "Logout":
-                  Login.logout();
-
-               
+                Login.logout();
                 break;
 
             default:
@@ -213,8 +216,8 @@ public class PartnerExploreProfileView {
 
     private void showCurrentScene() {
 
-        if (Login.homeStage != null && scene != null) {
-            Login.homeStage.setScene(scene);
+        if (HomeStage.homeStage != null && scene != null) {
+            HomeStage.homeStage.setScene(scene);
         }
     }
 
