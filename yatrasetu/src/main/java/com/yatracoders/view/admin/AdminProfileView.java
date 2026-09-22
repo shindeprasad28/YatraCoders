@@ -1,5 +1,7 @@
 package com.yatracoders.view.admin;
 
+import com.yatracoders.view.HomeStage;
+
 import com.google.cloud.firestore.DocumentSnapshot;
 import com.google.cloud.firestore.Firestore;
 import com.yatracoders.config.FirebaseConfig;
@@ -174,8 +176,8 @@ public Scene getAdminProfileViewScene(
     scene =
             new Scene(
                     pageRoot,
-                    1400,
-                    850
+                    HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
             );
 
     return scene;
@@ -1005,7 +1007,7 @@ private void selectProfileImage(
 
     File file =
             chooser.showOpenDialog(
-                    Login.homeStage
+                    HomeStage.homeStage
             );
 
     if (file == null) {
@@ -1319,7 +1321,7 @@ private void showEditProfileDialog() {
 private void refreshProfile() {
 
     if (scene == null
-            || Login.homeStage == null) {
+            || HomeStage.homeStage == null) {
 
         return;
     }
@@ -1332,7 +1334,7 @@ private void refreshProfile() {
     scene =
             newScene;
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             scene
     );
 }
@@ -1477,7 +1479,7 @@ private void navigate(
         String key
 ) {
 
-    if (Login.homeStage == null) {
+    if (HomeStage.homeStage == null) {
         return;
     }
 
@@ -1485,7 +1487,7 @@ private void navigate(
 
         case "Dashboard":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AdminDashboard()
                             .getAdminDashboardScene(
                                     callbackScene
@@ -1496,17 +1498,17 @@ private void navigate(
 
 
         /*    case "Users" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new AdminUserManagementView()
                                     .getAdminUserManagementViewScene(
-                                            () -> Login.homeStage.setScene(scene)
+                                            () -> HomeStage.homeStage.setScene(scene)
                                     )
                     );
                     */
 
         case "Payments":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AdminPaymentManagementView()
                             .getAdminPaymentManagementViewScene(
                                     callbackScene
@@ -1517,7 +1519,7 @@ private void navigate(
 
         case "Travel Chat Controlls":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AdminTravelerChatManagementView()
                             .getAdminTravelerChatControlScene(
                                     callbackScene
@@ -1528,7 +1530,7 @@ private void navigate(
 
         case "Support/Ticekts":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AdminSupportManagementView()
                             .getAdminSupportManagementViewScene(
                                     callbackScene
@@ -1539,9 +1541,20 @@ private void navigate(
 
         case "Analytics":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AdminAnalyticsView()
                             .getAdminAnalyticsViewScene(
+                                    callbackScene
+                            )
+            );
+
+            break;
+
+        case "About Us":
+
+            HomeStage.homeStage.setScene(
+                    new AboutUsView()
+                            .getAboutUsViewScene(
                                     callbackScene
                             )
             );
@@ -1551,7 +1564,7 @@ private void navigate(
         case "Notification":
         case "Notifications":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new AdminNotificationView()
                             .getAdminNotificationViewScene(
                                     callbackScene
@@ -1562,7 +1575,7 @@ private void navigate(
 
         case "Profile":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     getAdminProfileViewScene(
                             callbackScene
                     )

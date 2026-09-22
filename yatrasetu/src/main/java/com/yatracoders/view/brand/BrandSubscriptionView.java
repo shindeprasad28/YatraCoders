@@ -1,1441 +1,294 @@
 package com.yatracoders.view.brand;
 
+import com.yatracoders.view.HomeStage;
+
+import com.yatracoders.controller.SubscriptionController;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.Subscription;
 import com.yatracoders.view.Login;
+import com.yatracoders.view.common.PaymentView;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+/** Brand subscription page: Free is the default plan, Premium unlocks up to 3 products. */
 public class BrandSubscriptionView {
 
     private Scene scene;
+    private final SubscriptionController controller = new SubscriptionController();
+    private VBox content;
 
-    // =========================================================
-    // DEMO SUBSCRIPTION STATE
-    // =========================================================
+    public Scene getBrandSubscriptionViewScene(Runnable callback) {
+        Sidebar.SceneHolder holder = new Sidebar.SceneHolder();
+        holder.setNavigator(this::navigate);
 
-    private String currentPlanName = "Starter";
-    private String currentPlanPrice = "₹0";
-    private String currentPlanStatus = "Active";
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color:" + Sidebar.BG + ";");
+        root.setLeft(new Sidebar().createSidebar(holder, "Brand", "Subscription"));
+        root.setTop(new TopBar().createTopBar(holder, "Subscription", "Manage your Brand plan, products and billing"));
 
-    private VBox currentPlanContainer;
-    private VBox billingContainer;
-    private VBox plansContainer;
+        content = new VBox(16);
+        content.setPadding(new Insets(22, 24, 28, 24));
+        content.setStyle("-fx-background-color:" + Sidebar.BG + ";");
 
-    // =========================================================
-    // SCENE
-    // =========================================================
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setPannable(true);
+        scroll.setStyle("-fx-background-color:" + Sidebar.BG + ";-fx-control-inner-background:" + Sidebar.BG + ";-fx-border-color:transparent;");
 
-    public Scene getBrandSubscriptionViewScene(
-            Runnable callback
-    ) {
-
-        Sidebar.SceneHolder holder =
-                new Sidebar.SceneHolder();
-
-        holder.setNavigator(
-                this::navigate
-        );
-
-        BorderPane root =
-                new BorderPane();
-
-        root.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";"
-        );
-
-        root.setLeft(
-                new Sidebar()
-                        .createSidebar(
-                                holder,
-                                "Brand",
-                                "Subscription"
-                        )
-        );
-
-        root.setTop(
-                new TopBar()
-                        .createTopBar(
-                                holder,
-                                "Subscription",
-                                "Manage your brand subscription and campaign benefits"
-                        )
-        );
-
-        VBox content =
-                new VBox(18);
-
-        content.setPadding(
-                new Insets(20)
-        );
-
-        content.setFillWidth(
-                true
-        );
-
-        content.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";"
-        );
-
-        // =====================================================
-        // PAGE HEADER
-        // =====================================================
-
-        VBox header =
-                new VBox(5);
-
-        header.getChildren().addAll(
-
-                label(
-                        "Subscription",
-                        24,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        "Choose the plan that fits your brand and campaign goals.",
-                        12,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        content.getChildren().add(
-                header
-        );
-
-        // =====================================================
-        // CURRENT PLAN
-        // =====================================================
-
-        currentPlanContainer =
-                new VBox();
-
-        refreshCurrentPlan();
-
-        content.getChildren().add(
-                currentPlanContainer
-        );
-
-        // =====================================================
-        // AVAILABLE PLANS TITLE
-        // =====================================================
-
-        Label plansTitle =
-                label(
-                        "Available Plans",
-                        18,
-                        Sidebar.WHITE,
-                        true
-                );
-
-        content.getChildren().add(
-                plansTitle
-        );
-
-        // =====================================================
-        // PLANS CONTAINER
-        // =====================================================
-
-        plansContainer =
-                new VBox();
-
-        refreshPlans();
-
-        content.getChildren().add(
-                plansContainer
-        );
-
-        // =====================================================
-        // BILLING INFORMATION
-        // =====================================================
-
-        billingContainer =
-                new VBox();
-
-        refreshBillingSection();
-
-        content.getChildren().add(
-                billingContainer
-        );
-
-        // =====================================================
-        // BOTTOM SPACE
-        // =====================================================
-
-        Region bottomSpace =
-                new Region();
-
-        bottomSpace.setMinHeight(
-                30
-        );
-
-        content.getChildren().add(
-                bottomSpace
-        );
-
-        // =====================================================
-        // SCROLL PANE
-        // =====================================================
-
-        ScrollPane scrollPane =
-                new ScrollPane(
-                        content
-                );
-
-        scrollPane.setFitToWidth(
-                true
-        );
-
-        scrollPane.setFitToHeight(
-                false
-        );
-
-        scrollPane.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        scrollPane.setVbarPolicy(
-                ScrollPane.ScrollBarPolicy.AS_NEEDED
-        );
-
-        scrollPane.setPannable(
-                true
-        );
-
-        scrollPane.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";" +
-                        "-fx-border-color:transparent;" +
-                        "-fx-padding:0;" +
-                        "-fx-background-insets:0;" +
-                        "-fx-control-inner-background:" +
-                        Sidebar.BG +
-                        ";"
-        );
-
-        root.setCenter(
-                scrollPane
-        );
-
-        scene =
-                new Scene(
-                        root,
-                        1400,
-                        850
-                );
-
+        root.setCenter(scroll);
+        scene = new Scene(root,  HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight());
+        refresh();
         return scene;
     }
 
-    // =========================================================
-    // REFRESH CURRENT PLAN
-    // =========================================================
+    private void refresh() {
+        content.getChildren().clear();
 
-    private void refreshCurrentPlan() {
-
-        if (currentPlanContainer == null) {
+        LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null) {
+            content.getChildren().add(label("Brand account not available.", 17, Sidebar.WHITE, true));
             return;
         }
 
-        currentPlanContainer
-                .getChildren()
-                .clear();
-
-        currentPlanContainer
-                .getChildren()
-                .add(
-                        createCurrentPlan()
-                );
-    }
-
-    // =========================================================
-    // REFRESH PLANS
-    // =========================================================
-
-    private void refreshPlans() {
-
-        if (plansContainer == null) {
+        String name = user.getDisplayName() == null ? "Brand" : user.getDisplayName();
+        Subscription s = controller.getOrCreate(user.getUid(), name, user.getEmail(), "Brand");
+        if (s == null) {
+            content.getChildren().add(label("Unable to load your subscription from Firestore.", 17, Sidebar.WHITE, true));
             return;
         }
 
-        plansContainer
-                .getChildren()
-                .clear();
+        long productCount = controller.countBrandProducts(user.getUid());
+        boolean premium = "PREMIUM".equalsIgnoreCase(s.getPlanName());
+        long limit = premium ? 3 : 1;
 
-        HBox plans =
-                new HBox(16);
-
-        plans.setAlignment(
-                Pos.TOP_LEFT
+        content.getChildren().addAll(
+                header(),
+                currentPlan(s, productCount, limit),
+                plans(s, premium),
+                benefits(),
+                billing(s)
         );
 
-        plans.setFillHeight(
-                true
-        );
-
-        VBox starterPlan =
-                createPlanCard(
-                        "Starter",
-                        "₹0",
-                        "Perfect for getting your brand started",
-                        new String[]{
-                                "Basic brand profile",
-                                "Explore travel communities",
-                                "Basic collaboration access",
-                                "Limited campaign visibility"
-                        },
-                        false,
-                        "Free Plan"
-                );
-
-        VBox professionalPlan =
-                createPlanCard(
-                        "Professional",
-                        "₹1,499 / month",
-                        "For brands growing their travel presence",
-                        new String[]{
-                                "Everything in Starter",
-                                "Create more campaigns",
-                                "Higher campaign visibility",
-                                "Priority collaboration access",
-                                "Advanced chat access"
-                        },
-                        true,
-                        "Upgrade"
-                );
-
-        VBox premiumPlan =
-                createPlanCard(
-                        "Premium",
-                        "₹2,999 / month",
-                        "For brands seeking maximum reach",
-                        new String[]{
-                                "Everything in Professional",
-                                "Maximum campaign visibility",
-                                "Featured campaign placement",
-                                "Priority support",
-                                "Advanced brand insights"
-                        },
-                        false,
-                        "Choose Premium"
-                );
-
-        HBox.setHgrow(
-                starterPlan,
-                Priority.ALWAYS
-        );
-
-        HBox.setHgrow(
-                professionalPlan,
-                Priority.ALWAYS
-        );
-
-        HBox.setHgrow(
-                premiumPlan,
-                Priority.ALWAYS
-        );
-
-        starterPlan.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        professionalPlan.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        premiumPlan.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        plans.getChildren().addAll(
-                starterPlan,
-                professionalPlan,
-                premiumPlan
-        );
-
-        plansContainer
-                .getChildren()
-                .add(
-                        plans
-                );
+        HBox actions = new HBox(10);
+        Button refreshButton = button("↻ Refresh Data", Sidebar.CARD_2, Sidebar.WHITE);
+        refreshButton.setOnAction(e -> refresh());
+        Button products = button("Manage Products", Sidebar.ORANGE, "white");
+        products.setOnAction(e -> navigate("Products"));
+        Button back = button("Back to Dashboard", Sidebar.CARD_2, Sidebar.WHITE);
+        back.setOnAction(e -> navigate("Dashboard"));
+        actions.getChildren().addAll(refreshButton, products, back);
+        content.getChildren().add(actions);
     }
 
-    // =========================================================
-    // CURRENT PLAN
-    // =========================================================
-
-    private VBox createCurrentPlan() {
-
-        VBox card =
-                new VBox(12);
-
-        card.setPadding(
-                new Insets(18)
-        );
-
-        card.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.CARD +
-                        ";" +
-                        "-fx-background-radius:16;" +
-                        "-fx-border-color:" +
-                        Sidebar.BORDER +
-                        ";" +
-                        "-fx-border-radius:16;"
-        );
-
-        HBox top =
-                new HBox();
-
-        top.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        VBox details =
-                new VBox(5);
-
-        String planDescription;
-
-        if (currentPlanName.equals("Starter")) {
-
-            planDescription =
-                    "You are currently using the free brand plan.";
-
-        } else {
-
-            planDescription =
-                    "Your paid brand subscription is currently active.";
-        }
-
-        details.getChildren().addAll(
-
-                label(
-                        "Current Plan",
-                        12,
-                        Sidebar.MUTED,
-                        false
-                ),
-
-                label(
-                        currentPlanName +
-                                " Plan",
-                        20,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        "Plan Price: " +
-                                currentPlanPrice,
-                        11,
-                        Sidebar.ORANGE,
-                        true
-                ),
-
-                label(
-                        planDescription,
-                        11,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Label status =
-                new Label(
-                        currentPlanStatus.toUpperCase()
-                );
-
-        status.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.ORANGE +
-                        ";" +
-                        "-fx-text-fill:white;" +
-                        "-fx-font-size:10px;" +
-                        "-fx-font-weight:bold;" +
-                        "-fx-background-radius:20;" +
-                        "-fx-padding:7 12;"
-        );
-
-        top.getChildren().addAll(
-                details,
-                spacer,
-                status
-        );
-
-        card.getChildren().add(
-                top
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // PLAN CARD
-    // =========================================================
-
-    private VBox createPlanCard(
-            String name,
-            String price,
-            String description,
-            String[] features,
-            boolean popular,
-            String buttonText
-    ) {
-
-        VBox card =
-                new VBox(14);
-
-        card.setPadding(
-                new Insets(18)
-        );
-
-        card.setPrefWidth(
-                330
-        );
-
-        card.setMinWidth(
-                250
-        );
-
-        card.setMinHeight(
-                390
-        );
-
-        card.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.CARD +
-                        ";" +
-                        "-fx-background-radius:16;" +
-                        "-fx-border-color:" +
-                        (
-                                popular
-                                        ? Sidebar.ORANGE
-                                        : Sidebar.BORDER
-                        ) +
-                        ";" +
-                        "-fx-border-radius:16;"
-        );
-
-        if (popular) {
-
-            Label popularLabel =
-                    new Label(
-                            "MOST POPULAR"
-                    );
-
-            popularLabel.setStyle(
-                    "-fx-background-color:" +
-                            Sidebar.ORANGE +
-                            ";" +
-                            "-fx-text-fill:white;" +
-                            "-fx-font-size:9px;" +
-                            "-fx-font-weight:bold;" +
-                            "-fx-background-radius:20;" +
-                            "-fx-padding:6 10;"
-            );
-
-            card.getChildren().add(
-                    popularLabel
-            );
-        }
-
-        card.getChildren().addAll(
-
-                label(
-                        name,
-                        20,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        price,
-                        22,
-                        Sidebar.ORANGE,
-                        true
-                ),
-
-                label(
-                        description,
-                        11,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        VBox featureBox =
-                new VBox(9);
-
-        for (String feature : features) {
-
-            HBox row =
-                    new HBox(8);
-
-            row.setAlignment(
-                    Pos.CENTER_LEFT
-            );
-
-            Label check =
-                    new Label(
-                            "✓"
-                    );
-
-            check.setStyle(
-                    "-fx-text-fill:" +
-                            Sidebar.ORANGE +
-                            ";" +
-                            "-fx-font-weight:bold;" +
-                            "-fx-font-size:13px;"
-            );
-
-            Label text =
-                    label(
-                            feature,
-                            11,
-                            Sidebar.WHITE,
-                            false
-                    );
-
-            row.getChildren().addAll(
-                    check,
-                    text
-            );
-
-            featureBox.getChildren().add(
-                    row
-            );
-        }
-
-        VBox.setVgrow(
-                featureBox,
-                Priority.ALWAYS
-        );
-
-        Button action =
-                new Button();
-
-        action.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        // =====================================================
-        // CURRENT PLAN BUTTON
-        // =====================================================
-
-        if (name.equals(currentPlanName)) {
-
-            action.setText(
-                    "Current Plan"
-            );
-
-            action.setDisable(
-                    true
-            );
-
-            action.setStyle(
-                    "-fx-background-color:" +
-                            Sidebar.BG +
-                            ";" +
-                            "-fx-text-fill:" +
-                            Sidebar.MUTED +
-                            ";" +
-                            "-fx-background-radius:10;" +
-                            "-fx-padding:11 16;"
-            );
-        }
-
-        // =====================================================
-        // STARTER PLAN BUTTON
-        // =====================================================
-
-        else if (name.equals("Starter")) {
-
-            action.setText(
-                    "Free Plan"
-            );
-
-            action.setDisable(
-                    true
-            );
-
-            action.setStyle(
-                    "-fx-background-color:" +
-                            Sidebar.BG +
-                            ";" +
-                            "-fx-text-fill:" +
-                            Sidebar.MUTED +
-                            ";" +
-                            "-fx-background-radius:10;" +
-                            "-fx-padding:11 16;"
-            );
-        }
-
-        // =====================================================
-        // PAID PLAN BUTTON
-        // =====================================================
-
-        else {
-
-            action.setText(
-                    buttonText
-            );
-
-            action.setStyle(
-                    "-fx-background-color:" +
-                            Sidebar.ORANGE +
-                            ";" +
-                            "-fx-text-fill:white;" +
-                            "-fx-font-weight:bold;" +
-                            "-fx-background-radius:10;" +
-                            "-fx-padding:11 16;" +
-                            "-fx-cursor:hand;"
-            );
-
-            action.setOnAction(
-                    e ->
-                            openPaymentDialog(
-                                    name,
-                                    price
-                            )
-            );
-        }
-
-        card.getChildren().addAll(
-                featureBox,
-                action
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // DEMO PAYMENT DIALOG
-    // =========================================================
-
-    private void openPaymentDialog(
-            String plan,
-            String price
-    ) {
-
-        Dialog<ButtonType> dialog =
-                new Dialog<>();
-
-        dialog.setTitle(
-                "Complete Subscription"
-        );
-
-        dialog.setHeaderText(
-                "Purchase " +
-                        plan +
-                        " Plan"
-        );
-
-        ButtonType payButton =
-                new ButtonType(
-                        "Pay Now",
-                        ButtonType.OK.getButtonData()
-                );
-
-        ButtonType cancelButton =
-                ButtonType.CANCEL;
-
-        dialog.getDialogPane()
-                .getButtonTypes()
-                .addAll(
-                        payButton,
-                        cancelButton
-                );
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(15)
-        );
-
-        Label amountLabel =
-                label(
-                        "Amount: " +
-                                price,
-                        20,
-                        Sidebar.ORANGE,
-                        true
-                );
-
-        Label demoLabel =
-                label(
-                        "Demo payment only. Enter any valid-looking payment details and click Pay Now.",
-                        11,
-                        Sidebar.MUTED,
-                        false
-                );
-
-        TextField cardHolder =
-                new TextField();
-
-        cardHolder.setPromptText(
-                "Card Holder Name"
-        );
-
-        TextField cardNumber =
-                new TextField();
-
-        cardNumber.setPromptText(
-                "Card Number"
-        );
-
-        TextField upiId =
-                new TextField();
-
-        upiId.setPromptText(
-                "UPI ID (Optional)"
-        );
-
-        String inputStyle =
-                "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";" +
-                        "-fx-text-fill:" +
-                        Sidebar.WHITE +
-                        ";" +
-                        "-fx-prompt-text-fill:" +
-                        Sidebar.MUTED +
-                        ";" +
-                        "-fx-background-radius:8;" +
-                        "-fx-border-color:" +
-                        Sidebar.BORDER +
-                        ";" +
-                        "-fx-border-radius:8;" +
-                        "-fx-padding:10;";
-
-        cardHolder.setStyle(
-                inputStyle
-        );
-
-        cardNumber.setStyle(
-                inputStyle
-        );
-
-        upiId.setStyle(
-                inputStyle
-        );
-
+    private VBox header() {
+        VBox box = new VBox(5);
         box.getChildren().addAll(
-
-                amountLabel,
-
-                demoLabel,
-
-                label(
-                        "Payment Details",
-                        12,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                cardHolder,
-
-                cardNumber,
-
-                upiId
+                label("Subscription", 30, Sidebar.WHITE, true),
+                label("Choose a Brand plan that fits your product portfolio and collaboration needs.", 15, Sidebar.MUTED, false)
         );
-
-        dialog.getDialogPane()
-                .setContent(
-                        box
-                );
-
-        dialog.setResultConverter(
-                button -> {
-
-                    if (button == payButton) {
-
-                        String holder =
-                                cardHolder.getText()
-                                        .trim();
-
-                        String card =
-                                cardNumber.getText()
-                                        .trim();
-
-                        String upi =
-                                upiId.getText()
-                                        .trim();
-
-                        if (holder.isEmpty()) {
-
-                            showError(
-                                    "Please enter the card holder name."
-                            );
-
-                            return null;
-                        }
-
-                        if (card.isEmpty()
-                                && upi.isEmpty()) {
-
-                            showError(
-                                    "Please enter a card number or UPI ID."
-                            );
-
-                            return null;
-                        }
-
-                        completeSubscription(
-                                plan,
-                                price
-                        );
-                    }
-
-                    return button;
-                }
-        );
-
-        dialog.showAndWait();
-    }
-
-    // =========================================================
-    // COMPLETE SUBSCRIPTION
-    // =========================================================
-
-    private void completeSubscription(
-            String plan,
-            String price
-    ) {
-
-        currentPlanName =
-                plan;
-
-        currentPlanPrice =
-                price;
-
-        currentPlanStatus =
-                "Active";
-
-        refreshCurrentPlan();
-
-        refreshPlans();
-
-        refreshBillingSection();
-
-        // =====================================================
-        // ADMIN NOTIFICATION
-        // =====================================================
-
-        sendAdminNotification(
-                plan,
-                price
-        );
-
-        showInfo(
-                "Payment Successful",
-                "Your " +
-                        plan +
-                        " subscription has been activated successfully.\n\n" +
-                        "A notification has also been sent to the Admin."
-        );
-    }
-
-    // =========================================================
-    // ADMIN NOTIFICATION
-    // =========================================================
-
-    private void sendAdminNotification(
-            String plan,
-            String price
-    ) {
-
-        System.out.println(
-                "=========================================="
-        );
-
-        System.out.println(
-                "NEW ADMIN NOTIFICATION"
-        );
-
-        System.out.println(
-                "Type: BRAND_SUBSCRIPTION_PURCHASE"
-        );
-
-        System.out.println(
-                "Brand purchased " +
-                        plan +
-                        " Plan"
-        );
-
-        System.out.println(
-                "Amount: " +
-                        price
-        );
-
-        System.out.println(
-                "Status: PAYMENT_SUCCESSFUL"
-        );
-
-        System.out.println(
-                "=========================================="
-        );
-
-        /*
-         * =====================================================
-         * FUTURE FIREBASE / DAO IMPLEMENTATION
-         * =====================================================
-         *
-         * AdminNotificationDAO.save(
-         *         "Brand Subscription Purchased",
-         *         "A Brand purchased the " +
-         *         plan +
-         *         " plan for " +
-         *         price,
-         *         "BRAND_SUBSCRIPTION_PURCHASE"
-         * );
-         *
-         * Firebase Collection:
-         *
-         * admin_notifications
-         *
-         * fields:
-         * title
-         * message
-         * type
-         * plan
-         * price
-         * status
-         * createdAt
-         */
-    }
-
-    // =========================================================
-    // REFRESH BILLING SECTION
-    // =========================================================
-
-    private void refreshBillingSection() {
-
-        if (billingContainer == null) {
-            return;
-        }
-
-        billingContainer
-                .getChildren()
-                .clear();
-
-        billingContainer
-                .getChildren()
-                .add(
-                        createBillingSection()
-                );
-    }
-
-    // =========================================================
-    // BILLING SECTION
-    // =========================================================
-
-    private VBox createBillingSection() {
-
-        VBox card =
-                new VBox(12);
-
-        card.setPadding(
-                new Insets(18)
-        );
-
-        card.setStyle(
-                "-fx-background-color:" +
-                        Sidebar.CARD +
-                        ";" +
-                        "-fx-background-radius:16;" +
-                        "-fx-border-color:" +
-                        Sidebar.BORDER +
-                        ";" +
-                        "-fx-border-radius:16;"
-        );
-
-        String billingDescription;
-
-        if (currentPlanName.equals("Starter")) {
-
-            billingDescription =
-                    "Your billing history and payment details will appear here after you upgrade to a paid plan.";
-
-        } else {
-
-            billingDescription =
-                    "Your current subscription and demo payment information.";
-        }
-
-        card.getChildren().addAll(
-
-                label(
-                        "Billing Information",
-                        17,
-                        Sidebar.WHITE,
-                        true
-                ),
-
-                label(
-                        billingDescription,
-                        11,
-                        Sidebar.MUTED,
-                        false
-                )
-        );
-
-        HBox infoRow =
-                new HBox(40);
-
-        infoRow.setPadding(
-                new Insets(
-                        8,
-                        0,
-                        0,
-                        0
-                )
-        );
-
-        VBox payment =
-                infoItem(
-                        "Payment Method",
-                        currentPlanName.equals("Starter")
-                                ? "No payment method added"
-                                : "Demo Payment"
-                );
-
-        VBox nextBilling =
-                infoItem(
-                        "Next Billing",
-                        currentPlanName.equals("Starter")
-                                ? "Not applicable"
-                                : "Next month"
-                );
-
-        VBox status =
-                infoItem(
-                        "Subscription Status",
-                        currentPlanName +
-                                " Plan • " +
-                                currentPlanStatus
-                );
-
-        HBox.setHgrow(
-                payment,
-                Priority.ALWAYS
-        );
-
-        HBox.setHgrow(
-                nextBilling,
-                Priority.ALWAYS
-        );
-
-        HBox.setHgrow(
-                status,
-                Priority.ALWAYS
-        );
-
-        infoRow.getChildren().addAll(
-                payment,
-                nextBilling,
-                status
-        );
-
-        card.getChildren().add(
-                infoRow
-        );
-
-        return card;
-    }
-
-    // =========================================================
-    // INFO ITEM
-    // =========================================================
-
-    private VBox infoItem(
-            String title,
-            String value
-    ) {
-
-        VBox box =
-                new VBox(4);
-
-        box.getChildren().addAll(
-
-                label(
-                        title,
-                        10,
-                        Sidebar.MUTED,
-                        false
-                ),
-
-                label(
-                        value,
-                        12,
-                        Sidebar.WHITE,
-                        true
-                )
-        );
-
         return box;
     }
 
-    // =========================================================
-    // INFO ALERT
-    // =========================================================
+    private VBox currentPlan(Subscription s, long productCount, long limit) {
+        VBox box = card();
+        box.setStyle("-fx-background-color:" + Sidebar.CARD + ";-fx-background-radius:16;-fx-border-color:" + Sidebar.ORANGE + ";-fx-border-width:2;-fx-border-radius:16;");
 
-    private void showInfo(
-            String title,
-            String message
-    ) {
+        String expiry = s.getExpiryDate() <= 0 ? "No expiry (Free plan)" : date(s.getExpiryDate());
+        String plan = nvl(s.getPlanName(), "FREE");
+        String payment = nvl(s.getPaymentStatus(), "NOT_REQUIRED");
 
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        alert.setTitle(
-                title
+        box.getChildren().addAll(
+                label("CURRENT PLAN", 13, Sidebar.ORANGE, true),
+                label(plan, 27, Sidebar.WHITE, true),
+                label("Status: " + nvl(s.getStatus(), "ACTIVE") + "   •   Payment: " + payment, 14, Sidebar.WHITE, false),
+                label("Products: " + productCount + " / " + limit, 16, Sidebar.GREEN, true),
+                label("Valid until: " + expiry, 14, Sidebar.MUTED, false)
         );
 
-        alert.setHeaderText(
-                null
-        );
+        ProgressBar progress = new ProgressBar(limit == 0 ? 0 : Math.min(1.0, (double) productCount / limit));
+        progress.setMaxWidth(Double.MAX_VALUE);
+        progress.setPrefHeight(10);
+        progress.setStyle("-fx-accent:" + (productCount >= limit ? Sidebar.ORANGE : Sidebar.GREEN) + ";");
+        box.getChildren().add(progress);
 
-        alert.setContentText(
-                message
-        );
-
-        alert.showAndWait();
-    }
-
-    // =========================================================
-    // ERROR ALERT
-    // =========================================================
-
-    private void showError(
-            String message
-    ) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.ERROR
-                );
-
-        alert.setTitle(
-                "Error"
-        );
-
-        alert.setHeaderText(
-                null
-        );
-
-        alert.setContentText(
-                message
-        );
-
-        alert.showAndWait();
-    }
-
-    // =========================================================
-    // NAVIGATION
-    // =========================================================
-
-    private void navigate(
-            String key
-    ) {
-
-        if (Login.homeStage == null) {
-            return;
+        if (productCount >= limit) {
+            Label limitMessage = label(
+                    premiumMessage(plan) ? "Premium product limit reached. You can manage your 3 existing products." : "Free plan limit reached. Upgrade to Premium to add up to 3 products.",
+                    13, Sidebar.ORANGE_LIGHT, true);
+            box.getChildren().add(limitMessage);
         }
+        return box;
+    }
 
+    private boolean premiumMessage(String plan) { return "PREMIUM".equalsIgnoreCase(plan); }
+
+    private HBox plans(Subscription s, boolean premium) {
+        HBox row = new HBox(16);
+        row.setAlignment(Pos.TOP_LEFT);
+        row.setFillHeight(true);
+        row.getChildren().add(planCard(
+                "FREE", "₹0", "1 Product",
+                new String[]{
+                        "Default Brand subscription",
+                        "Add 1 product to your Products section",
+                        "Brand profile visibility",
+                        "Chat with Brands",
+                        "Chat with Organisers",
+                        "Basic product management",
+                        "Standard support"
+                }, !premium, null, Sidebar.GREEN
+        ));
+        row.getChildren().add(planCard(
+                "PREMIUM", "₹499 / month", "Up to 3 Products",
+                new String[]{
+                        "Add up to 3 products",
+                        "Show all allowed products on Brand profile",
+                        "Chat with Brands and Organisers",
+                        "Priority product visibility",
+                        "Advanced product management",
+                        "Priority support"
+                }, premium, e -> startPremiumPayment(), Sidebar.ORANGE
+        ));
+        return row;
+    }
+
+    private VBox planCard(String title, String price, String limit, String[] benefits,
+                          boolean active, javafx.event.EventHandler<javafx.event.ActionEvent> handler,
+                          String accent) {
+        VBox box = card();
+        box.setPrefWidth(420);
+        box.setMinWidth(320);
+        HBox.setHgrow(box, Priority.ALWAYS);
+        box.setStyle("-fx-background-color:" + Sidebar.CARD + ";-fx-background-radius:16;-fx-border-color:" + (active ? accent : Sidebar.BORDER) + ";-fx-border-width:" + (active ? 2 : 1) + ";-fx-border-radius:16;");
+
+        box.getChildren().addAll(
+                label(title + (active ? "  • CURRENT" : ""), 22, Sidebar.WHITE, true),
+                label(price, 28, accent, true),
+                label(limit, 16, Sidebar.MUTED, true)
+        );
+        for (String benefit : benefits) box.getChildren().add(label("✓ " + benefit, 14, Sidebar.WHITE, false));
+
+        if (!active && handler != null) {
+            Button upgrade = button("Upgrade to Premium", Sidebar.ORANGE, "white");
+            upgrade.setOnAction(handler);
+            box.getChildren().add(upgrade);
+        }
+        return box;
+    }
+
+    private VBox benefits() {
+        VBox box = card();
+        box.getChildren().addAll(
+                label("Brand Plan Rules", 20, Sidebar.WHITE, true),
+                label("FREE is automatically assigned to every new Brand account.", 14, Sidebar.WHITE, false),
+                label("FREE: maximum 1 product + chat with Brands and Organisers.", 14, Sidebar.GREEN, true),
+                label("PREMIUM: maximum 3 products + Brand profile/product visibility and chat access.", 14, Sidebar.ORANGE_LIGHT, true),
+                label("When the product limit is reached, Add New Product is blocked and an upgrade message is shown.", 14, Sidebar.MUTED, false)
+        );
+        return box;
+    }
+
+    private VBox billing(Subscription s) {
+        VBox box = card();
+        box.getChildren().addAll(
+                label("Billing Information", 19, Sidebar.WHITE, true),
+                label("Plan price: ₹" + s.getPlanPrice(), 14, Sidebar.WHITE, false),
+                label("Payment status: " + nvl(s.getPaymentStatus(), "NOT_REQUIRED"), 14, Sidebar.WHITE, false),
+                label("Start: " + date(s.getStartDate()), 14, Sidebar.MUTED, false),
+                label("Expiry: " + (s.getExpiryDate() <= 0 ? "No expiry" : date(s.getExpiryDate())), 14, Sidebar.MUTED, false)
+        );
+        return box;
+    }
+
+    private void startPremiumPayment() {
+        LoggedInUser user = Login.getCurrentUser();
+        if (user == null) return;
+
+        PaymentView payment = new PaymentView(
+                499,
+                "Brand Premium Subscription",
+                "Upgrade your Brand account to Premium and unlock up to 3 products for 30 days.",
+                () -> {
+                    boolean upgraded = controller.upgrade(user.getUid());
+                    if (upgraded) {
+                        controller.syncBrandProductUsage(user.getUid());
+                        showInfo("Premium Activated", "Premium subscription activated successfully. You can now add up to 3 products.");
+                        refresh();
+                    } else {
+                        showError("Premium payment completed, but the subscription could not be updated in Firestore.");
+                    }
+                },
+                () -> HomeStage.homeStage.setScene(scene)
+        );
+        HomeStage.homeStage.setScene(payment.getPaymentScene());
+    }
+
+    private VBox card() {
+        VBox box = new VBox(12);
+        box.setPadding(new Insets(18));
+        box.setStyle("-fx-background-color:" + Sidebar.CARD + ";-fx-background-radius:16;-fx-border-color:" + Sidebar.BORDER + ";-fx-border-radius:16;");
+        return box;
+    }
+
+    private Button button(String text, String bg, String fg) {
+        Button b = new Button(text);
+        b.setPrefHeight(42);
+        b.setStyle("-fx-background-color:" + bg + ";-fx-text-fill:" + fg + ";-fx-font-weight:bold;-fx-background-radius:10;-fx-padding:8 16;-fx-cursor:hand;");
+        return b;
+    }
+
+    private Label label(String text, double size, String color, boolean bold) {
+        Label l = new Label(text);
+        l.setWrapText(true);
+        l.setStyle("-fx-text-fill:" + color + ";-fx-font-size:" + size + "px;-fx-font-weight:" + (bold ? "bold" : "normal") + ";");
+        return l;
+    }
+
+    private String nvl(String value, String fallback) { return value == null || value.isBlank() ? fallback : value; }
+    private String date(long value) { return value <= 0 ? "—" : new SimpleDateFormat("dd MMM yyyy").format(new Date(value)); }
+
+    private void showInfo(String title, String message) {
+        new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK).showAndWait();
+    }
+
+    private void showError(String message) {
+        new Alert(Alert.AlertType.ERROR, message, ButtonType.OK).showAndWait();
+    }
+
+    private void navigate(String key) {
+        if (HomeStage.homeStage == null) return;
         switch (key) {
-
             case "Dashboard":
-
-                Login.homeStage.setScene(
-                        new BrandDashboard()
-                                .getBrandDashboardScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
+                HomeStage.homeStage.setScene(new BrandDashboard().getBrandDashboardScene(() -> HomeStage.homeStage.setScene(scene)));
                 break;
-
-            case "Campaigns":
-
-                Login.homeStage.setScene(
-                        new BrandProductsCampaignsView()
-                                .getBrandProductsCampaignsViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
+            case "Products":
+                HomeStage.homeStage.setScene(new BrandProductsView().getBrandProductsViewScene(() -> HomeStage.homeStage.setScene(scene)));
                 break;
-
-            case "Explore Organizer & Partne":
-
-                Login.homeStage.setScene(
-                        new BrandExploreOrganizersPartners()
-                                .getBrandExploreScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-             
-            case "Chat":
-
-                Login.homeStage.setScene(
-                        new BrandChatView()
-                                .getBrandChatViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
             case "Subscription":
-
+                refresh();
                 break;
-
-            case "Profile":
-
-                Login.homeStage.setScene(
-                        new BrandProfileView()
-                                .getBrandProfileViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
+            case "Chat":
+                HomeStage.homeStage.setScene(new BrandChatView().getBrandChatViewScene(() -> HomeStage.homeStage.setScene(scene)));
                 break;
-
-            case "Notification":
-
-                Login.homeStage.setScene(
-                        new BrandNotificationView()
-                                .getBrandNotificationViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
-                break;
-
             case "Support":
-
-                Login.homeStage.setScene(
-                        new BrandSupportView()
-                                .getSupportViewScene(
-                                        () ->
-                                                Login.homeStage
-                                                        .setScene(
-                                                                scene
-                                                        )
-                                )
-                );
-
+                HomeStage.homeStage.setScene(new BrandSupportView().getSupportViewScene(() -> HomeStage.homeStage.setScene(scene)));
                 break;
-
             case "Logout":
-
-                  Login.logout();
-
-
+                Login.logout();
                 break;
-
             default:
-
                 break;
         }
-    }
-
-    // =========================================================
-    // LABEL HELPER
-    // =========================================================
-
-    private Label label(
-            String text,
-            double size,
-            String color,
-            boolean bold
-    ) {
-
-        Label label =
-                new Label(
-                        text == null
-                                ? ""
-                                : text
-                );
-
-        label.setWrapText(
-                true
-        );
-
-        label.setStyle(
-                "-fx-text-fill:" +
-                        color +
-                        ";" +
-                        "-fx-font-size:" +
-                        size +
-                        "px;" +
-                        "-fx-font-weight:" +
-                        (
-                                bold
-                                        ? "bold"
-                                        : "normal"
-                        ) +
-                        ";"
-        );
-
-        return label;
     }
 }

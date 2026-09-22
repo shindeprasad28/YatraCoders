@@ -1,6 +1,12 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
+import com.yatracoders.dao.OrganizerDao;
+import com.yatracoders.dao.BrandDao;
+import com.yatracoders.model.Organizer;
+import com.yatracoders.model.Brand;
 import com.yatracoders.view.common.ExploreCard;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -16,14 +22,16 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 
 public class PartnerExploreServices_Brands {
 
 
 private Scene scene;
+private final OrganizerDao organizerDao = new OrganizerDao();
+private final BrandDao brandDao = new BrandDao();
 
 // =========================================================
 // EXPLORE SCENE
@@ -148,8 +156,8 @@ public Scene getExploreViewScene(
     scene =
             new Scene(
                     pageRoot,
-                    1400,
-                    850
+                    HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
             );
 
     return scene;
@@ -291,79 +299,17 @@ private VBox createExploreContent() {
             );
 
     // =====================================================
-    // COMMON CARDS
+    // =====================================================
+    // FIRESTORE PROFILE CARDS
     // =====================================================
 
-    FlowPane cards =
-            new FlowPane();
+    FlowPane cards = new FlowPane();
+    cards.setHgap(30);
+    cards.setVgap(18);
+    cards.setPrefWrapLength(900);
 
-    cards.setHgap(
-            30
-    );
-
-    cards.setVgap(
-            18
-    );
-
-    cards.setPrefWrapLength(
-            900
-    );
-
-    // =====================================================
-    // ORGANIZERS
-    // =====================================================
-
-    cards.getChildren().add(
-            createProfileCard(
-                    "/assets/images/adventure_service.jpeg",
-                    "ORGANIZER",
-                    "Sahyadri Trekkers",
-                    "Nashik",
-                    "Adventure & Trekking",
-                    "Trekking",
-                    "Organizer"
-            )
-    );
-
-    cards.getChildren().add(
-            createProfileCard(
-                    "/assets/images/transport.jpeg",
-                    "ORGANIZER",
-                    "Western Trails",
-                    "Pune",
-                    "Nature & Camping",
-                    "Adventure Trips",
-                    "Organizer"
-            )
-    );
-
-    // =====================================================
-    // BRANDS
-    // =====================================================
-
-    cards.getChildren().add(
-            createProfileCard(
-                    "/assets/images/travel_brand.jpeg",
-                    "BRAND",
-                    "Mountain Gear Co.",
-                    "Mumbai",
-                    "Outdoor Travel Brand",
-                    "Travel Gear",
-                    "Brand"
-            )
-    );
-
-    cards.getChildren().add(
-            createProfileCard(
-                    "/assets/images/trailpro.jpeg",
-                    "BRAND",
-                    "TrailPro",
-                    "Pune",
-                    "Adventure Equipment",
-                    "Adventure Gear",
-                    "Brand"
-            )
-    );
+    loadOrganizerCards(cards);
+    loadBrandCards(cards);
 
     root.getChildren().addAll(
             searchBox,
@@ -387,42 +333,102 @@ private VBox createProfileCard(
         String location,
         String category,
         String service,
-        String type
+        String type,
+        String profileId,
+        String description
 ) {
-
     return ExploreCard.createCard(
-            imagePath,
-            badge,
-            name,
-            location,
-            category,
-            service,
+            imagePath, badge, name, location, category, service,
             "View Profile",
-            () -> openProfileView(
-                    imagePath,
-                    name,
-                    type,
-                    category,
-                    location,
-                    service,
-                    () -> showCurrentScene()
-            ),
+            () -> openProfileView(imagePath, name, type, category, location,
+                    description, profileId, this::showCurrentScene),
             "Connect",
-            () -> openProfileView(
-                    imagePath,
-                    name,
-                    type,
-                    category,
-                    location,
-                    service,
-                    () -> showCurrentScene()
-            )
+            () -> openProfileView(imagePath, name, type, category, location,
+                    description, profileId, this::showCurrentScene)
     );
 }
 
 // =========================================================
-// FILTER CHIP
+// FIRESTORE PROFILE LOADING
 // =========================================================
+
+private void loadOrganizerCards(FlowPane cards) {
+    java.util.List<Organizer> organizers = organizerDao.getAllApprovedOrganizers();
+
+    if (organizers == null || organizers.isEmpty()) {
+        cards.getChildren().add(emptyMessage("No organizer profiles found in Firestore."));
+        return;
+    }
+
+    for (Organizer organizer : organizers) {
+        if (organizer == null || isBlank(organizer.getUid())) continue;
+
+        String name = firstNonBlank(organizer.getOrganizationName(),
+                organizer.getOwnerName(), "Organizer");
+        String location = firstNonBlank(organizer.getLocation(), "Location not specified");
+        String category = firstNonBlank(organizer.getSpecialization(),
+                organizer.getOrganizationType(), "Travel Organizer");
+        String service = buildOrganizerServiceText(organizer);
+        String image = firstNonBlank(organizer.getProfileImageUrl(),
+                "/assets/images/adventure_service.jpeg");
+
+        cards.getChildren().add(createProfileCard(
+                image, "ORGANIZER", name, location, category, service,
+                "Organizer", organizer.getUid(),
+                firstNonBlank(organizer.getBio(), service)));
+    }
+}
+
+private void loadBrandCards(FlowPane cards) {
+    java.util.List<Brand> brands = brandDao.getAllAvailable();
+    if (brands == null || brands.isEmpty()) return;
+
+    for (Brand brand : brands) {
+        if (brand == null || isBlank(brand.getUid())) continue;
+
+        String name = firstNonBlank(brand.getBusinessName(),
+                brand.getContactName(), "Brand");
+        String location = firstNonBlank(brand.getLocation(), "Location not specified");
+        String category = firstNonBlank(brand.getIndustry(), "Travel Brand");
+        String service = firstNonBlank(brand.getDescription(),
+                category + " collaboration");
+        String image = firstNonBlank(brand.getProfileImageUrl(),
+                "/assets/images/travel_brand.jpeg");
+
+        cards.getChildren().add(createProfileCard(
+                image, "BRAND", name, location, category, service,
+                "Brand", brand.getUid(), service));
+    }
+}
+
+private String buildOrganizerServiceText(Organizer organizer) {
+    String specialization = firstNonBlank(organizer.getSpecialization(),
+            organizer.getOrganizationType(), "Travel services");
+    String experience = firstNonBlank(organizer.getExperience(), "");
+    return experience.isEmpty() ? specialization : specialization + " • " + experience;
+}
+
+private Label emptyMessage(String text) {
+    Label label = ExploreCard.label(text, 13, Sidebar.MUTED, false);
+    label.setPadding(new Insets(20));
+    return label;
+}
+
+private boolean isBlank(String value) {
+    return value == null || value.trim().isEmpty();
+}
+
+private String firstNonBlank(String... values) {
+    if (values != null) {
+        for (String value : values) {
+            if (!isBlank(value)) return value.trim();
+        }
+    }
+    return "";
+}
+
+// =========================================================
+// FILTER CHIP
 
 private Label chip(
         String text
@@ -466,137 +472,66 @@ private Label chip(
 // =========================================================
 // FEATURED PROFILE
 // =========================================================
-
 private VBox featuredProfile() {
 
-    VBox box =
-            new VBox();
+    VBox hero = new VBox();
+    hero.setPrefHeight(300);
+    hero.setMaxWidth(Double.MAX_VALUE);
 
-    box.setPrefHeight(
-            260
-    );
+    StackPane banner = new StackPane();
+    banner.setPrefHeight(300);
+    banner.setMaxWidth(Double.MAX_VALUE);
 
-    ImageView image =
-            ExploreCard.loadImage(
-                    "/assets/images/adventure_service.jpeg",
-                    1000,
-                    260
-            );
+    banner.setStyle(
+            "-fx-background-color:" + Sidebar.CARD +
+                    ";-fx-background-radius:28;" +
+                    "-fx-border-color:" + Sidebar.BORDER +
+                    ";-fx-border-width:1;" +
+                    "-fx-border-radius:28;");
 
-    StackPane imagePane =
-            new StackPane();
+    // Brands + Travel Partners + Organizers collaboration banner
+    ImageView background = ExploreCard.loadImage(
+            "/assets/images/travel_partners_banner.png",
+            1250,
+            300);
 
-    imagePane.setPrefHeight(
-            260
-    );
+    background.setPreserveRatio(false);
+    background.setOpacity(1.0);
 
-    image.fitWidthProperty().bind(
-            imagePane.widthProperty()
-    );
+//     background.fitWidthProperty().bind(
+//             banner.widthProperty());
 
-    image.fitHeightProperty().bind(
-            imagePane.heightProperty()
-    );
+//     background.fitHeightProperty().bind(
+//             banner.heightProperty());
 
-    Region overlay =
-            new Region();
+    Rectangle imageClip = new Rectangle();
 
-    overlay.setStyle(
-            "-fx-background-color:rgba(0,0,0,0.48);"
-    );
+    imageClip.widthProperty().bind(
+            banner.widthProperty());
 
-    overlay.setMaxSize(
-            Double.MAX_VALUE,
-            Double.MAX_VALUE
-    );
+    imageClip.heightProperty().bind(
+            banner.heightProperty());
 
-    VBox text =
-            new VBox(9);
+    imageClip.setArcWidth(56);
+    imageClip.setArcHeight(56);
 
-    text.setPadding(
-            new Insets(28)
-    );
+    background.setClip(imageClip);
 
-    text.setAlignment(
-            Pos.BOTTOM_LEFT
-    );
+    banner.getChildren().add(background);
 
-    Label tag =
-            ExploreCard.label(
-                    "FEATURED ORGANIZER",
-                    11,
-                    Sidebar.GREEN_BRIGHT,
-                    true
-            );
+    banner.setOnMouseEntered(event -> {
+        banner.setScaleX(1.01);
+        banner.setScaleY(1.01);
+    });
 
-    Label title =
-            ExploreCard.label(
-                    "Sahyadri Trekkers",
-                    29,
-                    Sidebar.WHITE,
-                    true
-            );
+    banner.setOnMouseExited(event -> {
+        banner.setScaleX(1.0);
+        banner.setScaleY(1.0);
+    });
 
-    Label desc =
-            ExploreCard.label(
-                    "Connect with an experienced adventure organizer for trekking, camping and travel collaborations.",
-                    13,
-                    Sidebar.TEXT,
-                    false
-            );
+    hero.getChildren().add(banner);
 
-    Button button =
-            ExploreCard.createPrimaryButton(
-                    "View Profile  →"
-            );
-
-    button.setOnAction(
-            e -> openProfileView(
-                    "/assets/images/adventure_service.jpeg",
-                    "Sahyadri Trekkers",
-                    "Organizer",
-                    "Adventure & Trekking",
-                    "Nashik",
-                    "Trekking",
-                    () -> showCurrentScene()
-            )
-    );
-
-    text.getChildren().addAll(
-            tag,
-            title,
-            desc,
-            button
-    );
-
-    imagePane.getChildren().addAll(
-            image,
-            overlay,
-            text
-    );
-
-    StackPane.setAlignment(
-            text,
-            Pos.BOTTOM_LEFT
-    );
-
-    box.getChildren().add(
-            imagePane
-    );
-
-    box.setStyle(
-            "-fx-background-color:" +
-                    Sidebar.CARD +
-                    ";" +
-                    "-fx-border-color:" +
-                    Sidebar.BORDER +
-                    ";" +
-                    "-fx-border-width:1;" +
-                    "-fx-border-radius:18;" +
-                    "-fx-background-radius:18;"
-    );
-
-    return box;
+    return hero;
 }
 
 // =========================================================
@@ -609,23 +544,13 @@ private void openProfileView(
         String type,
         String category,
         String location,
-        String service,
+        String description,
+        String profileId,
         Runnable callback
 ) {
+    if (HomeStage.homeStage == null || isBlank(profileId)) return;
 
-    if (Login.homeStage == null) {
-        return;
-    }
-
-    String profileId =
-            name.toLowerCase()
-                    .replace(" ", "_");
-
-    String description =
-            service +
-                    " solutions and collaboration opportunities for travel businesses.";
-
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new PartnerExploreProfileView()
                     .getPartnerExploreProfileViewScene(
                             profileId,
@@ -634,14 +559,13 @@ private void openProfileView(
                             category,
                             location,
                             description,
+                            imagePath,
                             callback
                     )
-    );
-}
+    );}
 
 // =========================================================
 // STYLES
-// =========================================================
 
 private String inputStyle() {
 
@@ -684,7 +608,7 @@ private void navigate(
         String key
 ) {
 
-    if (Login.homeStage == null) {
+    if (HomeStage.homeStage == null) {
         return;
     }
 
@@ -692,7 +616,7 @@ private void navigate(
 
         case "Dashboard":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerDashboard(key)
                             .getPartnerDashboardScene(
                                     this::showCurrentScene
@@ -703,7 +627,7 @@ private void navigate(
 
         case "Services":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerServicesView()
                             .getPartnerServicesViewScene(
                                     this::showCurrentScene
@@ -713,12 +637,16 @@ private void navigate(
             break;
 
         case "Explore Organizer & Brand":
-
+        case "Explore Services & Brands":
+            HomeStage.homeStage.setScene(
+                    new PartnerExploreServices_Brands()
+                            .getExploreViewScene(this::showCurrentScene)
+            );
             break;
 
         case "Chat":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerChatView()
                             .getPartnerChatViewScene(
                                     this::showCurrentScene
@@ -729,7 +657,7 @@ private void navigate(
 
         case "Subscription":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerSubscriptionView()
                             .getPartnerSubscriptionViewScene(
                                     this::showCurrentScene
@@ -740,7 +668,7 @@ private void navigate(
 
         case "Profile":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerProfileView()
                             .getPartnerProfileViewScene(
                                     this::showCurrentScene
@@ -751,7 +679,7 @@ private void navigate(
 
         case "Notification":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerNotificationView()
                             .getPartnerNotificationViewScene(
                                     this::showCurrentScene
@@ -762,7 +690,7 @@ private void navigate(
 
         case "Support":
 
-            Login.homeStage.setScene(
+            HomeStage.homeStage.setScene(
                     new PartnerSupportView()
                             .getSupportViewScene(
                                     this::showCurrentScene
@@ -791,12 +719,12 @@ private void navigate(
 private void showCurrentScene() {
 
     if (
-            Login.homeStage != null
+            HomeStage.homeStage != null
                     &&
                     scene != null
     ) {
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 scene
         );
     }

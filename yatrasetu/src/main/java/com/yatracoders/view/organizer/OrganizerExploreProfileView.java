@@ -1,5 +1,7 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.ExploreProfileView;
 import javafx.scene.Scene;
@@ -111,11 +113,11 @@ public class OrganizerExploreProfileView {
 
     private void openExplore() {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 new OrganizerExploreServices_Brands()
                         .getExploreViewScene(
                                 () -> showCurrentScene()
@@ -125,14 +127,14 @@ public class OrganizerExploreProfileView {
 
     private void navigate(String key) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
         switch (key) {
 
             case "Dashboard":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerDashboard(key)
                                 .getOrganizerDashboardScene(
                                         () -> showCurrentScene()
@@ -141,7 +143,7 @@ public class OrganizerExploreProfileView {
                 break;
 
             case "Trips":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerTripsView()
                                 .getOrganizerTripsViewScene(
                                         () -> showCurrentScene()
@@ -154,7 +156,7 @@ public class OrganizerExploreProfileView {
                 break;
 
             case "Chat":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerChatView()
                                 .getOrganizerChatViewScene(
                                         () -> showCurrentScene()
@@ -163,7 +165,7 @@ public class OrganizerExploreProfileView {
                 break;
 
             case "Subscription":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerSubscriptionView()
                                 .getOrganizerSubscriptionViewScene(
                                         () -> showCurrentScene()
@@ -172,7 +174,7 @@ public class OrganizerExploreProfileView {
                 break;
 
             case "Profile":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerProfileView()
                                 .getOrganizerProfileViewScene(
                                         () -> showCurrentScene()
@@ -181,7 +183,7 @@ public class OrganizerExploreProfileView {
                 break;
 
             case "Notification":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerNotificationView()
                                 .getOrganizerNotificationViewScene(
                                         () -> showCurrentScene()
@@ -190,7 +192,7 @@ public class OrganizerExploreProfileView {
                 break;
 
             case "Support":
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new OrganizerSupportView()
                                 .getSupportViewScene(
                                         () -> showCurrentScene()
@@ -210,8 +212,8 @@ public class OrganizerExploreProfileView {
 
     private void showCurrentScene() {
 
-        if (Login.homeStage != null && scene != null) {
-            Login.homeStage.setScene(scene);
+        if (HomeStage.homeStage != null && scene != null) {
+            HomeStage.homeStage.setScene(scene);
         }
     }
 

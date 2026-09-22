@@ -1,5 +1,7 @@
 package com.yatracoders.view.admin;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.dao.AdminUserDao;
 import com.yatracoders.model.AccountStatus;
 import com.yatracoders.model.AdminUser;
@@ -139,8 +141,8 @@ public class AdminUserManagementView {
         scene =
                 new Scene(
                         root,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -748,11 +750,11 @@ public class AdminUserManagementView {
             AdminUser user
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 getUserDetailsScene(user)
         );
     }
@@ -820,8 +822,8 @@ public class AdminUserManagementView {
 
         return new Scene(
                 root,
-                1400,
-                850
+                HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
         );
     }
 
@@ -2127,11 +2129,11 @@ public class AdminUserManagementView {
 
     private void rebuildCurrentScene() {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
-        Login.homeStage.setScene(
+        HomeStage.homeStage.setScene(
                 getAdminUserManagementViewScene(
                         null
                 )
@@ -2146,7 +2148,7 @@ public class AdminUserManagementView {
             String key
     ) {
 
-        if (Login.homeStage == null
+        if (HomeStage.homeStage == null
                 || key == null) {
 
             return;
@@ -2156,7 +2158,7 @@ public class AdminUserManagementView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminDashboard()
                                 .getAdminDashboardScene(
                                         () -> rebuildCurrentScene()
@@ -2173,7 +2175,7 @@ public class AdminUserManagementView {
 
             case "Payments":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminPaymentManagementView()
                                 .getAdminPaymentManagementViewScene(
                                         () -> rebuildCurrentScene()
@@ -2184,7 +2186,7 @@ public class AdminUserManagementView {
 
             case "Travel Chat Controlls":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminTravelerChatManagementView()
                                 .getAdminTravelerChatControlScene(
                                         () -> rebuildCurrentScene()
@@ -2195,7 +2197,7 @@ public class AdminUserManagementView {
 
             case "Support/Ticekts":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminSupportManagementView()
                                 .getAdminSupportManagementViewScene(
                                         () -> rebuildCurrentScene()
@@ -2206,7 +2208,7 @@ public class AdminUserManagementView {
 
             case "Analytics":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminAnalyticsView()
                                 .getAdminAnalyticsViewScene(
                                         () -> rebuildCurrentScene()
@@ -2215,9 +2217,20 @@ public class AdminUserManagementView {
 
                 break;
 
+            case "About Us":
+
+                HomeStage.homeStage.setScene(
+                        new AboutUsView()
+                                .getAboutUsViewScene(
+                                        () -> rebuildCurrentScene()
+                                )
+                );
+
+                break;
+
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminProfileView()
                                 .getAdminProfileViewScene(
                                         () -> rebuildCurrentScene()
@@ -2228,7 +2241,7 @@ public class AdminUserManagementView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AdminNotificationView()
                                 .getAdminNotificationViewScene(
                                         () -> rebuildCurrentScene()

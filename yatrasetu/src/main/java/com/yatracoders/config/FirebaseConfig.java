@@ -24,7 +24,7 @@ public class FirebaseConfig {
                     .setCredentials(GoogleCredentials.fromStream(serviceAccount))
                     .build();
 
-            FirebaseApp.initializeApp(options);        
+            FirebaseApp.initializeApp(options);     
         }
 
         catch (Exception e)

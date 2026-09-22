@@ -1,7 +1,13 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
 
+
+import com.yatracoders.model.Booking;
 import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.Trip;
+import com.yatracoders.dao.BookingDao;
+import com.yatracoders.dao.TripDao;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -20,7 +26,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
+import java.util.ArrayList;
+import java.util.List;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -140,8 +150,8 @@ public class TravelerDashboard {
 
         scene = new Scene(
                 pageRoot,
-                1400,
-                850
+                 HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight()
         );
 
         return scene;
@@ -157,111 +167,156 @@ public class TravelerDashboard {
                 new VBox(28);
 
         root.setPadding(
-                new Insets(0, 10, 40, 10)
+                new Insets(25,
+                        30,
+                        50,
+                        30)
         );
 
         root.setFillWidth(true);
+// =====================================================
+// HERO
+// =====================================================
+
+StackPane hero = new StackPane();
+
+hero.setPrefHeight(300);
+hero.setMinHeight(300);
+hero.setMaxWidth(Double.MAX_VALUE);
+
+hero.setStyle(
+        "-fx-background-color:" + CARD + ";" +
+        "-fx-background-radius:28;" +
+        "-fx-border-color:" + BORDER + ";" +
+        "-fx-border-width:1;" +
+        "-fx-border-radius:28;"
+);
+
+// =====================================================
+// BACKGROUND IMAGE
+// =====================================================
+
+ImageView heroImage = loadImage(
+        "/assets/images/trekker.png",
+        1230,
+        300
+);
+
+heroImage.setPreserveRatio(false);
+heroImage.setSmooth(true);
+heroImage.setOpacity(0.75);
+
+// // Make image fill the complete hero card
+// heroImage.fitWidthProperty().bind(hero.widthProperty());
+// heroImage.fitHeightProperty().bind(hero.heightProperty());
+
+// Same corner radius as the hero card
+Rectangle imageClip = new Rectangle();
+
+imageClip.setArcWidth(56);
+imageClip.setArcHeight(56);
+
+imageClip.widthProperty().bind(hero.widthProperty());
+imageClip.heightProperty().bind(hero.heightProperty());
+
+heroImage.setClip(imageClip);
+
+StackPane.setAlignment(heroImage, Pos.CENTER);
+hero.getChildren().add(heroImage);
+
+// =====================================================
+// LEFT BLACK GRADIENT
+// =====================================================
+
+Region leftShadow = new Region();
+
+leftShadow.setMaxWidth(Double.MAX_VALUE);
+leftShadow.setMaxHeight(Double.MAX_VALUE);
+
+leftShadow.setStyle(
+        "-fx-background-color: linear-gradient(" +
+                "to right, " +
+                "rgba(0,0,0,0.92) 0%, " +
+                "rgba(0,0,0,0.78) 25%, " +
+                "rgba(0,0,0,0.38) 55%, " +
+                "rgba(0,0,0,0.00) 85%" +
+                ");"
+);
+
+Rectangle shadowClip = new Rectangle();
+
+shadowClip.setArcWidth(56);
+shadowClip.setArcHeight(56);
+
+shadowClip.widthProperty().bind(hero.widthProperty());
+shadowClip.heightProperty().bind(hero.heightProperty());
+
+leftShadow.setClip(shadowClip);
+
+StackPane.setAlignment(leftShadow, Pos.CENTER);
+hero.getChildren().add(leftShadow);
+
+// =====================================================
+// HERO TEXT
+// =====================================================
+
+VBox heroText = new VBox(13);
+
+heroText.setPadding(
+        new Insets(30, 40, 30, 40)
+);
+
+heroText.setMaxWidth(700);
+heroText.setAlignment(Pos.CENTER_LEFT);
+
+Label small = label(
+        "WELCOME BACK",
+        12,
+        GREEN_BRIGHT,
+        true
+);
+
+Label heading = label(
+        "Hello, " + getTravelerName()
+                + "\nReady for your next adventure?",
+        34,
+        WHITE,
+        true
+);
+
+Label description = label(
+        "Explore trips, manage your bookings and connect with the YatraSetu community.",
+        14,
+        TEXT,
+        false
+);
+
+Button explore = primaryButton(
+        "Explore Trips  →"
+);
+
+explore.setOnAction(
+        e -> navigate("Explore")
+);
+
+heroText.getChildren().addAll(
+        small,
+        heading,
+        description,
+        explore
+);
+
+StackPane.setAlignment(heroText, Pos.CENTER_LEFT);
+hero.getChildren().add(heroText);
+        // =====================================================
+        // BOOKED TRIPS DATA
+        // =====================================================
+
+        List<Booking> travelerBookings = getTravelerBookings();
+        int upcomingBookingCount = travelerBookings.size();
 
         // =====================================================
-        // HERO
-        // =====================================================
-
-        HBox hero =
-                new HBox(35);
-
-        hero.setPadding(
-                new Insets(30)
-        );
-
-        hero.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        hero.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        hero.setStyle(
-                cardStyle()
-        );
-
-        VBox heroText =
-                new VBox(13);
-
-        Label small =
-                label(
-                        "WELCOME BACK",
-                        12,
-                        GREEN_BRIGHT,
-                        true
-                );
-
-        Label heading =
-                label(
-                        "Hello, " + getTravelerName() + "\nReady for your next adventure?",
-                        34,
-                        WHITE,
-                        true
-                );
-
-        Label description =
-                label(
-                        "Explore trips, manage your bookings and connect with the YatraSetu community.",
-                        14,
-                        MUTED,
-                        false
-                );
-
-        Button explore =
-                primaryButton(
-                        "Explore Trips  →"
-                );
-
-        explore.setOnAction(
-                e -> navigate("Explore")
-        );
-
-        heroText.getChildren().addAll(
-                small,
-                heading,
-                description,
-                explore
-        );
-
-        ImageView heroImage =
-                loadImage(
-                        "/assets/images/rajmachi.jpeg",
-                        420,
-                        205
-                );
-
-        heroImage.setPreserveRatio(false);
-
-        StackPane imagePane =
-                new StackPane(heroImage);
-
-        imagePane.setPrefSize(
-                420,
-                205
-        );
-
-        imagePane.setMinSize(
-                320,
-                180
-        );
-
-        hero.getChildren().addAll(
-                heroText,
-                imagePane
-        );
-
-        HBox.setHgrow(
-                heroText,
-                Priority.ALWAYS
-        );
-
-        // =====================================================
-        // STATS - DATABASE READY EMPTY STATE
+        // STATS
         // =====================================================
 
         HBox stats =
@@ -277,8 +332,8 @@ public class TravelerDashboard {
                 ),
 
                 statCard(
-                        "—",
-                        "Upcoming Trips"
+                        String.valueOf(upcomingBookingCount),
+                        "Booked Trips"
                 ),
 
                 statCard(
@@ -389,43 +444,74 @@ public class TravelerDashboard {
 
         Label heading =
                 label(
-                        "UPCOMING ADVENTURE",
+                        "YOUR BOOKED TRIPS",
                         13,
                         WHITE,
                         true
                 );
 
-        Label emptyTitle =
-                label(
-                        "No upcoming trips yet",
-                        18,
-                        WHITE,
-                        true
+        box.getChildren().add(heading);
+
+        List<Booking> bookings = getTravelerBookings();
+
+        if (bookings.isEmpty()) {
+            Label emptyTitle =
+                    label(
+                            "No booked trips yet",
+                            18,
+                            WHITE,
+                            true
+                    );
+
+            Label emptyDescription =
+                    label(
+                            "Your confirmed trips will appear here after you make a booking.",
+                            12,
+                            MUTED,
+                            false
+                    );
+
+            Button explore =
+                    outlineButton(
+                            "Explore Trips"
+                    );
+
+            explore.setOnAction(
+                    e -> navigate("Explore")
+            );
+
+            box.getChildren().addAll(
+                    emptyTitle,
+                    emptyDescription,
+                    explore
+            );
+        } else {
+            TripDao tripDao = new TripDao();
+
+            int shown = 0;
+            for (Booking booking : bookings) {
+                if (shown >= 3) break;
+
+                Trip trip = tripDao.getById(booking.getTripId());
+                if (trip == null) continue;
+
+                box.getChildren().add(
+                        createBookedTripRow(trip, booking)
                 );
+                shown++;
+            }
 
-        Label emptyDescription =
-                label(
-                        "Your confirmed trips will appear here after you make a booking.",
-                        12,
-                        MUTED,
-                        false
+            if (shown == 0) {
+                box.getChildren().add(
+                        label(
+                                "Booked trip details could not be loaded.",
+                                12,
+                                MUTED,
+                                false
+                        )
                 );
-
-        Button explore =
-                outlineButton(
-                        "Explore Trips"
-                );
-
-        explore.setOnAction(
-                e -> navigate("Explore")
-        );
-
-        box.getChildren().addAll(
-                heading,
-                emptyTitle,
-                emptyDescription,
-                explore
-        );
+            }
+        }
 
         box.setPadding(
                 new Insets(25)
@@ -436,6 +522,160 @@ public class TravelerDashboard {
         );
 
         return box;
+    }
+
+    private VBox createBookedTripRow(Trip trip, Booking booking) {
+
+        VBox row = new VBox(10);
+
+        HBox content = new HBox(18);
+        content.setAlignment(Pos.CENTER_LEFT);
+
+        ImageView image = loadTripImage(trip, 180, 115);
+
+        VBox details = new VBox(7);
+        HBox.setHgrow(details, Priority.ALWAYS);
+
+        Label name = label(
+                safeText(trip.getTripName(), "Trip"),
+                20,
+                WHITE,
+                true
+        );
+
+        Label date = label(
+                safeText(trip.getTripDate(), "Date not specified")
+                        + "   •   "
+                        + safeText(trip.getDuration(), "Duration not specified"),
+                12,
+                MUTED,
+                false
+        );
+
+        Label location = label(
+                "⌖  " + safeText(trip.getLocation(), "Location not specified"),
+                12,
+                TEXT,
+                false
+        );
+
+        Label bookingInfo = label(
+                "Booked for " + booking.getTravelerCount()
+                        + " traveler" + (booking.getTravelerCount() == 1 ? "" : "s")
+                        + "  •  ₹" + String.format("%.0f", booking.getTotalAmount())
+                        + "  •  " + safeText(booking.getStatus(), "CONFIRMED"),
+                12,
+                GREEN_BRIGHT,
+                true
+        );
+
+        Button detailsButton = outlineButton(
+                "View Trip Details"
+        );
+
+        detailsButton.setOnAction(e -> {
+            if (HomeStage.homeStage == null) return;
+
+            HomeStage.homeStage.setScene(
+                    new TripDetailsView()
+                            .getTripDetailsViewScene(
+                                    trip,
+                                    () -> HomeStage.homeStage.setScene(scene)
+                            )
+            );
+        });
+
+        details.setMaxWidth(Double.MAX_VALUE);
+        details.getChildren().addAll(
+                name,
+                date,
+                location,
+                bookingInfo,
+                detailsButton
+        );
+
+        content.getChildren().addAll(
+                image,
+                details
+        );
+
+        row.getChildren().add(content);
+        row.setPadding(new Insets(14));
+        row.setStyle(
+                "-fx-background-color:" + CARD_2 + ";"
+                        + "-fx-background-radius:14;"
+                        + "-fx-border-color:" + BORDER + ";"
+                        + "-fx-border-radius:14;"
+        );
+
+        return row;
+    }
+
+    private List<Booking> getTravelerBookings() {
+
+        LoggedInUser user = getCurrentUser();
+
+        if (user == null || user.getUid() == null
+                || user.getUid().trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return new BookingDao().getByTravelerUid(
+                user.getUid().trim()
+        );
+    }
+
+    private ImageView loadTripImage(Trip trip, double width, double height) {
+
+        String imageUrl = null;
+
+        if (trip != null && trip.getImageUrls() != null) {
+            for (String url : trip.getImageUrls()) {
+                if (url != null && !url.trim().isEmpty()) {
+                    imageUrl = url.trim();
+                    break;
+                }
+            }
+        }
+
+        if (imageUrl == null) {
+            return loadImage(
+                    "/assets/images/rajmachi.jpeg",
+                    width,
+                    height
+            );
+        }
+
+        try {
+            Image image = new Image(
+                    imageUrl,
+                    width,
+                    height,
+                    true,
+                    true,
+                    true
+            );
+
+            ImageView view = new ImageView(image);
+            view.setFitWidth(width);
+            view.setFitHeight(height);
+            view.setPreserveRatio(true);
+            view.setSmooth(true);
+            view.setCache(true);
+            return view;
+        } catch (Exception e) {
+            return loadImage(
+                    "/assets/images/rajmachi.jpeg",
+                    width,
+                    height
+            );
+        }
+    }
+
+    private String safeText(String value, String fallback) {
+        return value == null || value.trim().isEmpty()
+                ? fallback
+                : value.trim();
     }
 
     // =========================================================
@@ -821,113 +1061,113 @@ public class TravelerDashboard {
 
     private void navigate(String key) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
         switch (key) {
 
             case "Dashboard" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             getTravelerDashboardScene(
                                     dashboardCallback
                             )
                     );
 
             case "Explore" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new ExploreView()
                                     .getExploreViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "My Bookings" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new MyBookingsView()
                                     .getMyBookingsViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "Marketplace" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new MarketplaceView()
                                     .getMarketplaceViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "Chat" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new ChatView()
                                     .getChatViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "AI Assistant" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new AIAssistantView()
                                     .getAIAssistantViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "Support" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new SupportView()
                                     .getSupportViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "Profile" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new TravelerProfileView()
                                     .getTravelerProfileViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "Notification" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new TravelerNotificationView()
                                     .getTravelerNotificationViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )
                     );
 
             case "Trip Details" ->
-                    Login.homeStage.setScene(
+                    HomeStage.homeStage.setScene(
                             new TripDetailsView()
                                     .getTripDetailsViewScene(
                                             () ->
-                                                    Login.homeStage.setScene(
+                                                    HomeStage.homeStage.setScene(
                                                             scene
                                                     )
                                     )

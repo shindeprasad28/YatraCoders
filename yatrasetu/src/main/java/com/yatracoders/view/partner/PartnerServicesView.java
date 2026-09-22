@@ -1,8 +1,16 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
+import com.yatracoders.dao.PartnerServiceDao;
+import com.yatracoders.controller.ImageUploadController;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.model.PartnerService;
+import com.yatracoders.model.Subscription;
+import com.yatracoders.controller.SubscriptionController;
 
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -37,12 +45,12 @@ public class PartnerServicesView {
 
     private Scene scene;
 
-    // =========================================================
-    // DATA
-    // =========================================================
+    
 
-    private static final List<Service> services =
-            new ArrayList<>();
+    private final PartnerServiceDao serviceDao = new PartnerServiceDao();
+    private final SubscriptionController subscriptionController = new SubscriptionController();
+    private final ImageUploadController imageUploadController = new ImageUploadController();
+    private final List<PartnerService> services = new ArrayList<>();
 
     private VBox serviceContainer;
 
@@ -83,9 +91,8 @@ public class PartnerServicesView {
     private static final String RED =
             "#FF4D4D";
 
-    // =========================================================
+    
     // SCENE
-    // =========================================================
 
     public Scene getPartnerServicesViewScene(
             Runnable callback
@@ -109,9 +116,7 @@ public class PartnerServicesView {
                         ";"
         );
 
-        // =====================================================
         // SIDEBAR
-        // =====================================================
 
         root.setLeft(
                 new Sidebar()
@@ -122,9 +127,7 @@ public class PartnerServicesView {
                         )
         );
 
-        // =====================================================
         // TOP BAR
-        // =====================================================
 
         root.setTop(
                 new TopBar()
@@ -135,9 +138,7 @@ public class PartnerServicesView {
                         )
         );
 
-        // =====================================================
-        // CONTENT
-        // =====================================================
+  // CONTENT
 
         VBox content =
                 createContent();
@@ -184,8 +185,8 @@ public class PartnerServicesView {
         scene =
                 new Scene(
                         root,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -196,93 +197,12 @@ public class PartnerServicesView {
     // =========================================================
 
     private void initializeServices() {
-
-        if (!services.isEmpty()) {
-            return;
-        }
-
-        Service transport =
-                new Service(
-                        "Premium Tempo Traveller",
-                        "Transport",
-                        "Pune, Maharashtra",
-                        "Available Daily",
-                        "1 Day / Custom",
-                        4500,
-                        20,
-                        14,
-                        "Published",
-                        "Pune",
-                        "Partner Transport Team",
-                        "AC Vehicle",
-                        "Comfortable AC tempo traveller service for treks, tours, group travel and long-distance journeys."
-                );
-
-        transport.inclusions =
-                "AC Vehicle\nProfessional Driver\nFuel Included\nPickup and Drop";
-
-        transport.imageFiles.add(null);
-        transport.imageFiles.add(null);
-        transport.imageFiles.add(null);
-
-        Service guide =
-                new Service(
-                        "Certified Trek Guide",
-                        "Guide",
-                        "Lonavala, Maharashtra",
-                        "Weekends & Holidays",
-                        "Full Day",
-                        2500,
-                        15,
-                        8,
-                        "Published",
-                        "Lonavala",
-                        "Adventure Guide Team",
-                        "Moderate to Difficult",
-                        "Experienced trek guide service with route planning, group coordination and basic safety support."
-                );
-
-        guide.inclusions =
-                "Certified Guide\nRoute Planning\nSafety Briefing\nGroup Coordination";
-
-        guide.imageFiles.add(null);
-        guide.imageFiles.add(null);
-
-        Service stay =
-                new Service(
-                        "Hilltop Camping Stay",
-                        "Stay",
-                        "Pawna Lake, Maharashtra",
-                        "Advance Booking Required",
-                        "1 Night",
-                        1800,
-                        30,
-                        12,
-                        "Draft",
-                        "Pawna Lake",
-                        "Camping Hospitality Team",
-                        "Outdoor Stay",
-                        "Scenic camping stay with tents, meals, bonfire area and beautiful outdoor surroundings."
-                );
-
-        stay.inclusions =
-                "Tent Stay\nDinner\nBreakfast\nBonfire Area";
-
-        stay.imageFiles.add(null);
-        stay.imageFiles.add(null);
-        stay.imageFiles.add(null);
-
-        services.add(
-                transport
-        );
-
-        services.add(
-                guide
-        );
-
-        services.add(
-                stay
-        );
+        LoggedInUser user = Login.getCurrentUser();
+        services.clear();
+        if (user == null || user.getUid() == null || user.getUid().trim().isEmpty()) return;
+        List<PartnerService> loaded = serviceDao.getByPartnerUid(user.getUid().trim());
+        if (loaded != null) services.addAll(loaded);
+        subscriptionController.syncPartnerServiceUsage(user.getUid().trim());
     }
 
     // =========================================================
@@ -358,10 +278,31 @@ public class PartnerServicesView {
                 );
 
         addService.setOnAction(
-                e ->
-                        showServiceEditor(
-                                null
-                        )
+                e -> {
+                            if (Login.getCurrentUser() == null) {
+                                showAlert("Partner Login Required", "Please log in as a Partner to add a service.");
+                                return;
+                            }
+
+                            Subscription sub = subscriptionController.getOrCreate(
+                                    Login.getCurrentUser().getUid(),
+                                    Login.getCurrentUser().getUid(),
+                                    Login.getCurrentUser().getEmail(),
+                                    "Partner");
+
+                            long currentCount = subscriptionController.countPartnerServices(Login.getCurrentUser().getUid());
+                            if (!subscriptionController.canCreateService(sub, currentCount)) {
+                                long limit = subscriptionController.getServiceLimit(sub);
+                                if ("PREMIUM".equalsIgnoreCase(sub.getPlanName())) {
+                                    showAlert("Premium Service Limit Reached",
+                                            "Your Premium plan allows up to 3 services. You have already reached the 3-service limit.");
+                                } else {
+                                    showUpgradeAlert();
+                                }
+                                return;
+                            }
+                            showServiceEditor(null);
+                        }
         );
 
         header.getChildren().addAll(
@@ -577,26 +518,26 @@ public class PartnerServicesView {
                 false;
 
         for (
-                Service service :
+                PartnerService service :
                 services
         ) {
 
             boolean searchMatch =
                     search.isEmpty()
                             ||
-                            service.name
+                            service.getName()
                                     .toLowerCase()
                                     .contains(
                                             search
                                     )
                             ||
-                            service.category
+                            service.getCategory()
                                     .toLowerCase()
                                     .contains(
                                             search
                                     )
                             ||
-                            service.location
+                            service.getLocation()
                                     .toLowerCase()
                                     .contains(
                                             search
@@ -607,7 +548,7 @@ public class PartnerServicesView {
                             filter
                     )
                             ||
-                            service.status.equals(
+                            service.getStatus().equals(
                                     filter
                             );
 
@@ -706,7 +647,7 @@ public class PartnerServicesView {
     // =========================================================
 
     private VBox createServiceCard(
-            Service service
+            PartnerService service
     ) {
 
         VBox card =
@@ -764,7 +705,7 @@ public class PartnerServicesView {
 
         Label title =
                 label(
-                        service.name,
+                        service.getName(),
                         20,
                         WHITE,
                         true
@@ -781,7 +722,7 @@ public class PartnerServicesView {
 
         Label status =
                 statusLabel(
-                        service.status
+                        service.getStatus()
                 );
 
         titleRow.getChildren().addAll(
@@ -792,7 +733,7 @@ public class PartnerServicesView {
         Label category =
                 label(
                         "Category: " +
-                                service.category,
+                                service.getCategory(),
                         12,
                         ORANGE,
                         true
@@ -801,7 +742,7 @@ public class PartnerServicesView {
         Label location =
                 label(
                         "📍 " +
-                                service.location,
+                                service.getLocation(),
                         12,
                         MUTED,
                         false
@@ -814,19 +755,19 @@ public class PartnerServicesView {
 
                 infoItem(
                         "🕒",
-                        service.availability
+                        service.getAvailability()
                 ),
 
                 infoItem(
                         "⏱",
-                        service.duration
+                        service.getDuration()
                 ),
 
                 infoItem(
                         "📦",
-                        service.currentBookings +
+                        service.getCurrentBookings() +
                                 "/" +
-                                service.capacity +
+                                service.getCapacity() +
                                 " bookings"
                 )
         );
@@ -836,10 +777,10 @@ public class PartnerServicesView {
                         "₹" +
                                 String.format(
                                         "%,d",
-                                        service.price
+                                        service.getPrice()
                                 ) +
                                 " / " +
-                                service.pricingUnit,
+                                service.getPricingUnit(),
                         16,
                         ORANGE,
                         true
@@ -848,7 +789,7 @@ public class PartnerServicesView {
         Label serviceArea =
                 label(
                         "Service Area: " +
-                                service.serviceArea,
+                                service.getServiceArea(),
                         11,
                         TEXT,
                         false
@@ -857,7 +798,7 @@ public class PartnerServicesView {
         Label provider =
                 label(
                         "Provider: " +
-                                service.provider,
+                                service.getProvider(),
                         11,
                         TEXT,
                         false
@@ -866,7 +807,7 @@ public class PartnerServicesView {
         Label serviceType =
                 label(
                         "Type: " +
-                                service.serviceType,
+                                service.getServiceType(),
                         11,
                         TEXT,
                         false
@@ -874,7 +815,7 @@ public class PartnerServicesView {
 
         Label description =
                 label(
-                        service.description,
+                        service.getDescription(),
                         11,
                         MUTED,
                         false
@@ -960,7 +901,7 @@ public class PartnerServicesView {
 
         Button publish =
                 primaryButton(
-                        service.status.equals(
+                        service.getStatus().equals(
                                 "Published"
                         )
                                 ? "Unpublish"
@@ -969,22 +910,13 @@ public class PartnerServicesView {
 
         publish.setOnAction(
                 e -> {
-
-                    if (
-                            service.status.equals(
-                                    "Published"
-                            )
-                    ) {
-
-                        service.status =
-                                "Unpublished";
-
+                    if ("Published".equals(service.getStatus())) {
+                        service.setStatus("Unpublished");
                     } else {
-
-                        service.status =
-                                "Published";
+                        service.setStatus("Published");
                     }
-
+                    serviceDao.update(service);
+                    initializeServices();
                     refreshServices();
                 }
         );
@@ -1023,7 +955,7 @@ public class PartnerServicesView {
     private class ImageCarousel
             extends VBox {
 
-        private final Service service;
+        private final PartnerService service;
 
         private int currentIndex =
                 0;
@@ -1038,7 +970,7 @@ public class PartnerServicesView {
                 new Label();
 
         ImageCarousel(
-                Service service
+                PartnerService service
         ) {
 
             this.service =
@@ -1120,7 +1052,7 @@ public class PartnerServicesView {
                     e -> {
 
                         if (
-                                service.imageFiles.isEmpty()
+                                service.getImageUrls().isEmpty()
                         ) {
                             return;
                         }
@@ -1132,7 +1064,7 @@ public class PartnerServicesView {
                         ) {
 
                             currentIndex =
-                                    service.imageFiles.size() - 1;
+                                    service.getImageUrls().size() - 1;
                         }
 
                         loadImage();
@@ -1143,7 +1075,7 @@ public class PartnerServicesView {
                     e -> {
 
                         if (
-                                service.imageFiles.isEmpty()
+                                service.getImageUrls().isEmpty()
                         ) {
                             return;
                         }
@@ -1152,7 +1084,7 @@ public class PartnerServicesView {
 
                         if (
                                 currentIndex >=
-                                        service.imageFiles.size()
+                                        service.getImageUrls().size()
                         ) {
 
                             currentIndex =
@@ -1215,88 +1147,23 @@ public class PartnerServicesView {
         }
 
         private void loadImage() {
-
-            imageBox.getChildren()
-                    .removeIf(
-                            node ->
-                                    node instanceof VBox
-                    );
-
-            if (
-                    service.imageFiles.isEmpty()
-            ) {
-
-                imageView.setImage(
-                        null
-                );
-
-                countLabel.setText(
-                        "No images"
-                );
-
+            imageBox.getChildren().removeIf(node -> node instanceof VBox);
+            List<String> urls = service.getImageUrls() == null ? new ArrayList<>() : service.getImageUrls();
+            if (urls.isEmpty()) {
+                imageView.setImage(null);
+                countLabel.setText("No images");
                 showPlaceholder();
-
                 return;
             }
-
-            if (
-                    currentIndex >=
-                            service.imageFiles.size()
-            ) {
-
-                currentIndex =
-                        0;
+            if (currentIndex >= urls.size()) currentIndex = 0;
+            countLabel.setText("Image " + (currentIndex + 1) + " / " + urls.size());
+            try {
+                imageView.setImage(new Image(urls.get(currentIndex), 330, 205, false, true, true));
+                imageBox.setStyle("-fx-background-color:#101814;-fx-background-radius:14;");
+            } catch (Exception e) {
+                imageView.setImage(null);
+                showPlaceholder();
             }
-
-            countLabel.setText(
-                    "Image " +
-                            (currentIndex + 1) +
-                            " / " +
-                            service.imageFiles.size()
-            );
-
-            File file =
-                    service.imageFiles.get(
-                            currentIndex
-                    );
-
-            if (
-                    file != null
-                            &&
-                            file.exists()
-            ) {
-
-                try {
-
-                    imageView.setImage(
-                            new Image(
-                                    file.toURI()
-                                            .toString()
-                            )
-                    );
-
-                    imageBox.setStyle(
-                            "-fx-background-color:#101814;" +
-                                    "-fx-background-radius:14;"
-                    );
-
-                    return;
-
-                } catch (
-                        Exception e
-                ) {
-
-                    imageView.setImage(
-                            null
-                    );
-                }
-            }
-
-            imageView.setImage(
-                    null
-            );
-
-            showPlaceholder();
         }
 
         private void showPlaceholder() {
@@ -1304,7 +1171,7 @@ public class PartnerServicesView {
             imageBox.setStyle(
                     "-fx-background-color:" +
                             imageBackground(
-                                    service.name
+                                    service.getName()
                             ) +
                             ";" +
                             "-fx-background-radius:14;"
@@ -1320,7 +1187,7 @@ public class PartnerServicesView {
             Label icon =
                     label(
                             getServiceIcon(
-                                    service.category
+                                    service.getCategory()
                             ),
                             42,
                             WHITE,
@@ -1329,7 +1196,7 @@ public class PartnerServicesView {
 
             Label name =
                     label(
-                            service.name,
+                            service.getName(),
                             13,
                             WHITE,
                             true
@@ -1359,48 +1226,29 @@ public class PartnerServicesView {
     // ADD MULTIPLE IMAGES
     // =========================================================
 
-    private void addImages(
-            Service service
-    ) {
+    private void addImages(PartnerService service) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Select Service Images");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.webp"));
+        List<File> files = chooser.showOpenMultipleDialog(HomeStage.homeStage);
+        if (files == null || files.isEmpty()) return;
 
-        FileChooser chooser =
-                new FileChooser();
-
-        chooser.setTitle(
-                "Select Service Images"
-        );
-
-        chooser.getExtensionFilters()
-                .add(
-                        new FileChooser.ExtensionFilter(
-                                "Image Files",
-                                "*.png",
-                                "*.jpg",
-                                "*.jpeg",
-                                "*.webp"
-                        )
-                );
-
-        List<File> files =
-                chooser.showOpenMultipleDialog(
-                        Login.homeStage
-                );
-
-        if (
-                files == null
-                        ||
-                        files.isEmpty()
-        ) {
-            return;
+        boolean uploadedAny = false;
+        for (File file : files) {
+            String url = imageUploadController.imageUpload(file);
+            if (url != null && !url.trim().isEmpty()) {
+                service.getImageUrls().add(url.trim());
+                uploadedAny = true;
+            }
         }
-
-        service.imageFiles.clear();
-
-        service.imageFiles.addAll(
-                files
-        );
-
-        refreshServices();
+        if (uploadedAny && serviceDao.update(service)) {
+            initializeServices();
+            refreshServices();
+            refreshSummary();
+            showAlert("Images Uploaded", "Service images were uploaded to Cloudinary and saved in Firebase.");
+        } else if (!uploadedAny) {
+            showError("No selected image could be uploaded.");
+        }
     }
 
     // =========================================================
@@ -1408,7 +1256,7 @@ public class PartnerServicesView {
     // =========================================================
 
     private void showServiceEditor(
-            Service existing
+            PartnerService existing
     ) {
 
         boolean editing =
@@ -1454,7 +1302,7 @@ public class PartnerServicesView {
         TextField name =
                 field(
                         editing
-                                ? existing.name
+                                ? existing.getName()
                                 : "",
                         "Service Name"
                 );
@@ -1477,7 +1325,7 @@ public class PartnerServicesView {
 
         category.setValue(
                 editing
-                        ? existing.category
+                        ? existing.getCategory()
                         : "Transport"
         );
 
@@ -1492,7 +1340,7 @@ public class PartnerServicesView {
         TextField location =
                 field(
                         editing
-                                ? existing.location
+                                ? existing.getLocation()
                                 : "",
                         "Service Location"
                 );
@@ -1500,7 +1348,7 @@ public class PartnerServicesView {
         TextField availability =
                 field(
                         editing
-                                ? existing.availability
+                                ? existing.getAvailability()
                                 : "",
                         "Availability"
                 );
@@ -1508,7 +1356,7 @@ public class PartnerServicesView {
         TextField duration =
                 field(
                         editing
-                                ? existing.duration
+                                ? existing.getDuration()
                                 : "",
                         "Service Duration"
                 );
@@ -1517,7 +1365,7 @@ public class PartnerServicesView {
                 field(
                         editing
                                 ? String.valueOf(
-                                existing.price
+                                existing.getPrice()
                         )
                                 : "",
                         "Price"
@@ -1538,7 +1386,7 @@ public class PartnerServicesView {
 
         pricingUnit.setValue(
                 editing
-                        ? existing.pricingUnit
+                        ? existing.getPricingUnit()
                         : "booking"
         );
 
@@ -1554,7 +1402,7 @@ public class PartnerServicesView {
                 field(
                         editing
                                 ? String.valueOf(
-                                existing.capacity
+                                existing.getCapacity()
                         )
                                 : "",
                         "Service Capacity"
@@ -1563,7 +1411,7 @@ public class PartnerServicesView {
         TextField serviceArea =
                 field(
                         editing
-                                ? existing.serviceArea
+                                ? existing.getServiceArea()
                                 : "",
                         "Service Area"
                 );
@@ -1571,7 +1419,7 @@ public class PartnerServicesView {
         TextField provider =
                 field(
                         editing
-                                ? existing.provider
+                                ? existing.getProvider()
                                 : "",
                         "Provider / Contact Person"
                 );
@@ -1579,7 +1427,7 @@ public class PartnerServicesView {
         TextField serviceType =
                 field(
                         editing
-                                ? existing.serviceType
+                                ? existing.getServiceType()
                                 : "",
                         "Service Type"
                 );
@@ -1587,7 +1435,7 @@ public class PartnerServicesView {
         TextArea description =
                 new TextArea(
                         editing
-                                ? existing.description
+                                ? existing.getDescription()
                                 : ""
                 );
 
@@ -1610,7 +1458,7 @@ public class PartnerServicesView {
         TextArea inclusions =
                 new TextArea(
                         editing
-                                ? existing.inclusions
+                                ? existing.getInclusions()
                                 : ""
                 );
 
@@ -1629,6 +1477,24 @@ public class PartnerServicesView {
         inclusions.setStyle(
                 inputStyle()
         );
+
+        Button selectImages = outlineButton("+ Select Service Images");
+        Label selectedImagesLabel = label("No images selected", 10, MUTED, false);
+        List<File> selectedImageFiles = new ArrayList<>();
+        if (editing && existing.getImageUrls() != null && !existing.getImageUrls().isEmpty()) {
+            selectedImagesLabel.setText(existing.getImageUrls().size() + " image(s) already stored in Cloudinary");
+        }
+        selectImages.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Select Service Images");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.webp"));
+            List<File> picked = chooser.showOpenMultipleDialog(HomeStage.homeStage);
+            if (picked != null && !picked.isEmpty()) {
+                selectedImageFiles.clear();
+                selectedImageFiles.addAll(picked);
+                selectedImagesLabel.setText(selectedImageFiles.size() + " image(s) selected for Cloudinary upload");
+            }
+        });
 
         form.getChildren().addAll(
 
@@ -1724,7 +1590,11 @@ public class PartnerServicesView {
                         "Inclusions"
                 ),
 
-                inclusions
+                inclusions,
+
+                sectionLabel("SERVICE IMAGES"),
+                selectImages,
+                selectedImagesLabel
         );
 
         ScrollPane scroll =
@@ -1848,104 +1718,69 @@ public class PartnerServicesView {
                         return;
                     }
 
-                    if (editing) {
-
-                        existing.name =
-                                name.getText()
-                                        .trim();
-
-                        existing.category =
-                                category.getValue();
-
-                        existing.location =
-                                location.getText()
-                                        .trim();
-
-                        existing.availability =
-                                availability.getText()
-                                        .trim();
-
-                        existing.duration =
-                                duration.getText()
-                                        .trim();
-
-                        existing.price =
-                                servicePrice;
-
-                        existing.pricingUnit =
-                                pricingUnit.getValue();
-
-                        existing.capacity =
-                                serviceCapacity;
-
-                        if (
-                                existing.currentBookings >
-                                        existing.capacity
-                        ) {
-
-                            existing.currentBookings =
-                                    existing.capacity;
-                        }
-
-                        existing.serviceArea =
-                                serviceArea.getText()
-                                        .trim();
-
-                        existing.provider =
-                                provider.getText()
-                                        .trim();
-
-                        existing.serviceType =
-                                serviceType.getText()
-                                        .trim();
-
-                        existing.description =
-                                description.getText()
-                                        .trim();
-
-                        existing.inclusions =
-                                inclusions.getText()
-                                        .trim();
-
-                    } else {
-
-                        Service newService =
-                                new Service(
-                                        name.getText()
-                                                .trim(),
-                                        category.getValue(),
-                                        location.getText()
-                                                .trim(),
-                                        availability.getText()
-                                                .trim(),
-                                        duration.getText()
-                                                .trim(),
-                                        servicePrice,
-                                        serviceCapacity,
-                                        0,
-                                        "Draft",
-                                        serviceArea.getText()
-                                                .trim(),
-                                        provider.getText()
-                                                .trim(),
-                                        serviceType.getText()
-                                                .trim(),
-                                        description.getText()
-                                                .trim()
-                                );
-
-                        newService.pricingUnit =
-                                pricingUnit.getValue();
-
-                        newService.inclusions =
-                                inclusions.getText()
-                                        .trim();
-
-                        services.add(
-                                newService
-                        );
+                    LoggedInUser currentUser = Login.getCurrentUser();
+                    if (currentUser == null || currentUser.getUid() == null || currentUser.getUid().trim().isEmpty()) {
+                        showError("Partner session not found. Please log in again.");
+                        event.consume();
+                        return;
                     }
 
+                    PartnerService target;
+                    if (editing) {
+                        target = existing;
+                        target.setName(name.getText().trim());
+                        target.setCategory(category.getValue());
+                        target.setLocation(location.getText().trim());
+                        target.setAvailability(availability.getText().trim());
+                        target.setDuration(duration.getText().trim());
+                        target.setPrice(servicePrice);
+                        target.setPricingUnit(pricingUnit.getValue());
+                        target.setCapacity(serviceCapacity);
+                        if (target.getCurrentBookings() > target.getCapacity()) target.setCurrentBookings(target.getCapacity());
+                        target.setServiceArea(serviceArea.getText().trim());
+                        target.setProvider(provider.getText().trim());
+                        target.setServiceType(serviceType.getText().trim());
+                        target.setDescription(description.getText().trim());
+                        target.setInclusions(inclusions.getText().trim());
+                    } else {
+                        target = new PartnerService();
+                        target.setPartnerUid(currentUser.getUid().trim());
+                        target.setPartnerName(currentUser.getDisplayName());
+                        target.setName(name.getText().trim());
+                        target.setCategory(category.getValue());
+                        target.setLocation(location.getText().trim());
+                        target.setAvailability(availability.getText().trim());
+                        target.setDuration(duration.getText().trim());
+                        target.setPrice(servicePrice);
+                        target.setPricingUnit(pricingUnit.getValue());
+                        target.setCapacity(serviceCapacity);
+                        target.setCurrentBookings(0);
+                        target.setStatus("Draft");
+                        target.setServiceArea(serviceArea.getText().trim());
+                        target.setProvider(provider.getText().trim());
+                        target.setServiceType(serviceType.getText().trim());
+                        target.setDescription(description.getText().trim());
+                        target.setInclusions(inclusions.getText().trim());
+                    }
+
+                    if (!selectedImageFiles.isEmpty()) {
+                        for (File imageFile : selectedImageFiles) {
+                            String url = imageUploadController.imageUpload(imageFile);
+                            if (url != null && !url.trim().isEmpty()) target.getImageUrls().add(url.trim());
+                        }
+                    }
+
+                    boolean saved = editing ? serviceDao.update(target) : serviceDao.create(target) != null;
+                    if (!saved) {
+                        showError("Unable to save service in Firebase. Please try again.");
+                        event.consume();
+                        return;
+                    }
+
+                    if (!editing && currentUser != null) {
+                        subscriptionController.syncPartnerServiceUsage(currentUser.getUid());
+                    }
+                    initializeServices();
                     refreshServices();
                     refreshSummary();
                 }
@@ -1954,12 +1789,37 @@ public class PartnerServicesView {
         dialog.showAndWait();
     }
 
+    private void showUpgradeAlert() {
+    Dialog<ButtonType> dialog = new Dialog<>();
+    dialog.setTitle("Upgrade to Premium");
+    dialog.setHeaderText(null);
+    ButtonType laterType = new ButtonType("Maybe Later", ButtonBar.ButtonData.CANCEL_CLOSE);
+    ButtonType upgradeType = new ButtonType("Upgrade to Premium", ButtonBar.ButtonData.OK_DONE);
+    dialog.getDialogPane().getButtonTypes().addAll(laterType, upgradeType);
+    Label close = new Label("×"); close.setStyle("-fx-text-fill:#D8D8D8;-fx-font-size:28px;-fx-font-weight:bold;-fx-cursor:hand;"); close.setOnMouseClicked(e -> dialog.close());
+    StackPane iconBox = new StackPane(); iconBox.setPrefSize(74,74); iconBox.setMaxSize(74,74); iconBox.setStyle("-fx-background-color:#35131D;-fx-border-color:#FF2452;-fx-border-width:1px;-fx-background-radius:16px;-fx-border-radius:16px;");
+    Label icon = new Label("⚠"); icon.setStyle("-fx-text-fill:#FF3B62;-fx-font-size:36px;-fx-font-weight:bold;"); iconBox.getChildren().add(icon);
+    Label badge = new Label("●  FREE PLAN"); badge.setStyle("-fx-text-fill:#E7E7E7;-fx-font-size:12px;-fx-font-weight:bold;-fx-background-color:#242B29;-fx-border-color:#3C4541;-fx-border-radius:14px;-fx-background-radius:14px;-fx-padding:6px 12px;");
+    Label heading = new Label("Service Limit Reached"); heading.setStyle("-fx-text-fill:#FFFFFF;-fx-font-size:23px;-fx-font-weight:bold;");
+    Label body = new Label("You have reached the maximum number of services\nallowed on your current plan."); body.setWrapText(true); body.setAlignment(Pos.CENTER); body.setTextAlignment(javafx.scene.text.TextAlignment.CENTER); body.setStyle("-fx-text-fill:#D5D5D5;-fx-font-size:15px;-fx-line-spacing:3px;");
+    VBox usage = new VBox(12); usage.setPadding(new Insets(18,16,16,16)); usage.setStyle("-fx-background-color:#171D1B;-fx-border-color:#5A202D;-fx-border-width:1px;-fx-background-radius:14px;-fx-border-radius:14px;");
+    HBox header = new HBox(); header.setAlignment(Pos.CENTER_LEFT); Label used = new Label("SERVICES USED"); used.setStyle("-fx-text-fill:#C9C9C9;-fx-font-size:13px;-fx-font-weight:bold;"); Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS); Label count = new Label("1 / 1 Max"); count.setStyle("-fx-text-fill:#FF4D70;-fx-font-size:16px;-fx-font-weight:bold;"); header.getChildren().addAll(used,sp,count);
+    ProgressBar progress = new ProgressBar(1.0); progress.setMaxWidth(Double.MAX_VALUE); progress.setPrefHeight(8); progress.setStyle("-fx-accent:#FF2452;-fx-control-inner-background:#343A38;");
+    Label info = new Label("ⓘ  Your Free plan allows only 1 service listing."); info.setWrapText(true); info.setStyle("-fx-text-fill:#FF7892;-fx-font-size:13px;-fx-font-weight:bold;"); usage.getChildren().addAll(header,progress,info);
+    Label upgradeInfo = new Label("Upgrade your plan to add more services and unlock additional\nbusiness features."); upgradeInfo.setWrapText(true); upgradeInfo.setAlignment(Pos.CENTER); upgradeInfo.setTextAlignment(javafx.scene.text.TextAlignment.CENTER); upgradeInfo.setStyle("-fx-text-fill:#B7BDBA;-fx-font-size:13px;-fx-line-spacing:3px;");
+    VBox main = new VBox(16,iconBox,badge,heading,body,usage,upgradeInfo); main.setAlignment(Pos.CENTER); main.setPadding(new Insets(24,28,22,28)); main.setPrefWidth(520); main.setStyle("-fx-background-color:#101614;");
+    BorderPane wrapper = new BorderPane(main); wrapper.setTop(close); BorderPane.setAlignment(close,Pos.TOP_RIGHT); BorderPane.setMargin(close,new Insets(8,10,0,0)); wrapper.setStyle("-fx-background-color:#101614;-fx-border-color:#29312E;-fx-border-width:1px;-fx-background-radius:16px;-fx-border-radius:16px;");
+    dialog.getDialogPane().setContent(wrapper); dialog.getDialogPane().setStyle("-fx-background-color:#101614;-fx-padding:0;");
+    Button up=(Button)dialog.getDialogPane().lookupButton(upgradeType); up.setStyle("-fx-background-color:#FF2452;-fx-text-fill:#FFFFFF;-fx-font-size:14px;-fx-font-weight:bold;-fx-background-radius:10px;-fx-padding:11px 22px;"); Button later=(Button)dialog.getDialogPane().lookupButton(laterType); later.setStyle("-fx-background-color:transparent;-fx-text-fill:#D7DAD9;-fx-font-size:14px;-fx-border-color:#46504C;-fx-border-radius:10px;-fx-background-radius:10px;-fx-padding:11px 22px;");
+    dialog.showAndWait(); if(dialog.getResult()==upgradeType) HomeStage.homeStage.setScene(new PartnerSubscriptionView().getPartnerSubscriptionViewScene(() -> HomeStage.homeStage.setScene(scene)));
+}
+
     // =========================================================
     // SERVICE DETAILS
     // =========================================================
 
     private void showServiceDetails(
-            Service service
+            PartnerService service
     ) {
 
         Dialog<ButtonType> dialog =
@@ -1970,7 +1830,7 @@ public class PartnerServicesView {
         );
 
         dialog.setHeaderText(
-                service.name
+                service.getName()
         );
 
         dialog.getDialogPane()
@@ -1990,22 +1850,22 @@ public class PartnerServicesView {
 
                 detailRow(
                         "Category",
-                        service.category
+                        service.getCategory()
                 ),
 
                 detailRow(
                         "Location",
-                        service.location
+                        service.getLocation()
                 ),
 
                 detailRow(
                         "Availability",
-                        service.availability
+                        service.getAvailability()
                 ),
 
                 detailRow(
                         "Duration",
-                        service.duration
+                        service.getDuration()
                 ),
 
                 detailRow(
@@ -2013,53 +1873,53 @@ public class PartnerServicesView {
                         "₹" +
                                 String.format(
                                         "%,d",
-                                        service.price
+                                        service.getPrice()
                                 ) +
                                 " / " +
-                                service.pricingUnit
+                                service.getPricingUnit()
                 ),
 
                 detailRow(
                         "Capacity",
-                        service.capacity +
+                        service.getCapacity() +
                                 " total bookings"
                 ),
 
                 detailRow(
                         "Current Bookings",
-                        service.currentBookings +
+                        service.getCurrentBookings() +
                                 " / " +
-                                service.capacity
+                                service.getCapacity()
                 ),
 
                 detailRow(
                         "Service Area",
-                        service.serviceArea
+                        service.getServiceArea()
                 ),
 
                 detailRow(
                         "Provider",
-                        service.provider
+                        service.getProvider()
                 ),
 
                 detailRow(
                         "Service Type",
-                        service.serviceType
+                        service.getServiceType()
                 ),
 
                 detailRow(
                         "Status",
-                        service.status
+                        service.getStatus()
                 ),
 
                 detailRow(
                         "Description",
-                        service.description
+                        service.getDescription()
                 ),
 
                 detailRow(
                         "Inclusions",
-                        service.inclusions
+                        service.getInclusions()
                 )
         );
 
@@ -2100,7 +1960,7 @@ public class PartnerServicesView {
     // =========================================================
 
     private void showManageService(
-            Service service
+            PartnerService service
     ) {
 
         Dialog<ButtonType> dialog =
@@ -2111,7 +1971,7 @@ public class PartnerServicesView {
         );
 
         dialog.setHeaderText(
-                service.name
+                service.getName()
         );
 
         dialog.getDialogPane()
@@ -2138,9 +1998,9 @@ public class PartnerServicesView {
         Label bookings =
                 label(
                         "Current Bookings: " +
-                                service.currentBookings +
+                                service.getCurrentBookings() +
                                 " / " +
-                                service.capacity,
+                                service.getCapacity(),
                         15,
                         WHITE,
                         true
@@ -2148,11 +2008,11 @@ public class PartnerServicesView {
 
         ProgressBar progress =
                 new ProgressBar(
-                        service.capacity == 0
+                        service.getCapacity() == 0
                                 ? 0
                                 : (double)
-                                service.currentBookings /
-                                service.capacity
+                                service.getCurrentBookings() /
+                                service.getCapacity()
                 );
 
         progress.setMaxWidth(
@@ -2168,23 +2028,24 @@ public class PartnerServicesView {
                 e -> {
 
                     if (
-                            service.currentBookings <
-                                    service.capacity
+                            service.getCurrentBookings() <
+                                    service.getCapacity()
                     ) {
 
-                        service.currentBookings++;
+                        service.setCurrentBookings(service.getCurrentBookings() + 1);
+                        serviceDao.update(service);
 
                         bookings.setText(
                                 "Current Bookings: " +
-                                        service.currentBookings +
+                                        service.getCurrentBookings() +
                                         " / " +
-                                        service.capacity
+                                        service.getCapacity()
                         );
 
                         progress.setProgress(
                                 (double)
-                                        service.currentBookings /
-                                        service.capacity
+                                        service.getCurrentBookings() /
+                                        service.getCapacity()
                         );
 
                         refreshServices();
@@ -2208,22 +2069,23 @@ public class PartnerServicesView {
                 e -> {
 
                     if (
-                            service.currentBookings > 0
+                            service.getCurrentBookings() > 0
                     ) {
 
-                        service.currentBookings--;
+                        service.setCurrentBookings(service.getCurrentBookings() - 1);
+                        serviceDao.update(service);
 
                         bookings.setText(
                                 "Current Bookings: " +
-                                        service.currentBookings +
+                                        service.getCurrentBookings() +
                                         " / " +
-                                        service.capacity
+                                        service.getCapacity()
                         );
 
                         progress.setProgress(
                                 (double)
-                                        service.currentBookings /
-                                        service.capacity
+                                        service.getCurrentBookings() /
+                                        service.getCapacity()
                         );
 
                         refreshServices();
@@ -2259,7 +2121,7 @@ public class PartnerServicesView {
                 );
 
         serviceStatus.setValue(
-                service.status
+                service.getStatus()
         );
 
         serviceStatus.setMaxWidth(
@@ -2278,9 +2140,12 @@ public class PartnerServicesView {
         updateStatus.setOnAction(
                 e -> {
 
-                    service.status =
-                            serviceStatus.getValue();
-
+                    service.setStatus(serviceStatus.getValue());
+                    if (!serviceDao.update(service)) {
+                        showError("Unable to update service status in Firebase.");
+                        return;
+                    }
+                    initializeServices();
                     refreshServices();
                     refreshSummary();
 
@@ -2357,7 +2222,7 @@ public class PartnerServicesView {
     // =========================================================
 
     private void deleteService(
-            Service service
+            PartnerService service
     ) {
 
         Alert alert =
@@ -2371,7 +2236,7 @@ public class PartnerServicesView {
 
         alert.setHeaderText(
                 "Delete " +
-                        service.name +
+                        service.getName() +
                         "?"
         );
 
@@ -2388,10 +2253,14 @@ public class PartnerServicesView {
                         ButtonType.OK
         ) {
 
-            services.remove(
-                    service
-            );
-
+            if (!serviceDao.delete(service.getServiceId())) {
+                showError("Unable to delete service from Firebase.");
+                return;
+            }
+            services.remove(service);
+            if (Login.getCurrentUser() != null) {
+                subscriptionController.syncPartnerServiceUsage(Login.getCurrentUser().getUid());
+            }
             refreshServices();
             refreshSummary();
         }
@@ -3028,13 +2897,13 @@ public class PartnerServicesView {
                 0;
 
         for (
-                Service service :
+                PartnerService service :
                 services
         ) {
 
             if (
                     status.equals(
-                            service.status
+                            service.getStatus()
                     )
             ) {
 
@@ -3050,53 +2919,28 @@ public class PartnerServicesView {
     // =========================================================
 
     public static int getTotalServices() {
-
-        return services.size();
+        LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null || user.getUid().trim().isEmpty()) return 0;
+        return new PartnerServiceDao().getByPartnerUid(user.getUid().trim()).size();
     }
 
     public static int getActiveServices() {
-
-        int count =
-                0;
-
-        for (
-                Service service :
-                services
-        ) {
-
-            if (
-                    "Published".equals(
-                            service.status
-                    )
-            ) {
-
-                count++;
-            }
+        LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null || user.getUid().trim().isEmpty()) return 0;
+        int count = 0;
+        for (PartnerService service : new PartnerServiceDao().getByPartnerUid(user.getUid().trim())) {
+            if ("Published".equals(service.getStatus())) count++;
         }
-
         return count;
     }
 
     public static int getInactiveServices() {
-
-        int count =
-                0;
-
-        for (
-                Service service :
-                services
-        ) {
-
-            if (
-                    !"Published".equals(
-                            service.status
-                    )
-            ) {
-
-                count++;
-            }
+        LoggedInUser user = Login.getCurrentUser();
+        if (user == null || user.getUid() == null || user.getUid().trim().isEmpty()) return 0;
+        int count = 0;
+        for (PartnerService service : new PartnerServiceDao().getByPartnerUid(user.getUid().trim())) {
+            if (!"Published".equals(service.getStatus())) count++;
         }
-
         return count;
     }
 
@@ -3110,12 +2954,12 @@ public class PartnerServicesView {
                 0;
 
         for (
-                Service service :
+                PartnerService service :
                 services
         ) {
 
             total +=
-                    service.currentBookings;
+                    service.getCurrentBookings();
         }
 
         return total;
@@ -3179,104 +3023,6 @@ public class PartnerServicesView {
     }
 
     // =========================================================
-    // SERVICE MODEL
-    // =========================================================
-
-    private static class Service {
-
-        String name;
-
-        String category;
-
-        String location;
-
-        String availability;
-
-        String duration;
-
-        int price;
-
-        String pricingUnit =
-                "booking";
-
-        int capacity;
-
-        int currentBookings;
-
-        String status;
-
-        String serviceArea;
-
-        String provider;
-
-        String serviceType;
-
-        String description;
-
-        String inclusions =
-                "Not specified";
-
-        List<File> imageFiles =
-                new ArrayList<>();
-
-        Service(
-                String name,
-                String category,
-                String location,
-                String availability,
-                String duration,
-                int price,
-                int capacity,
-                int currentBookings,
-                String status,
-                String serviceArea,
-                String provider,
-                String serviceType,
-                String description
-        ) {
-
-            this.name =
-                    name;
-
-            this.category =
-                    category;
-
-            this.location =
-                    location;
-
-            this.availability =
-                    availability;
-
-            this.duration =
-                    duration;
-
-            this.price =
-                    price;
-
-            this.capacity =
-                    capacity;
-
-            this.currentBookings =
-                    currentBookings;
-
-            this.status =
-                    status;
-
-            this.serviceArea =
-                    serviceArea;
-
-            this.provider =
-                    provider;
-
-            this.serviceType =
-                    serviceType;
-
-            this.description =
-                    description;
-        }
-    }
-
-    // =========================================================
     // NAVIGATION
     // =========================================================
 
@@ -3285,7 +3031,7 @@ public class PartnerServicesView {
     ) {
 
         if (
-                Login.homeStage == null
+                HomeStage.homeStage == null
         ) {
             return;
         }
@@ -3296,13 +3042,13 @@ public class PartnerServicesView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerDashboard(
                                 key
                         )
                                 .getPartnerDashboardScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3317,11 +3063,11 @@ public class PartnerServicesView {
 
             case "Explore Services & Brands":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerExploreServices_Brands()
                                 .getExploreViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3332,11 +3078,11 @@ public class PartnerServicesView {
 
             case "Explore Organizer & Brand":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerExploreServices_Brands()
                                 .getExploreViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3347,11 +3093,11 @@ public class PartnerServicesView {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerChatView()
                                 .getPartnerChatViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3362,11 +3108,11 @@ public class PartnerServicesView {
 
             case "Subscription":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSubscriptionView()
                                 .getPartnerSubscriptionViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3377,11 +3123,11 @@ public class PartnerServicesView {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerProfileView()
                                 .getPartnerProfileViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3392,11 +3138,11 @@ public class PartnerServicesView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerNotificationView()
                                 .getPartnerNotificationViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )
@@ -3407,11 +3153,11 @@ public class PartnerServicesView {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSupportView()
                                 .getSupportViewScene(
                                         () ->
-                                                Login.homeStage
+                                                HomeStage.homeStage
                                                         .setScene(
                                                                 scene
                                                         )

@@ -1,5 +1,6 @@
 package com.yatracoders.view.partner;
 
+import com.yatracoders.view.HomeStage;
 
 import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
@@ -12,36 +13,42 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 
 public class PartnerDashboard {
 
     private Scene scene;
 
-    private static LoggedInUser currentUser;
-
+    private final LoggedInUser currentUser;
     private final String partnerName;
 
-    public PartnerDashboard(String string) {
+    public PartnerDashboard(String partnerName) {
 
-        LoggedInUser user = Login.getCurrentUser();
-        if (
-                user != null
-                        && user.getDisplayName() != null
-                        && !user.getDisplayName().trim().isEmpty()
-        ) {
+        this.currentUser = Login.getCurrentUser();
 
-            partnerName =
-                    currentUser.getDisplayName().trim();
+        if (currentUser != null
+                && currentUser.getDisplayName() != null
+                && !currentUser.getDisplayName().trim().isEmpty()) {
+
+            this.partnerName = currentUser.getDisplayName().trim();
+
+        } else if (partnerName != null
+                && !partnerName.trim().isEmpty()) {
+
+            this.partnerName = partnerName.trim();
 
         } else {
 
-            partnerName = "Partner";
+            this.partnerName = "Partner";
         }
     }
 
@@ -49,9 +56,7 @@ public class PartnerDashboard {
     // SCENE
     // =========================================================
 
-    public Scene getPartnerDashboardScene(
-            Runnable callback
-    ) {
+    public Scene getPartnerDashboardScene(Runnable callback) {
 
         Sidebar.SceneHolder holder =
                 new Sidebar.SceneHolder();
@@ -115,8 +120,8 @@ public class PartnerDashboard {
         scene =
                 new Scene(
                         root,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -168,14 +173,14 @@ public class PartnerDashboard {
 
                 label(
                         "Welcome back, " + partnerName,
-                        26,
+                        30,
                         Sidebar.WHITE,
                         true
                 ),
 
                 label(
                         "Manage your services and grow your travel business partnerships.",
-                        12,
+                        15,
                         Sidebar.MUTED,
                         false
                 )
@@ -195,31 +200,36 @@ public class PartnerDashboard {
                 Pos.CENTER_LEFT
         );
 
-        Label avatar =
-                new Label(
-                        getInitials(
-                                partnerName
-                        )
-                );
-
-        avatar.setPrefSize(
-                58,
-                58
+        StackPane avatarContainer = new StackPane();
+        avatarContainer.setPrefSize(72, 72);
+        avatarContainer.setMinSize(72, 72);
+        avatarContainer.setMaxSize(72, 72);
+        avatarContainer.setStyle(
+                "-fx-background-color:" + Sidebar.ORANGE + ";" +
+                "-fx-background-radius:36;"
         );
 
-        avatar.setAlignment(
-                Pos.CENTER
-        );
+        Image profileImage = PartnerProfileView.getProfileImage();
 
-        avatar.setStyle(
-                "-fx-background-color:"
-                        + Sidebar.ORANGE
-                        + ";"
-                        + "-fx-text-fill:white;"
-                        + "-fx-font-size:19px;"
-                        + "-fx-font-weight:bold;"
-                        + "-fx-background-radius:30;"
-        );
+        if (profileImage != null) {
+            ImageView avatarImage = new ImageView(profileImage);
+            avatarImage.setFitWidth(72);
+            avatarImage.setFitHeight(72);
+            avatarImage.setPreserveRatio(false);
+            avatarImage.setSmooth(true);
+            avatarImage.setClip(new Circle(36, 36, 36));
+            avatarContainer.getChildren().add(avatarImage);
+        } else {
+            Label avatar = new Label(getInitials(partnerName));
+            avatar.setPrefSize(72, 72);
+            avatar.setAlignment(Pos.CENTER);
+            avatar.setStyle(
+                    "-fx-text-fill:white;" +
+                    "-fx-font-size:24px;" +
+                    "-fx-font-weight:bold;"
+            );
+            avatarContainer.getChildren().add(avatar);
+        }
 
         VBox partnerInfo =
                 new VBox(5);
@@ -234,21 +244,21 @@ public class PartnerDashboard {
 
                 label(
                         partnerName,
-                        18,
+                        22,
                         Sidebar.WHITE,
                         true
                 ),
 
                 label(
                         "Partner Account",
-                        11,
+                        14,
                         Sidebar.GREEN,
                         true
                 ),
 
                 label(
                         email,
-                        11,
+                        14,
                         Sidebar.MUTED,
                         false
                 )
@@ -274,7 +284,7 @@ public class PartnerDashboard {
         );
 
         identity.getChildren().addAll(
-                avatar,
+                avatarContainer,
                 partnerInfo,
                 spacer,
                 profileButton
@@ -291,7 +301,7 @@ public class PartnerDashboard {
         Label statsTitle =
                 label(
                         "SERVICE OVERVIEW",
-                        12,
+                        15,
                         Sidebar.MUTED,
                         true
                 );
@@ -366,11 +376,7 @@ public class PartnerDashboard {
                 0
         );
 
-        for (
-                int i = 0;
-                i < 4;
-                i++
-        ) {
+        for (int i = 0; i < 4; i++) {
 
             GridPane.setHgrow(
                     stats.getChildren().get(i),
@@ -399,7 +405,7 @@ public class PartnerDashboard {
 
                 label(
                         "MY SERVICES",
-                        12,
+                        15,
                         Sidebar.MUTED,
                         true
                 ),
@@ -415,7 +421,7 @@ public class PartnerDashboard {
                                         ? "."
                                         : "s."
                         ),
-                        13,
+                        15,
                         Sidebar.TEXT,
                         false
                 )
@@ -473,14 +479,14 @@ public class PartnerDashboard {
 
                 label(
                         "EXPLORE OPPORTUNITIES",
-                        12,
+                        15,
                         Sidebar.MUTED,
                         true
                 ),
 
                 label(
                         "Discover organizers and brands and explore potential collaboration opportunities.",
-                        13,
+                        15,
                         Sidebar.TEXT,
                         false
                 )
@@ -526,7 +532,7 @@ public class PartnerDashboard {
 
                 label(
                         "RECENT ACTIVITY",
-                        12,
+                        15,
                         Sidebar.MUTED,
                         true
                 ),
@@ -542,7 +548,7 @@ public class PartnerDashboard {
                                         : "s are"
                         )
                                 + " currently available.",
-                        13,
+                        15,
                         Sidebar.TEXT,
                         false
                 )
@@ -555,7 +561,7 @@ public class PartnerDashboard {
         Label quickTitle =
                 label(
                         "QUICK ACTIONS",
-                        12,
+                        15,
                         Sidebar.MUTED,
                         true
                 );
@@ -648,21 +654,21 @@ public class PartnerDashboard {
 
                 label(
                         title,
-                        11,
+                        14,
                         Sidebar.MUTED,
                         true
                 ),
 
                 label(
                         value,
-                        25,
+                        30,
                         Sidebar.WHITE,
                         true
                 ),
 
                 label(
                         note,
-                        11,
+                        14,
                         Sidebar.TEXT,
                         false
                 )
@@ -713,7 +719,7 @@ public class PartnerDashboard {
         Button button =
                 new Button(text);
 
-        button.setPrefHeight(42);
+        button.setPrefHeight(46);
 
         button.setStyle(
                 "-fx-background-color:"
@@ -776,10 +782,8 @@ public class PartnerDashboard {
             String name
     ) {
 
-        if (
-                name == null
-                        || name.trim().isEmpty()
-        ) {
+        if (name == null
+                || name.trim().isEmpty()) {
 
             return "PA";
         }
@@ -817,7 +821,7 @@ public class PartnerDashboard {
             String key
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -825,9 +829,9 @@ public class PartnerDashboard {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         getPartnerDashboardScene(
-                                () -> Login.homeStage.setScene(
+                                () -> HomeStage.homeStage.setScene(
                                         scene
                                 )
                         )
@@ -837,10 +841,10 @@ public class PartnerDashboard {
 
             case "Services":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerServicesView()
                                 .getPartnerServicesViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )
@@ -850,10 +854,10 @@ public class PartnerDashboard {
 
             case "Explore Organizer & Brand":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerExploreServices_Brands()
                                 .getExploreViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )
@@ -863,10 +867,10 @@ public class PartnerDashboard {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerChatView()
                                 .getPartnerChatViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )
@@ -876,10 +880,10 @@ public class PartnerDashboard {
 
             case "Subscription":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSubscriptionView()
                                 .getPartnerSubscriptionViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )
@@ -889,10 +893,10 @@ public class PartnerDashboard {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerProfileView()
                                 .getPartnerProfileViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )
@@ -902,10 +906,10 @@ public class PartnerDashboard {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerNotificationView()
                                 .getPartnerNotificationViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )
@@ -915,10 +919,10 @@ public class PartnerDashboard {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new PartnerSupportView()
                                 .getSupportViewScene(
-                                        () -> Login.homeStage.setScene(
+                                        () -> HomeStage.homeStage.setScene(
                                                 scene
                                         )
                                 )

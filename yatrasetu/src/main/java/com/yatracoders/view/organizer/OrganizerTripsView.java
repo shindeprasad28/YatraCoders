@@ -1,12 +1,16 @@
 package com.yatracoders.view.organizer;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.controller.OrganizerTripController;
+import com.yatracoders.controller.SubscriptionController;
 import com.yatracoders.controller.ImageUploadController;
 import com.yatracoders.model.TripStatus;
 import com.yatracoders.model.Trip;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
+import com.yatracoders.model.Subscription;
 
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -33,12 +37,18 @@ public class OrganizerTripsView {
         private final List<Trip> trips = new ArrayList<>();
 
         private final OrganizerTripController tripController = new OrganizerTripController();
+        private final SubscriptionController subscriptionController = new SubscriptionController();
 
         private VBox tripContainer;
 
         private TextField searchField;
 
         private ComboBox<String> statusFilter;
+
+        private Label totalTripsValue;
+        private Label activeTripsValue;
+        private Label publishedTripsValue;
+        private Label unpublishedTripsValue;
 
         // =========================================================
         // COLORS
@@ -54,7 +64,7 @@ public class OrganizerTripsView {
 
         private static final String GREEN = "#39E86A";
         private static final String RED = "#FF4D4D";
-        private static final String BLUE = "#4DA3FF";
+        //private static final String BLUE = "#4DA3FF";
 
         // =========================================================
         // SCENE
@@ -123,8 +133,8 @@ public class OrganizerTripsView {
 
                 scene = new Scene(
                                 pageRoot,
-                                1400,
-                                850);
+                                HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight());
 
                 return scene;
         }
@@ -143,6 +153,7 @@ public class OrganizerTripsView {
                         trips.addAll(
                                         firestoreTrips);
 
+                        updateStats();
                         refreshTrips();
 
                 } catch (Exception e) {
@@ -210,7 +221,7 @@ public class OrganizerTripsView {
                                 "+ Create New Trip");
 
                 create.setOnAction(
-                                e -> showTripEditor(null));
+                                e -> openTripEditorWithSubscriptionCheck());
 
                 header.getChildren().addAll(
                                 heading,
@@ -223,19 +234,21 @@ public class OrganizerTripsView {
 
                 HBox stats = new HBox(12);
 
+                VBox totalCard = summaryCard("0", "Total Trips");
+                VBox activeCard = summaryCard("0", "Active Trips");
+                VBox publishedCard = summaryCard("0", "Published Trips");
+                VBox unpublishedCard = summaryCard("0", "Unpublished Trips");
+
+                totalTripsValue = (Label) totalCard.getChildren().get(0);
+                activeTripsValue = (Label) activeCard.getChildren().get(0);
+                publishedTripsValue = (Label) publishedCard.getChildren().get(0);
+                unpublishedTripsValue = (Label) unpublishedCard.getChildren().get(0);
+
                 stats.getChildren().addAll(
-                                summaryCard(
-                                                String.valueOf(trips.size()),
-                                                "Total Trips"),
-                                summaryCard(
-                                                String.valueOf(countStatus("Published")),
-                                                "Published"),
-                                summaryCard(
-                                                String.valueOf(countStatus("Draft")),
-                                                "Draft"),
-                                summaryCard(
-                                                "34",
-                                                "Upcoming Travelers"));
+                                totalCard,
+                                activeCard,
+                                publishedCard,
+                                unpublishedCard);
 
                 // =====================================================
                 // FILTER BAR
@@ -307,6 +320,25 @@ public class OrganizerTripsView {
                                 tripContainer);
 
                 return content;
+        }
+
+        // =========================================================
+        // LIVE SUMMARY COUNTS
+        // =========================================================
+
+        private void updateStats() {
+                if (totalTripsValue != null) {
+                        totalTripsValue.setText(String.valueOf(trips.size()));
+                }
+                if (activeTripsValue != null) {
+                        activeTripsValue.setText(String.valueOf(countStatus("PUBLISHED")));
+                }
+                if (publishedTripsValue != null) {
+                        publishedTripsValue.setText(String.valueOf(countStatus("PUBLISHED")));
+                }
+                if (unpublishedTripsValue != null) {
+                        unpublishedTripsValue.setText(String.valueOf(countStatus("UNPUBLISHED")));
+                }
         }
 
         // =========================================================
@@ -704,7 +736,7 @@ public class OrganizerTripsView {
                                 new FileChooser.ExtensionFilter(
                                                 "Image Files", "*.png", "*.jpg", "*.jpeg", "*.webp"));
 
-                List<File> files = chooser.showOpenMultipleDialog(Login.homeStage);
+                List<File> files = chooser.showOpenMultipleDialog(HomeStage.homeStage);
                 if (files == null || files.isEmpty()) {
                         return;
                 }
@@ -740,6 +772,45 @@ public class OrganizerTripsView {
         // =========================================================
         // CREATE / EDIT TRIP
         // =========================================================
+
+        private void openTripEditorWithSubscriptionCheck() {
+                if (Login.getCurrentUser() == null) return;
+                String uid = Login.getCurrentUser().getUid();
+               String name = Login.getCurrentUser().getDisplayName() == null ? "Organizer" : Login.getCurrentUser().getDisplayName();
+
+                Subscription s = subscriptionController.getOrCreate(uid, name,
+                                Login.getCurrentUser().getEmail(), "Organizer");
+                if (!subscriptionController.canCreateTrip(s)) {
+                        showTripUpgradeAlert();
+                        return;
+                }
+                showTripEditor(null);
+        }
+
+        private void showTripUpgradeAlert() {
+    Dialog<ButtonType> dialog = new Dialog<>();
+    dialog.setTitle("Upgrade to Premium");
+    dialog.setHeaderText(null);
+    ButtonType laterType = new ButtonType("Maybe Later", ButtonBar.ButtonData.CANCEL_CLOSE);
+    ButtonType upgradeType = new ButtonType("Upgrade to Premium", ButtonBar.ButtonData.OK_DONE);
+    dialog.getDialogPane().getButtonTypes().addAll(laterType, upgradeType);
+    Label close = new Label("×"); close.setStyle("-fx-text-fill:#D8D8D8;-fx-font-size:28px;-fx-font-weight:bold;-fx-cursor:hand;"); close.setOnMouseClicked(e -> dialog.close());
+    StackPane iconBox = new StackPane(); iconBox.setPrefSize(74,74); iconBox.setMaxSize(74,74); iconBox.setStyle("-fx-background-color:#35131D;-fx-border-color:#FF2452;-fx-border-width:1px;-fx-background-radius:16px;-fx-border-radius:16px;");
+    Label icon = new Label("⚠"); icon.setStyle("-fx-text-fill:#FF3B62;-fx-font-size:36px;-fx-font-weight:bold;"); iconBox.getChildren().add(icon);
+    Label badge = new Label("●  FREE PLAN"); badge.setStyle("-fx-text-fill:#E7E7E7;-fx-font-size:12px;-fx-font-weight:bold;-fx-background-color:#242B29;-fx-border-color:#3C4541;-fx-border-radius:14px;-fx-background-radius:14px;-fx-padding:6px 12px;");
+    Label heading = new Label("Trip Limit Reached"); heading.setStyle("-fx-text-fill:#FFFFFF;-fx-font-size:23px;-fx-font-weight:bold;");
+    Label body = new Label("You have reached the maximum number of trips\nallowed on your current plan."); body.setWrapText(true); body.setAlignment(Pos.CENTER); body.setTextAlignment(javafx.scene.text.TextAlignment.CENTER); body.setStyle("-fx-text-fill:#D5D5D5;-fx-font-size:15px;-fx-line-spacing:3px;");
+    VBox usage = new VBox(12); usage.setPadding(new Insets(18,16,16,16)); usage.setStyle("-fx-background-color:#171D1B;-fx-border-color:#5A202D;-fx-border-width:1px;-fx-background-radius:14px;-fx-border-radius:14px;");
+    HBox header = new HBox(); header.setAlignment(Pos.CENTER_LEFT); Label used = new Label("TRIPS USED"); used.setStyle("-fx-text-fill:#C9C9C9;-fx-font-size:13px;-fx-font-weight:bold;"); Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS); Label count = new Label("1 / 1 Max"); count.setStyle("-fx-text-fill:#FF4D70;-fx-font-size:16px;-fx-font-weight:bold;"); header.getChildren().addAll(used,sp,count);
+    ProgressBar progress = new ProgressBar(1.0); progress.setMaxWidth(Double.MAX_VALUE); progress.setPrefHeight(8); progress.setStyle("-fx-accent:#FF2452;-fx-control-inner-background:#343A38;");
+    Label info = new Label("ⓘ  Your Free plan allows only 1 trip listing."); info.setWrapText(true); info.setStyle("-fx-text-fill:#FF7892;-fx-font-size:13px;-fx-font-weight:bold;"); usage.getChildren().addAll(header,progress,info);
+    Label upgradeInfo = new Label("Upgrade your plan to add more trips and unlock additional\nbusiness features."); upgradeInfo.setWrapText(true); upgradeInfo.setAlignment(Pos.CENTER); upgradeInfo.setTextAlignment(javafx.scene.text.TextAlignment.CENTER); upgradeInfo.setStyle("-fx-text-fill:#B7BDBA;-fx-font-size:13px;-fx-line-spacing:3px;");
+    VBox main = new VBox(16,iconBox,badge,heading,body,usage,upgradeInfo); main.setAlignment(Pos.CENTER); main.setPadding(new Insets(24,28,22,28)); main.setPrefWidth(520); main.setStyle("-fx-background-color:#101614;");
+    BorderPane wrapper = new BorderPane(main); wrapper.setTop(close); BorderPane.setAlignment(close,Pos.TOP_RIGHT); BorderPane.setMargin(close,new Insets(8,10,0,0)); wrapper.setStyle("-fx-background-color:#101614;-fx-border-color:#29312E;-fx-border-width:1px;-fx-background-radius:16px;-fx-border-radius:16px;");
+    dialog.getDialogPane().setContent(wrapper); dialog.getDialogPane().setStyle("-fx-background-color:#101614;-fx-padding:0;");
+    Button up=(Button)dialog.getDialogPane().lookupButton(upgradeType); up.setStyle("-fx-background-color:#FF2452;-fx-text-fill:#FFFFFF;-fx-font-size:14px;-fx-font-weight:bold;-fx-background-radius:10px;-fx-padding:11px 22px;"); Button later=(Button)dialog.getDialogPane().lookupButton(laterType); later.setStyle("-fx-background-color:transparent;-fx-text-fill:#D7DAD9;-fx-font-size:14px;-fx-border-color:#46504C;-fx-border-radius:10px;-fx-background-radius:10px;-fx-padding:11px 22px;");
+    dialog.showAndWait(); if(dialog.getResult()==upgradeType) HomeStage.homeStage.setScene(new OrganizerSubscriptionView().getOrganizerSubscriptionViewScene(() -> HomeStage.homeStage.setScene(scene)));
+}
 
         private void showTripEditor(Trip existing) {
                 boolean editing = existing != null;
@@ -793,7 +864,7 @@ public class OrganizerTripsView {
                         chooser.getExtensionFilters().add(
                                         new FileChooser.ExtensionFilter(
                                                         "Image Files", "*.png", "*.jpg", "*.jpeg", "*.webp"));
-                        List<File> files = chooser.showOpenMultipleDialog(Login.homeStage);
+                        List<File> files = chooser.showOpenMultipleDialog(HomeStage.homeStage);
                         if (files != null && !files.isEmpty()) {
                                 selectedImages.clear();
                                 selectedImages.addAll(files);
@@ -870,7 +941,7 @@ public class OrganizerTripsView {
                                 uploadSelectedImages(existing, selectedImages, false);
                                 success = tripController.updateTrip(existing);
                         } else {
-                                String organizerUid = Login.currentUser.getUid();
+                                String organizerUid = Login.getCurrentUser().getUid();
                                 String organizerName = currentOrganizerName();
                                 success = tripController.createTrip(
                                                 organizerUid, organizerName,
@@ -878,6 +949,9 @@ public class OrganizerTripsView {
                                                 date.getText().trim(), duration.getText().trim(), tripPrice, seats,
                                                 pickup.getText().trim(), guide.getText().trim(), difficulty.getValue(),
                                                 description.getText().trim(), itinerary.getText().trim(), selectedImages);
+                                if (success) {
+                                        subscriptionController.incrementTripsUsed(organizerUid);
+                                }
                         }
 
                         if (!success) {
@@ -935,17 +1009,17 @@ public class OrganizerTripsView {
         private void showTripDetails(
                         Trip trip) {
 
-                if (trip == null || Login.homeStage == null) {
+                if (trip == null || HomeStage.homeStage == null) {
                         return;
                 }
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                                 new OrganizerTripDetailsView()
                                                 .getOrganizerTripDetailsScene(
                                                                 trip,
                                                                 () -> {
-                                                                        if (Login.homeStage != null) {
-                                                                                Login.homeStage.setScene(scene);
+                                                                        if (HomeStage.homeStage != null) {
+                                                                                HomeStage.homeStage.setScene(scene);
                                                                         }
                                                                 }
                                                 )
@@ -1202,39 +1276,6 @@ public class OrganizerTripsView {
                 return box;
         }
 
-        // =========================================================
-        // DETAIL ROW
-        // =========================================================
-
-        private VBox detailRow(
-                        String title,
-                        String value) {
-
-                VBox box = new VBox(3);
-
-                box.setPadding(
-                                new Insets(8));
-
-                box.setStyle(
-                                "-fx-background-color:" +
-                                                BG +
-                                                ";" +
-                                                "-fx-background-radius:9;");
-
-                box.getChildren().addAll(
-                                label(
-                                                title,
-                                                10,
-                                                MUTED,
-                                                true),
-                                label(
-                                                value,
-                                                12,
-                                                WHITE,
-                                                false));
-
-                return box;
-        }
 
         // =========================================================
         // STATUS
@@ -1375,27 +1416,6 @@ public class OrganizerTripsView {
                 return button;
         }
 
-        private Button smallButton(
-                        String text) {
-
-                Button button = new Button(
-                                text);
-
-                button.setPrefSize(
-                                34,
-                                34);
-
-                button.setStyle(
-                                "-fx-background-color:rgba(0,0,0,0.65);" +
-                                                "-fx-text-fill:white;" +
-                                                "-fx-font-size:22px;" +
-                                                "-fx-font-weight:bold;" +
-                                                "-fx-background-radius:20;" +
-                                                "-fx-cursor:hand;");
-
-                return button;
-        }
-
         // =========================================================
         // TEXT FIELD STYLE
         // =========================================================
@@ -1509,24 +1529,6 @@ public class OrganizerTripsView {
                                 backgrounds.length];
         }
 
-        // =========================================================
-        // PARSE INT
-        // =========================================================
-
-        private int parseInt(
-                        String value,
-                        int defaultValue) {
-
-                try {
-
-                        return Integer.parseInt(
-                                        value.trim());
-
-                } catch (Exception e) {
-
-                        return defaultValue;
-                }
-        }
 
         // =========================================================
         // COUNT STATUS
@@ -1581,10 +1583,10 @@ public class OrganizerTripsView {
 
                         case "Dashboard":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 new OrganizerDashboard(key)
                                                                 .getOrganizerDashboardScene(
-                                                                                () -> Login.homeStage
+                                                                                () -> HomeStage.homeStage
                                                                                                 .setScene(
                                                                                                                 scene)));
 
@@ -1592,9 +1594,9 @@ public class OrganizerTripsView {
 
                         case "Trips":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 getOrganizerTripsViewScene(
-                                                                () -> Login.homeStage
+                                                                () -> HomeStage.homeStage
                                                                                 .setScene(
                                                                                                 scene)));
 
@@ -1602,26 +1604,26 @@ public class OrganizerTripsView {
 
                         case "Chat":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 new OrganizerChatView()
                                                                 .getOrganizerChatViewScene(
-                                                                                () -> Login.homeStage
+                                                                                () -> HomeStage.homeStage
                                                                                                 .setScene(
                                                                                                                 scene)));
 
                                 break;
 
                         case "Explore Services & Brands":
-                                Login.homeStage.setScene(new OrganizerExploreServices_Brands()
-                                                .getExploreViewScene(() -> Login.homeStage.setScene(scene)));
+                                HomeStage.homeStage.setScene(new OrganizerExploreServices_Brands()
+                                                .getExploreViewScene(() -> HomeStage.homeStage.setScene(scene)));
                                 break;
 
                         case "Subscription":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 new OrganizerSubscriptionView()
                                                                 .getOrganizerSubscriptionViewScene(
-                                                                                () -> Login.homeStage
+                                                                                () -> HomeStage.homeStage
                                                                                                 .setScene(
                                                                                                                 scene)));
 
@@ -1629,10 +1631,10 @@ public class OrganizerTripsView {
 
                         case "Profile":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 new OrganizerProfileView()
                                                                 .getOrganizerProfileViewScene(
-                                                                                () -> Login.homeStage
+                                                                                () -> HomeStage.homeStage
                                                                                                 .setScene(
                                                                                                                 scene)));
 
@@ -1640,10 +1642,10 @@ public class OrganizerTripsView {
 
                         case "Notification":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 new OrganizerNotificationView()
                                                                 .getOrganizerNotificationViewScene(
-                                                                                () -> Login.homeStage
+                                                                                () -> HomeStage.homeStage
                                                                                                 .setScene(
                                                                                                                 scene)));
 
@@ -1651,10 +1653,10 @@ public class OrganizerTripsView {
 
                         case "Support":
 
-                                Login.homeStage.setScene(
+                                HomeStage.homeStage.setScene(
                                                 new OrganizerSupportView()
                                                                 .getSupportViewScene(
-                                                                                () -> Login.homeStage
+                                                                                () -> HomeStage.homeStage
                                                                                                 .setScene(
                                                                                                                 scene)));
 

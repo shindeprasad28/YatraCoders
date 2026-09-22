@@ -151,4 +151,26 @@ public boolean save(Traveler traveler) {
 
         return data;
     }
+    /** Fetch all approved profiles with Cloudinary profileImageUrl. */
+    public java.util.List<Traveler> getAllAvailable() {
+        java.util.List<Traveler> result = new java.util.ArrayList<>();
+        try {
+            var snapshot = db.collection("travelers")
+                    .whereEqualTo("status", "APPROVED")
+                    .get().get();
+            for (DocumentSnapshot document : snapshot.getDocuments()) {
+                Traveler item = document.toObject(Traveler.class);
+                if (item != null) {
+                    if (item.getUid() == null || item.getUid().trim().isEmpty()) item.setUid(document.getId());
+                    result.add(item);
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
+
 }

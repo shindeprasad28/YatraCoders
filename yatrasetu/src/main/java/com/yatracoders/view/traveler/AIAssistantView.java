@@ -1,9 +1,17 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
+
+import com.yatracoders.dao.AIAssistantDao;
+import com.yatracoders.model.LoggedInUser;
+import com.yatracoders.service.GeminiService;
+import com.yatracoders.service.TravelRecommendationService;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
+import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,14 +25,58 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+/**
+ * Traveler-facing Gemini AI chat.
+ *
+ * Features:
+ * - Real Gemini API responses
+ * - Stateful multi-turn conversation using previous_interaction_id
+ * - Firestore persistence of visible chat messages
+ * - Traveler-specific chat session
+ * - Quick prompts
+ * - New Chat / reset session
+ * - Non-blocking API calls so JavaFX UI remains responsive
+ */
 public class AIAssistantView {
 
     private Scene scene;
     private VBox messageContainer;
     private TextField inputField;
+    private Label statusLabel;
+    private Button sendButton;
+    private Button newChatButton;
+
+    private final GeminiService geminiService = new GeminiService();
+    private final AIAssistantDao aiDao = new AIAssistantDao();
+    private final TravelRecommendationService recommendationService = new TravelRecommendationService();
+
+    private volatile String previousInteractionId = "";
+    private volatile boolean requestInProgress = false;
 
     private static final String ORANGE = "#FF841D";
     private static final String GREEN = "#39E86A";
+    private static final String RED = "#FF5C5C";
+
+    // =========================================================
+    // CURRENT USER
+    // =========================================================
+
+    private LoggedInUser getCurrentUser() {
+        return Login.getCurrentUser();
+    }
+
+    private String getTravelerUid() {
+        LoggedInUser user = getCurrentUser();
+        return user == null || user.getUid() == null ? "" : user.getUid().trim();
+    }
+
+    private String getTravelerName() {
+        LoggedInUser user = getCurrentUser();
+        if (user == null || user.getDisplayName() == null || user.getDisplayName().trim().isEmpty()) {
+            return "Traveler";
+        }
+        return user.getDisplayName().trim();
+    }
 
     // =========================================================
     // SCENE
@@ -38,21 +90,19 @@ public class AIAssistantView {
         BorderPane pageRoot = new BorderPane();
         pageRoot.setStyle("-fx-background-color:" + Sidebar.BG + ";");
 
-        Sidebar sidebar = new Sidebar();
         pageRoot.setLeft(
-                sidebar.createSidebar(
+                new Sidebar().createSidebar(
                         sceneHolder,
                         "Traveler",
                         "AI Assistant"
                 )
         );
 
-        TopBar topBar = new TopBar();
         pageRoot.setTop(
-                topBar.createTopBar(
+                new TopBar().createTopBar(
                         sceneHolder,
                         "AI Assistant",
-                        "Your personal travel planning assistant"
+                        "Your personal Gemini travel planning assistant"
                 )
         );
 
@@ -70,7 +120,13 @@ public class AIAssistantView {
         main.getChildren().addAll(chatCard, suggestions);
         pageRoot.setCenter(main);
 
-        scene = new Scene(pageRoot, 1400, 850);
+        scene = new Scene(
+                pageRoot,
+                HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
+        );
+
+        loadSavedConversation();
         return scene;
     }
 
@@ -104,7 +160,6 @@ public class AIAssistantView {
         );
 
         VBox titleBox = new VBox(3);
-
         Label title = new Label("YatraSetu AI Assistant");
         title.setStyle(
                 "-fx-text-fill:" + Sidebar.WHITE + ";" +
@@ -112,15 +167,22 @@ public class AIAssistantView {
                 "-fx-font-weight:bold;"
         );
 
-        Label status = new Label("● Ready to help with your journey");
-        status.setStyle(
-                "-fx-text-fill:" + GREEN + ";" +
+        statusLabel = new Label("● Connecting to Gemini...");
+        statusLabel.setStyle(
+                "-fx-text-fill:" + Sidebar.MUTED + ";" +
                 "-fx-font-size:10px;"
         );
 
-        titleBox.getChildren().addAll(title, status);
-        header.getChildren().addAll(icon, titleBox);
+        titleBox.getChildren().addAll(title, statusLabel);
 
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+
+        newChatButton = new Button("＋ New Chat");
+        newChatButton.setStyle(secondaryButtonStyle());
+        newChatButton.setOnAction(e -> startNewChat());
+
+        header.getChildren().addAll(icon, titleBox, headerSpacer, newChatButton);
         root.getChildren().add(header);
 
         messageContainer = new VBox(12);
@@ -136,21 +198,13 @@ public class AIAssistantView {
         );
         VBox.setVgrow(messages, Priority.ALWAYS);
 
-        addAssistantMessage(
-                "Hello Aniket! 👋 I can help you discover trips, plan an itinerary, estimate a budget, compare travel options and prepare a custom trip request."
-        );
-
-        addAssistantMessage(
-                "Try a quick option on the right, or type something like: “Plan a 2-day trek near Lonavala under ₹3,000.”"
-        );
-
         root.getChildren().add(messages);
 
         HBox input = new HBox(10);
         input.setPadding(new Insets(12));
 
         inputField = new TextField();
-        inputField.setPromptText("Ask about trips, budget, itinerary, safety...");
+        inputField.setPromptText("Ask Gemini about trips, budget, itinerary, safety...");
         inputField.setStyle(
                 "-fx-background-color:" + Sidebar.BG + ";" +
                 "-fx-text-fill:" + Sidebar.WHITE + ";" +
@@ -163,18 +217,11 @@ public class AIAssistantView {
         HBox.setHgrow(inputField, Priority.ALWAYS);
         inputField.setOnAction(e -> sendMessage());
 
-        Button send = new Button("Send");
-        send.setStyle(
-                "-fx-background-color:" + ORANGE + ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-weight:bold;" +
-                "-fx-background-radius:10;" +
-                "-fx-padding:10 18;" +
-                "-fx-cursor:hand;"
-        );
-        send.setOnAction(e -> sendMessage());
+        sendButton = new Button("Send");
+        sendButton.setStyle(primaryButtonStyle());
+        sendButton.setOnAction(e -> sendMessage());
 
-        input.getChildren().addAll(inputField, send);
+        input.getChildren().addAll(inputField, sendButton);
         root.getChildren().add(input);
 
         return root;
@@ -202,7 +249,7 @@ public class AIAssistantView {
                 "-fx-font-weight:bold;"
         );
 
-        Label subtitle = new Label("Choose what you want to plan");
+        Label subtitle = new Label("Ask Gemini to help you plan");
         subtitle.setStyle(
                 "-fx-text-fill:" + Sidebar.MUTED + ";" +
                 "-fx-font-size:10px;"
@@ -212,10 +259,10 @@ public class AIAssistantView {
 
         addQuickButton(root, "🗺 Plan a Trip", "Plan a trip for me");
         addQuickButton(root, "💰 Budget Planner", "Help me plan a trip under ₹5,000");
-        addQuickButton(root, "🥾 Trek Suggestions", "Suggest beginner friendly treks");
+        addQuickButton(root, "🥾 Trek Suggestions", "Suggest beginner friendly treks in Maharashtra");
         addQuickButton(root, "📅 Build Itinerary", "Create a 2-day itinerary for Lonavala");
         addQuickButton(root, "👥 Group Trip", "Plan a trip for 6 travelers");
-        addQuickButton(root, "🛡 Safety Tips", "Give me travel safety tips");
+        addQuickButton(root, "🛡 Safety Tips", "Give me travel safety tips for a trek");
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -229,7 +276,7 @@ public class AIAssistantView {
                 "-fx-border-radius:12;"
         );
 
-        Label heading = new Label("Current suggestion");
+        Label heading = new Label("Tip");
         heading.setStyle(
                 "-fx-text-fill:" + GREEN + ";" +
                 "-fx-font-size:11px;" +
@@ -237,7 +284,7 @@ public class AIAssistantView {
         );
 
         Label text = new Label(
-                "Rajmachi Night Trek\n2 Days • Moderate\nFrom ₹1,499/person"
+                "For better recommendations, include your destination, travel dates, group size, interests and budget."
         );
         text.setStyle(
                 "-fx-text-fill:" + Sidebar.TEXT + ";" +
@@ -267,45 +314,303 @@ public class AIAssistantView {
                 "-fx-cursor:hand;"
         );
 
+        button.setOnMouseEntered(e -> button.setStyle(
+                "-fx-background-color:" + Sidebar.CARD_2 + ";" +
+                "-fx-text-fill:" + Sidebar.WHITE + ";" +
+                "-fx-border-color:" + ORANGE + ";" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;" +
+                "-fx-padding:11 12;" +
+                "-fx-font-size:11px;" +
+                "-fx-cursor:hand;"
+        ));
+        button.setOnMouseExited(e -> button.setStyle(
+                "-fx-background-color:" + Sidebar.BG + ";" +
+                "-fx-text-fill:" + Sidebar.WHITE + ";" +
+                "-fx-border-color:" + Sidebar.BORDER + ";" +
+                "-fx-border-radius:10;" +
+                "-fx-background-radius:10;" +
+                "-fx-padding:11 12;" +
+                "-fx-font-size:11px;" +
+                "-fx-cursor:hand;"
+        ));
+
         button.setOnAction(e -> {
-            inputField.setText(prompt);
-            sendMessage();
+            if (!requestInProgress) {
+                inputField.setText(prompt);
+                sendMessage();
+            }
         });
 
         parent.getChildren().add(button);
     }
 
     // =========================================================
-    // MESSAGES
+    // LOAD / RESET
     // =========================================================
 
-    private void sendMessage() {
-
-        if (inputField == null) {
+    private void loadSavedConversation() {
+        String uid = getTravelerUid();
+        if (uid.isBlank()) {
+            setStatus("● Traveler session not available", RED);
+            addAssistantMessage("Please log in again to use the YatraSetu AI Assistant.");
             return;
         }
 
-        String text = inputField.getText().trim();
+        if (!geminiService.isConfigured()) {
+            setStatus("● Gemini API key not configured", RED);
+            addAssistantMessage(
+                    "Gemini is not configured yet. Set GOOGLE_API_KEY or GEMINI_API_KEY and restart YatraSetu."
+            );
+            return;
+        }
 
-        if (text.isEmpty()) {
+        Task<ConversationData> task = new Task<>() {
+            @Override
+            protected ConversationData call() {
+                String interactionId = aiDao.getInteractionId(uid);
+                java.util.List<AIAssistantDao.ChatEntry> history = aiDao.loadMessages(uid, 60);
+                return new ConversationData(interactionId, history);
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+            ConversationData data = task.getValue();
+            previousInteractionId = data.interactionId == null ? "" : data.interactionId;
+            messageContainer.getChildren().clear();
+
+            if (data.history.isEmpty()) {
+                addAssistantMessage(
+                        "Hello " + getTravelerName() + "! 👋 I’m YatraSetu AI. I can help you discover trips, plan itineraries, estimate budgets, compare options and prepare a custom travel plan."
+                );
+                addAssistantMessage(
+                        "Tell me your destination, dates, number of travelers and budget — or choose a quick action on the right."
+                );
+            } else {
+                data.history.forEach(entry -> {
+                    if ("user".equalsIgnoreCase(entry.getSender())) {
+                        addUserMessage(entry.getText());
+                    } else {
+                        addAssistantMessage(entry.getText());
+                    }
+                });
+            }
+
+            setStatus("● Gemini ready", GREEN);
+        });
+
+        task.setOnFailed(e -> {
+            setStatus("● Could not load chat", RED);
+            if (messageContainer.getChildren().isEmpty()) {
+                addAssistantMessage("Your AI chat is ready. Ask me anything about your next trip.");
+            }
+        });
+
+        Thread thread = new Thread(task, "ai-history-loader");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static class ConversationData {
+        final String interactionId;
+        final java.util.List<AIAssistantDao.ChatEntry> history;
+
+        ConversationData(String interactionId, java.util.List<AIAssistantDao.ChatEntry> history) {
+            this.interactionId = interactionId;
+            this.history = history == null ? java.util.List.of() : history;
+        }
+    }
+
+    private void startNewChat() {
+        if (requestInProgress) return;
+
+        String uid = getTravelerUid();
+        if (uid.isBlank()) return;
+
+        newChatButton.setDisable(true);
+        setStatus("● Clearing chat...", Sidebar.MUTED);
+
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() {
+                aiDao.clearSession(uid);
+                return null;
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+            previousInteractionId = "";
+            messageContainer.getChildren().clear();
+            addAssistantMessage(
+                    "New chat started. 👋 What would you like to plan today?"
+            );
+            setStatus("● Gemini ready", GREEN);
+            newChatButton.setDisable(false);
+        });
+
+        task.setOnFailed(e -> {
+            setStatus("● Could not reset chat", RED);
+            newChatButton.setDisable(false);
+        });
+
+        Thread thread = new Thread(task, "ai-chat-reset");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    // =========================================================
+    // GEMINI MESSAGE FLOW
+    // =========================================================
+
+    private void sendMessage() {
+        if (inputField == null || requestInProgress) return;
+
+        String text = inputField.getText().trim();
+        if (text.isEmpty()) return;
+
+        if (!geminiService.isConfigured()) {
+            addAssistantMessage("Gemini API is not configured. Set GOOGLE_API_KEY or GEMINI_API_KEY and restart the application.");
+            return;
+        }
+
+        String uid = getTravelerUid();
+        if (uid.isBlank()) {
+            addAssistantMessage("Your traveler session has expired. Please log in again.");
             return;
         }
 
         addUserMessage(text);
         inputField.clear();
-        addAssistantMessage(generateDemoResponse(text));
+        setRequestState(true);
+        setStatus("● Gemini is thinking...", ORANGE);
+
+        // Save the traveler message exactly once, independently of Gemini response.
+        Task<Void> saveUserTask = new Task<>() {
+            @Override
+            protected Void call() {
+                aiDao.saveMessage(uid, "user", text);
+                return null;
+            }
+        };
+        Thread saveThread = new Thread(saveUserTask, "ai-user-message-save");
+        saveThread.setDaemon(true);
+        saveThread.start();
+
+        final String interactionAtRequest = previousInteractionId;
+
+        Task<GeminiService.GeminiResponse> task = new Task<>() {
+            @Override
+            protected GeminiService.GeminiResponse call() throws Exception {
+                // Trip recommendation requests are grounded in the latest 10 published trips.
+                if (isTripRecommendationRequest(text)) {
+                    return recommendationService.getRecommendation(text, interactionAtRequest);
+                }
+                return geminiService.sendMessage(text, interactionAtRequest);
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+            GeminiService.GeminiResponse response = task.getValue();
+            if (response != null) {
+                previousInteractionId = response.getInteractionId();
+                aiDao.saveInteractionId(uid, previousInteractionId);
+                aiDao.saveMessage(uid, "assistant", response.getText());
+                addAssistantMessage(response.getText());
+            }
+
+            setRequestState(false);
+            setStatus("● Gemini ready", GREEN);
+        });
+
+        task.setOnFailed(e -> {
+            Throwable error = task.getException();
+            addAssistantMessage(friendlyError(error));
+            setRequestState(false);
+            setStatus("● Gemini unavailable", RED);
+        });
+
+        Thread thread = new Thread(task, "gemini-chat-request");
+        thread.setDaemon(true);
+        thread.start();
     }
 
+    private boolean isTripRecommendationRequest(String message) {
+        if (message == null) return false;
+        String text = message.toLowerCase().trim();
+        return text.contains("suggest trip")
+                || text.contains("suggest a trip")
+                || text.contains("suggest me a trip")
+                || text.contains("recommend trip")
+                || text.contains("recommend a trip")
+                || text.contains("recommend me a trip")
+                || text.contains("find me a trip")
+                || text.contains("find a trip")
+                || text.contains("find trips")
+                || text.contains("trip for me")
+                || text.contains("best trip")
+                || text.contains("which trip")
+                || text.contains("what trip")
+                || text.contains("available trip")
+                || text.contains("available trips")
+                || text.contains("trip recommendation")
+                || text.contains("trip recommendations");
+    }
+
+    private String friendlyError(Throwable error) {
+        if (error == null) {
+            return "Gemini could not answer right now. Please try again.";
+        }
+
+        String message = error.getMessage();
+        if (message == null || message.isBlank()) {
+            return "Gemini could not answer right now. Please try again.";
+        }
+
+        String lower = message.toLowerCase();
+        if (lower.contains("401") || lower.contains("403") || lower.contains("api key") || lower.contains("unauthorized")) {
+            return "Gemini authentication failed. Please check your GOOGLE_API_KEY and its Gemini API restrictions.";
+        }
+        if (lower.contains("429") || lower.contains("quota") || lower.contains("rate")) {
+            return "Gemini is temporarily rate-limited. Please wait a moment and try again.";
+        }
+        if (lower.contains("timed out") || lower.contains("timeout")) {
+            return "Gemini took too long to respond. Please check your internet connection and try again.";
+        }
+
+        return "Gemini could not answer right now. " + message;
+    }
+
+    private void setRequestState(boolean busy) {
+        requestInProgress = busy;
+        if (sendButton != null) sendButton.setDisable(busy);
+        if (inputField != null) inputField.setDisable(busy);
+        if (newChatButton != null) newChatButton.setDisable(busy);
+    }
+
+    private void setStatus(String text, String color) {
+        Platform.runLater(() -> {
+            if (statusLabel != null) {
+                statusLabel.setText(text);
+                statusLabel.setStyle(
+                        "-fx-text-fill:" + color + ";" +
+                        "-fx-font-size:10px;"
+                );
+            }
+        });
+    }
+
+    // =========================================================
+    // MESSAGES
+    // =========================================================
+
     private void addUserMessage(String text) {
-        messageContainer.getChildren().add(
-                createMessage("You", text, true)
-        );
+        if (messageContainer == null) return;
+        messageContainer.getChildren().add(createMessage("You", text, true));
     }
 
     private void addAssistantMessage(String text) {
-        messageContainer.getChildren().add(
-                createMessage("YatraSetu AI", text, false)
-        );
+        if (messageContainer == null) return;
+        messageContainer.getChildren().add(createMessage("YatraSetu AI", text, false));
     }
 
     private HBox createMessage(String sender, String text, boolean mine) {
@@ -317,17 +622,15 @@ public class AIAssistantView {
         bubble.setPadding(new Insets(11));
         bubble.setMaxWidth(560);
         bubble.setStyle(
-                "-fx-background-color:" +
-                        (mine ? ORANGE : Sidebar.BG) + ";" +
-                        "-fx-background-radius:12;"
+                "-fx-background-color:" + (mine ? ORANGE : Sidebar.BG) + ";" +
+                "-fx-background-radius:12;"
         );
 
         Label senderLabel = new Label(sender);
         senderLabel.setStyle(
-                "-fx-text-fill:" +
-                        (mine ? "white" : GREEN) + ";" +
-                        "-fx-font-size:9px;" +
-                        "-fx-font-weight:bold;"
+                "-fx-text-fill:" + (mine ? "white" : GREEN) + ";" +
+                "-fx-font-size:9px;" +
+                "-fx-font-weight:bold;"
         );
 
         Label message = new Label(text);
@@ -343,34 +646,27 @@ public class AIAssistantView {
     }
 
     // =========================================================
-    // DEMO RESPONSE ENGINE
+    // STYLES
     // =========================================================
 
-    private String generateDemoResponse(String input) {
+    private String primaryButtonStyle() {
+        return "-fx-background-color:" + ORANGE + ";" +
+                "-fx-text-fill:white;" +
+                "-fx-font-weight:bold;" +
+                "-fx-background-radius:10;" +
+                "-fx-padding:10 18;" +
+                "-fx-cursor:hand;";
+    }
 
-        String query = input.toLowerCase();
-
-        if (query.contains("budget") || query.contains("₹")) {
-            return "For a budget-focused trip, I can help compare transport, stay, food and activity costs. For example, a 2-day Maharashtra adventure can be planned around ₹3,000–₹5,000 per person depending on travel and accommodation. You can then open Explore to check available trips.";
-        }
-
-        if (query.contains("trek") || query.contains("hiking")) {
-            return "For trekking, Rajmachi, Lohagad and nearby Sahyadri routes are good starting points. Tell me your preferred difficulty, number of travelers and budget and I can prepare a trip plan.";
-        }
-
-        if (query.contains("itinerary") || query.contains("plan")) {
-            return "Here is a sample 2-day plan: Day 1 — travel to the destination, check-in, local exploration and evening activity. Day 2 — morning trek/activity, breakfast, checkout and return. Tell me the destination and I will tailor the plan.";
-        }
-
-        if (query.contains("safety")) {
-            return "For a safe trip: verify the organizer, keep emergency contacts available, follow trek instructions, carry required medication/personal essentials, check weather before departure and avoid sharing sensitive payment information in public chats.";
-        }
-
-        if (query.contains("group") || query.contains("traveler")) {
-            return "For a group trip, I can help with group size, transport, accommodation, activities and approximate per-person cost. Tell me the number of travelers, destination and preferred dates.";
-        }
-
-        return "I can help you with trip discovery, custom trip planning, budgets, itineraries, group travel and safety. Tell me your destination, dates, number of travelers and approximate budget for a more useful recommendation.";
+    private String secondaryButtonStyle() {
+        return "-fx-background-color:" + Sidebar.BG + ";" +
+                "-fx-text-fill:" + Sidebar.TEXT + ";" +
+                "-fx-border-color:" + Sidebar.BORDER + ";" +
+                "-fx-border-radius:9;" +
+                "-fx-background-radius:9;" +
+                "-fx-padding:8 11;" +
+                "-fx-font-size:10px;" +
+                "-fx-cursor:hand;";
     }
 
     // =========================================================
@@ -378,82 +674,43 @@ public class AIAssistantView {
     // =========================================================
 
     private void navigate(String key, Runnable callback) {
-
         switch (key) {
-
-            case "Dashboard":
-                Login.homeStage.setScene(
-                        new TravelerDashboard().getTravelerDashboardScene(callback)
-                );
-                break;
-
-            case "Explore":
-                Login.homeStage.setScene(
-                        new ExploreView().getExploreViewScene(callback)
-                );
-                break;
-
-            case "My Bookings":
-                Login.homeStage.setScene(
-                        new MyBookingsView().getMyBookingsViewScene(callback)
-                );
-                break;
-
-            case "Marketplace":
-                Login.homeStage.setScene(
-                        new MarketplaceView().getMarketplaceViewScene(callback)
-                );
-                break;
-
-            case "Chat":
-                Login.homeStage.setScene(
-                        new ChatView().getChatViewScene(callback)
-                );
-                break;
-
-            case "Map":
-                Login.homeStage.setScene(
-                        new MapView().getMapViewScene(callback)
-                );
-                break;
-
-            case "AI Assistant":
-                Login.homeStage.setScene(
-                        getAIAssistantViewScene(callback)
-                );
-                break;
-
-            case "Support":
-                Login.homeStage.setScene(
-                        new SupportView().getSupportViewScene(callback)
-                );
-                break;
-
-            case "Profile":
-                Login.homeStage.setScene(
-                        new TravelerProfileView().getTravelerProfileViewScene(callback)
-                );
-                break;
-
-            case "Notification":
-                Login.homeStage.setScene(
-                        new TravelerNotificationView().getTravelerNotificationViewScene(callback)
-                );
-                break;
-
-            case "Logout":
-                 Login.logout();
-
-                break;
-
-            default:
-                break;
+            case "Dashboard" -> HomeStage.homeStage.setScene(
+                    new TravelerDashboard().getTravelerDashboardScene(callback)
+            );
+            case "Explore" -> HomeStage.homeStage.setScene(
+                    new ExploreView().getExploreViewScene(callback)
+            );
+            case "My Bookings" -> HomeStage.homeStage.setScene(
+                    new MyBookingsView().getMyBookingsViewScene(callback)
+            );
+            case "Marketplace" -> HomeStage.homeStage.setScene(
+                    new MarketplaceView().getMarketplaceViewScene(callback)
+            );
+            case "Chat" -> HomeStage.homeStage.setScene(
+                    new ChatView().getChatViewScene(callback)
+            );
+            case "Map" -> HomeStage.homeStage.setScene(
+                    new MapView().getMapViewScene(callback)
+            );
+            case "AI Assistant" -> HomeStage.homeStage.setScene(
+                    getAIAssistantViewScene(callback)
+            );
+            case "Support" -> HomeStage.homeStage.setScene(
+                    new SupportView().getSupportViewScene(callback)
+            );
+            case "Profile" -> HomeStage.homeStage.setScene(
+                    new TravelerProfileView().getTravelerProfileViewScene(callback)
+            );
+            case "Notification" -> HomeStage.homeStage.setScene(
+                    new TravelerNotificationView().getTravelerNotificationViewScene(callback)
+            );
+            case "Logout" -> Login.logout();
+            default -> System.out.println("Unknown Traveler navigation key: " + key);
         }
     }
 
     public void back(Runnable callBackScene) {
-        if (callBackScene != null) {
-            callBackScene.run();
-        }
+        if (callBackScene != null) callBackScene.run();
     }
 }

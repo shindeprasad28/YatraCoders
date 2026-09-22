@@ -1,5 +1,9 @@
 package com.yatracoders.view.brand;
 
+import com.yatracoders.view.HomeStage;
+
+import com.yatracoders.controller.BrandController;
+import com.yatracoders.model.Brand;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -7,10 +11,24 @@ import com.yatracoders.view.common.TopBar;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -21,70 +39,12 @@ public class BrandProfileView {
 
     private Runnable callbackScene;
 
-    // =========================================================
-    // BRAND PROFILE DATA
-    // =========================================================
+    private final BrandController brandController =
+            new BrandController();
 
-    private static String brandName =
-            "AdventureX Gear";
+    private Brand currentBrand;
 
-    private static String contactPerson =
-            "Amit Sharma";
-
-    private static String email =
-            "partnerships@adventurex.com";
-
-    private static String phone =
-            "+91 98765 12345";
-
-    private static String location =
-            "Pune, Maharashtra";
-
-    private static String industry =
-            "Adventure & Outdoor Equipment";
-
-    private static String brandCategory =
-            "Travel Gear & Adventure Products";
-
-    private static String website =
-            "www.adventurex.com";
-
-    private static String registrationNumber =
-            "YTS-BRAND-2026-00421";
-
-    private static String partnershipFocus =
-            "Trekking • Camping • Outdoor Events • Travel Communities";
-
-    private static String bio =
-            "AdventureX Gear is an outdoor lifestyle brand focused on connecting with travel organizers, adventure communities and partners through meaningful brand collaborations.";
-
-    // =========================================================
-    // PAYMENT DETAILS
-    // =========================================================
-
-    private static String accountHolderName =
-            "AdventureX Gear Pvt. Ltd.";
-
-    private static String bankName =
-            "HDFC Bank";
-
-    private static String accountNumber =
-            "XXXX XXXX 7358";
-
-    private static String ifscCode =
-            "HDFC0001234";
-
-    private static String upiId =
-            "adventurex@hdfcbank";
-
-    private static String paymentStatus =
-            "Verified";
-
-    private static Image profileImage;
-
-    public static Image getProfileImage() {
-        return profileImage;
-    }
+    private Image profileImage;
 
     // =========================================================
     // COLORS
@@ -109,6 +69,8 @@ public class BrandProfileView {
     ) {
 
         this.callbackScene = callback;
+
+        loadCurrentBrand();
 
         Sidebar.SceneHolder holder =
                 new Sidebar.SceneHolder();
@@ -163,12 +125,9 @@ public class BrandProfileView {
         // CONTENT
         // =====================================================
 
-        VBox content =
-                createProfileContent();
-
         ScrollPane scroll =
                 new ScrollPane(
-                        content
+                        createProfileContent()
                 );
 
         scroll.setFitToWidth(true);
@@ -194,25 +153,110 @@ public class BrandProfileView {
         scene =
                 new Scene(
                         root,
-                        1400,
-                        850
+                        HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
                 );
 
         return scene;
     }
 
     // =========================================================
-    // AUTH STORE SYNC
+    // LOAD CURRENT LOGGED-IN BRAND
     // =========================================================
 
+    private void loadCurrentBrand() {
+
+        currentBrand = null;
+        profileImage = null;
+
+        try {
+
+            if (Login.getCurrentUser() == null
+                    || isEmpty(
+                    Login.getCurrentUser().getUid()
+            )) {
+
+                return;
+            }
+
+            String uid =
+                    Login.getCurrentUser()
+                            .getUid()
+                            .trim();
+
+            currentBrand =
+                    brandController.getByUid(uid);
+
+            if (currentBrand != null) {
+
+                loadProfileImage(
+                        currentBrand.getProfileImageUrl()
+                );
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+            currentBrand = null;
+        }
+    }
+
+    // =========================================================
+    // GET CURRENT UID
+    // =========================================================
+
+    private String getCurrentBrandUid() {
+
+        try {
+
+            if (Login.getCurrentUser() == null) {
+                return null;
+            }
+
+            String uid =
+                    Login.getCurrentUser()
+                            .getUid();
+
+            return isEmpty(uid)
+                    ? null
+                    : uid.trim();
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // =========================================================
+    // CREATE EMPTY BRAND IF NEEDED
+    // =========================================================
+
+    private Brand getEditableBrand() {
+
+        String uid =
+                getCurrentBrandUid();
+
+        if (isEmpty(uid)) {
+            return null;
+        }
+
+        if (currentBrand == null) {
+
+            currentBrand =
+                    new Brand();
+
+            currentBrand.setUid(uid);
+        }
+
+        return currentBrand;
+    }
 
     // =========================================================
     // PROFILE CONTENT
     // =========================================================
 
     private VBox createProfileContent() {
-
-        syncFromCurrentUser();
 
         VBox content =
                 new VBox(18);
@@ -226,6 +270,38 @@ public class BrandProfileView {
                         BG +
                         ";"
         );
+
+        Brand brand =
+                getEditableBrand();
+
+        if (brand == null) {
+
+            VBox errorCard =
+                    createCard();
+
+            errorCard.getChildren().addAll(
+
+                    createLabel(
+                            "Brand Profile Not Available",
+                            20,
+                            WHITE,
+                            true
+                    ),
+
+                    createLabel(
+                            "Please login again to load your Brand profile.",
+                            13,
+                            MUTED,
+                            false
+                    )
+            );
+
+            content.getChildren().add(
+                    errorCard
+            );
+
+            return content;
+        }
 
         // =====================================================
         // PROFILE HEADER
@@ -241,64 +317,76 @@ public class BrandProfileView {
                 Pos.CENTER_LEFT
         );
 
-        StackPane imageContainer =
-                new StackPane();
+       // =====================================================
+                // PROFILE IMAGE
+                // =====================================================
 
-        imageContainer.setPrefSize(
-                110,
-                110
-        );
+                StackPane imageContainer = new StackPane();
 
-        imageContainer.setMinSize(
-                110,
-                110
-        );
+                imageContainer.setPrefSize(
+                                150,
+                                150);
 
-        imageContainer.setMaxSize(
-                110,
-                110
-        );
+                imageContainer.setMinSize(
+                                150,
+                                150);
 
-        imageContainer.setStyle(
-                "-fx-background-color:" +
-                        ORANGE +
-                        ";" +
-                        "-fx-background-radius:55;"
-        );
+                imageContainer.setMaxSize(
+                                150,
+                                150);
 
-        ImageView imageView =
-                new ImageView();
+                imageContainer.setStyle(
+                                "-fx-background-color:" +
+                                                CARD +
+                                                ";" +
+                                                "-fx-background-radius:50;" +
+                                                "-fx-border-color:" +
+                                                BORDER +
+                                                ";" +
+                                                "-fx-border-width:1;" +
+                                                "-fx-border-radius:75;");
 
-        imageView.setFitWidth(110);
-        imageView.setFitHeight(110);
-        imageView.setPreserveRatio(false);
+                ImageView imageView = new ImageView();
 
-        Label initials =
-                createLabel(
-                        getInitials(
-                                brandName
-                        ),
-                        30,
-                        WHITE,
-                        true
-                );
+                imageView.setFitWidth(
+                                150);
 
-        if (profileImage != null) {
+                imageView.setFitHeight(
+                                150);
 
-            imageView.setImage(
-                    profileImage
-            );
+                imageView.setPreserveRatio(
+                                true);
 
-            imageContainer.getChildren().add(
-                    imageView
-            );
+                imageView.setSmooth(
+                                true);
 
-        } else {
+                Label initials = new Label(
+                                getInitials(
+                                                
+                                brand.getBusinessName()
+                                        
+                                ));
 
-            imageContainer.getChildren().add(
-                    initials
-            );
-        }
+                initials.setStyle(
+                                "-fx-text-fill:white;" +
+                                                "-fx-font-size:28px;" +
+                                                "-fx-font-weight:bold;");
+
+                if (profileImage != null) {
+
+                        imageView.setImage(
+                                        profileImage);
+
+                        imageContainer.getChildren().add(
+                                        imageView);
+
+                } else {
+
+                        imageContainer.getChildren().add(
+                                        initials);
+                }
+
+
 
         Button changePhoto =
                 new Button(
@@ -346,7 +434,10 @@ public class BrandProfileView {
 
         Label name =
                 createLabel(
-                        brandName,
+                        getValue(
+                                brand.getBusinessName(),
+                                "Brand"
+                        ),
                         25,
                         WHITE,
                         true
@@ -362,7 +453,11 @@ public class BrandProfileView {
 
         Label locationLabel =
                 createLabel(
-                        "📍 " + location,
+                        "📍 " +
+                                getValue(
+                                        brand.getLocation(),
+                                        "Location not added"
+                                ),
                         12,
                         MUTED,
                         false
@@ -370,7 +465,10 @@ public class BrandProfileView {
 
         Label categoryLabel =
                 createLabel(
-                        brandCategory,
+                        getValue(
+                                brand.getBrandCategory(),
+                                "Brand category not added"
+                        ),
                         12,
                         TEXT,
                         false
@@ -436,22 +534,34 @@ public class BrandProfileView {
 
                 createInfoGroup(
                         "Contact Person",
-                        contactPerson
+                        getValue(
+                                brand.getContactName(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Industry",
-                        industry
+                        getValue(
+                                brand.getIndustry(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Brand Category",
-                        brandCategory
+                        getValue(
+                                brand.getBrandCategory(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Partnership Focus",
-                        partnershipFocus
+                        getValue(
+                                brand.getPartnershipFocus(),
+                                "Not added"
+                        )
                 )
         );
 
@@ -473,22 +583,34 @@ public class BrandProfileView {
 
                 createInfoGroup(
                         "Business Email",
-                        email
+                        getValue(
+                                brand.getEmail(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Business Phone",
-                        phone
+                        getValue(
+                                brand.getPhone(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Location",
-                        location
+                        getValue(
+                                brand.getLocation(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Website",
-                        website
+                        getValue(
+                                brand.getWebsite(),
+                                "Not added"
+                        )
                 )
         );
 
@@ -498,6 +620,19 @@ public class BrandProfileView {
 
         VBox verificationCard =
                 createCard();
+
+        boolean verified =
+                brand.isVerifiedByAdmin();
+
+        String verificationText =
+                verified
+                        ? "✓ Verified Brand"
+                        : "⏳ Verification Pending";
+
+        String verificationColor =
+                verified
+                        ? GREEN
+                        : ORANGE;
 
         verificationCard.getChildren().addAll(
 
@@ -510,7 +645,10 @@ public class BrandProfileView {
 
                 createInfoGroup(
                         "Registration Number",
-                        registrationNumber
+                        getValue(
+                                brand.getRegistrationNumber(),
+                                "Not added"
+                        )
                 ),
 
                 createLabel(
@@ -521,9 +659,9 @@ public class BrandProfileView {
                 ),
 
                 createLabel(
-                        "✓ Verified Brand",
+                        verificationText,
                         14,
-                        GREEN,
+                        verificationColor,
                         true
                 )
         );
@@ -553,27 +691,42 @@ public class BrandProfileView {
 
                 createInfoGroup(
                         "Account Holder Name",
-                        accountHolderName
+                        getValue(
+                                brand.getAccountHolderName(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Bank Name",
-                        bankName
+                        getValue(
+                                brand.getBankName(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "Account Number",
-                        accountNumber
+                        getValue(
+                                brand.getAccountNumber(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "IFSC Code",
-                        ifscCode
+                        getValue(
+                                brand.getIfscCode(),
+                                "Not added"
+                        )
                 ),
 
                 createInfoGroup(
                         "UPI ID",
-                        upiId
+                        getValue(
+                                brand.getUpiId(),
+                                "Not added"
+                        )
                 ),
 
                 createLabel(
@@ -584,9 +737,17 @@ public class BrandProfileView {
                 ),
 
                 createLabel(
-                        "✓ " + paymentStatus,
+                        "✓ " +
+                                getValue(
+                                        brand.getPaymentStatus(),
+                                        "Pending"
+                                ),
                         14,
-                        GREEN,
+                        brand.getPaymentStatus() != null
+                                && brand.getPaymentStatus()
+                                .equalsIgnoreCase("Verified")
+                                ? GREEN
+                                : ORANGE,
                         true
                 )
         );
@@ -594,6 +755,8 @@ public class BrandProfileView {
         // =====================================================
         // BRAND STATS
         // =====================================================
+        // No Product / Campaign / Order DAO is available
+        // in the current requested files.
 
         HBox stats =
                 new HBox(14);
@@ -601,22 +764,22 @@ public class BrandProfileView {
         stats.getChildren().addAll(
 
                 statCard(
-                        "24",
+                        "0",
                         "Active Campaigns"
                 ),
 
                 statCard(
-                        "86",
+                        "0",
                         "Partner Connections"
                 ),
 
                 statCard(
-                        "₹8.5L",
+                        "₹0",
                         "Campaign Investment"
                 ),
 
                 statCard(
-                        "4.9 ★",
+                        "—",
                         "Brand Rating"
                 )
         );
@@ -638,7 +801,10 @@ public class BrandProfileView {
                 ),
 
                 createLabel(
-                        bio,
+                        getValue(
+                                brand.getDescription(),
+                                "No brand description added yet."
+                        ),
                         13,
                         TEXT,
                         false
@@ -718,38 +884,97 @@ public class BrandProfileView {
 
         File file =
                 chooser.showOpenDialog(
-                        Login.homeStage
+                        HomeStage.homeStage
                 );
 
         if (file == null) {
             return;
         }
 
-        profileImage =
-                new Image(
-                        file.toURI().toString()
-                );
+        try {
 
-        TopBar.setProfileImage(
-                profileImage
-        );
+            profileImage =
+                    new Image(
+                            file.toURI().toString()
+                    );
 
-        imageView.setImage(
-                profileImage
-        );
+            // Update the preview immediately
+            TopBar.setProfileImage(profileImage);
 
-        imageContainer.getChildren().clear();
+            imageView.setImage(profileImage);
 
-        imageContainer.getChildren().add(
-                imageView
-        );
+            // Save the selected image reference in Firestore
+            Brand brand = getEditableBrand();
+            if (brand != null) {
+                brand.setProfileImageUrl(file.toURI().toString());
 
-        imageContainer.setStyle(
-                "-fx-background-color:" +
-                        BG +
-                        ";" +
-                        "-fx-background-radius:55;"
-        );
+                boolean saved = saveCurrentBrand(brand);
+
+                if (!saved) {
+                    showError(
+                            "Save Failed",
+                            "Brand logo could not be saved to Firestore."
+                    );
+                    return;
+                }
+
+                currentBrand = brand;
+            }
+
+            imageContainer.getChildren().clear();
+
+            imageContainer.getChildren().add(
+                    imageView
+            );
+
+            imageContainer.setStyle(
+                    "-fx-background-color:" +
+                            BG +
+                            ";" +
+                            "-fx-background-radius:55;"
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            showError(
+                    "Image Error",
+                    "Unable to load selected logo."
+            );
+        }
+    }
+
+    // =========================================================
+    // LOAD PROFILE IMAGE
+    // =========================================================
+
+    private void loadProfileImage(
+            String imageUrl
+    ) {
+
+        if (isEmpty(imageUrl)) {
+            return;
+        }
+
+        try {
+
+            profileImage =
+                    new Image(
+                            imageUrl,
+                            true
+                    );
+
+            TopBar.setProfileImage(
+                    profileImage
+            );
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "Unable to load brand profile image"
+            );
+        }
     }
 
     // =========================================================
@@ -757,6 +982,19 @@ public class BrandProfileView {
     // =========================================================
 
     private void showEditProfileDialog() {
+
+        Brand brand =
+                getEditableBrand();
+
+        if (brand == null) {
+
+            showError(
+                    "Profile Error",
+                    "Current logged-in Brand was not found."
+            );
+
+            return;
+        }
 
         Dialog<ButtonType> dialog =
                 new Dialog<>();
@@ -789,152 +1027,154 @@ public class BrandProfileView {
                 new Insets(20)
         );
 
-        // =====================================================
-        // BRAND FIELDS
-        // =====================================================
-
         TextField brandNameField =
                 new TextField(
-                        brandName
+                        safeValue(
+                                brand.getBusinessName()
+                        )
                 );
 
         TextField contactPersonField =
                 new TextField(
-                        contactPerson
+                        safeValue(
+                                brand.getContactName()
+                        )
                 );
 
         TextField emailField =
                 new TextField(
-                        email
+                        safeValue(
+                                brand.getEmail()
+                        )
                 );
 
         TextField phoneField =
                 new TextField(
-                        phone
+                        safeValue(
+                                brand.getPhone()
+                        )
                 );
 
         TextField locationField =
                 new TextField(
-                        location
+                        safeValue(
+                                brand.getLocation()
+                        )
                 );
 
         TextField industryField =
                 new TextField(
-                        industry
+                        safeValue(
+                                brand.getIndustry()
+                        )
                 );
 
         TextField categoryField =
                 new TextField(
-                        brandCategory
+                        safeValue(
+                                brand.getBrandCategory()
+                        )
                 );
 
         TextField websiteField =
                 new TextField(
-                        website
+                        safeValue(
+                                brand.getWebsite()
+                        )
                 );
 
         TextField registrationField =
                 new TextField(
-                        registrationNumber
+                        safeValue(
+                                brand.getRegistrationNumber()
+                        )
                 );
 
         TextField partnershipFocusField =
                 new TextField(
-                        partnershipFocus
+                        safeValue(
+                                brand.getPartnershipFocus()
+                        )
                 );
 
         TextArea bioField =
                 new TextArea(
-                        bio
+                        safeValue(
+                                brand.getDescription()
+                        )
                 );
 
         bioField.setPrefRowCount(4);
         bioField.setWrapText(true);
 
-        // =====================================================
-        // PAYMENT FIELDS
-        // =====================================================
-
         TextField accountHolderField =
                 new TextField(
-                        accountHolderName
+                        safeValue(
+                                brand.getAccountHolderName()
+                        )
                 );
 
         TextField bankNameField =
                 new TextField(
-                        bankName
+                        safeValue(
+                                brand.getBankName()
+                        )
                 );
 
         TextField accountNumberField =
                 new TextField(
-                        accountNumber
+                        safeValue(
+                                brand.getAccountNumber()
+                        )
                 );
 
         TextField ifscField =
                 new TextField(
-                        ifscCode
+                        safeValue(
+                                brand.getIfscCode()
+                        )
                 );
 
         TextField upiField =
                 new TextField(
-                        upiId
+                        safeValue(
+                                brand.getUpiId()
+                        )
                 );
 
         form.getChildren().addAll(
 
-                createFormLabel(
-                        "Brand Name"
-                ),
+                createFormLabel("Brand Name"),
                 brandNameField,
 
-                createFormLabel(
-                        "Contact Person"
-                ),
+                createFormLabel("Contact Person"),
                 contactPersonField,
 
-                createFormLabel(
-                        "Business Email"
-                ),
+                createFormLabel("Business Email"),
                 emailField,
 
-                createFormLabel(
-                        "Business Phone"
-                ),
+                createFormLabel("Business Phone"),
                 phoneField,
 
-                createFormLabel(
-                        "Location"
-                ),
+                createFormLabel("Location"),
                 locationField,
 
-                createFormLabel(
-                        "Industry"
-                ),
+                createFormLabel("Industry"),
                 industryField,
 
-                createFormLabel(
-                        "Brand Category"
-                ),
+                createFormLabel("Brand Category"),
                 categoryField,
 
-                createFormLabel(
-                        "Website"
-                ),
+                createFormLabel("Website"),
                 websiteField,
 
-                createFormLabel(
-                        "Registration Number"
-                ),
+                createFormLabel("Registration Number"),
                 registrationField,
 
-                createFormLabel(
-                        "Partnership Focus"
-                ),
+                createFormLabel("Partnership Focus"),
                 partnershipFocusField,
 
-                createFormLabel(
-                        "About Brand"
-                ),
+                createFormLabel("About Brand"),
                 bioField,
 
                 new Separator(),
@@ -946,36 +1186,24 @@ public class BrandProfileView {
                         true
                 ),
 
-                createFormLabel(
-                        "Account Holder Name"
-                ),
+                createFormLabel("Account Holder Name"),
                 accountHolderField,
 
-                createFormLabel(
-                        "Bank Name"
-                ),
+                createFormLabel("Bank Name"),
                 bankNameField,
 
-                createFormLabel(
-                        "Account Number"
-                ),
+                createFormLabel("Account Number"),
                 accountNumberField,
 
-                createFormLabel(
-                        "IFSC Code"
-                ),
+                createFormLabel("IFSC Code"),
                 ifscField,
 
-                createFormLabel(
-                        "UPI ID"
-                ),
+                createFormLabel("UPI ID"),
                 upiField
         );
 
         ScrollPane formScroll =
-                new ScrollPane(
-                        form
-                );
+                new ScrollPane(form);
 
         formScroll.setFitToWidth(true);
         formScroll.setPrefHeight(600);
@@ -995,7 +1223,7 @@ public class BrandProfileView {
                         "-fx-background-color:" +
                                 CARD +
                                 ";"
-        );
+                );
 
         Button save =
                 (Button) dialog
@@ -1017,107 +1245,113 @@ public class BrandProfileView {
 
                     if (button == saveButton) {
 
-                        brandName =
-                                getValue(
-                                        brandNameField,
-                                        brandName
-                                );
+                        brand.setBusinessName(
+                                getFieldValue(
+                                        brandNameField
+                                )
+                        );
 
-                        contactPerson =
-                                getValue(
-                                        contactPersonField,
-                                        contactPerson
-                                );
+                        brand.setContactName(
+                                getFieldValue(
+                                        contactPersonField
+                                )
+                        );
 
-                        email =
-                                getValue(
-                                        emailField,
-                                        email
-                                );
+                        brand.setEmail(
+                                getFieldValue(
+                                        emailField
+                                )
+                        );
 
-                        phone =
-                                getValue(
-                                        phoneField,
-                                        phone
-                                );
+                        brand.setPhone(
+                                getFieldValue(
+                                        phoneField
+                                )
+                        );
 
-                        location =
-                                getValue(
-                                        locationField,
-                                        location
-                                );
+                        brand.setLocation(
+                                getFieldValue(
+                                        locationField
+                                )
+                        );
 
-                        industry =
-                                getValue(
-                                        industryField,
-                                        industry
-                                );
+                        brand.setIndustry(
+                                getFieldValue(
+                                        industryField
+                                )
+                        );
 
-                        brandCategory =
-                                getValue(
-                                        categoryField,
-                                        brandCategory
-                                );
+                        brand.setBrandCategory(
+                                getFieldValue(
+                                        categoryField
+                                )
+                        );
 
-                        website =
-                                getValue(
-                                        websiteField,
-                                        website
-                                );
+                        brand.setWebsite(
+                                getFieldValue(
+                                        websiteField
+                                )
+                        );
 
-                        registrationNumber =
-                                getValue(
-                                        registrationField,
-                                        registrationNumber
-                                );
+                        brand.setRegistrationNumber(
+                                getFieldValue(
+                                        registrationField
+                                )
+                        );
 
-                        partnershipFocus =
-                                getValue(
-                                        partnershipFocusField,
-                                        partnershipFocus
-                                );
+                        brand.setPartnershipFocus(
+                                getFieldValue(
+                                        partnershipFocusField
+                                )
+                        );
 
-                        bio =
-                                bioField
-                                        .getText()
-                                        .trim();
+                        brand.setDescription(
+                                bioField.getText()
+                                        .trim()
+                        );
 
-                        accountHolderName =
-                                getValue(
-                                        accountHolderField,
-                                        accountHolderName
-                                );
+                        brand.setAccountHolderName(
+                                getFieldValue(
+                                        accountHolderField
+                                )
+                        );
 
-                        bankName =
-                                getValue(
-                                        bankNameField,
-                                        bankName
-                                );
+                        brand.setBankName(
+                                getFieldValue(
+                                        bankNameField
+                                )
+                        );
 
-                        accountNumber =
-                                getValue(
-                                        accountNumberField,
-                                        accountNumber
-                                );
+                        brand.setAccountNumber(
+                                getFieldValue(
+                                        accountNumberField
+                                )
+                        );
 
-                        ifscCode =
-                                getValue(
-                                        ifscField,
-                                        ifscCode
-                                );
+                        brand.setIfscCode(
+                                getFieldValue(
+                                        ifscField
+                                )
+                        );
 
-                        upiId =
-                                getValue(
-                                        upiField,
-                                        upiId
-                                );
+                        brand.setUpiId(
+                                getFieldValue(
+                                        upiField
+                                )
+                        );
 
-                        paymentStatus =
-                                "Verified";
+                        boolean success =
+                                saveCurrentBrand(brand);
 
-                        syncToCurrentUser();
+                        if (success) {
 
-                        refreshProfile();
+                            showSuccess(
+                                    "Profile Saved",
+                                    "Your Brand profile has been updated successfully."
+                            );
+
+                            refreshProfile();
+                        }
                     }
 
                     return button;
@@ -1128,20 +1362,83 @@ public class BrandProfileView {
     }
 
     // =========================================================
-    // GET FIELD VALUE
+    // SAVE CURRENT BRAND
     // =========================================================
 
-    private String getValue(
-            TextField field,
-            String oldValue
+    private boolean saveCurrentBrand(
+            Brand brand
     ) {
 
-        String value =
-                field.getText().trim();
+        String uid =
+                getCurrentBrandUid();
 
-        return value.isEmpty()
-                ? oldValue
-                : value;
+        if (isEmpty(uid)) {
+
+            showError(
+                    "Save Failed",
+                    "Current logged-in Brand UID was not found."
+            );
+
+            return false;
+        }
+
+        brand.setUid(uid);
+
+        boolean success;
+
+        if (brandController.exists(uid)) {
+
+            success =
+                    brandController.update(brand);
+
+        } else {
+
+            if (isEmpty(brand.getBusinessName())
+                    || isEmpty(brand.getEmail())) {
+
+                showError(
+                        "Required Fields",
+                        "Brand Name and Business Email are required."
+                );
+
+                return false;
+            }
+
+            success =
+                    brandController.register(brand);
+        }
+
+        if (!success) {
+
+            showError(
+                    "Save Failed",
+                    "Brand profile could not be saved to Firestore."
+            );
+
+            return false;
+        }
+
+        currentBrand =
+                brandController.getByUid(uid);
+
+        if (currentBrand == null) {
+            currentBrand = brand;
+        }
+
+        return true;
+    }
+
+    // =========================================================
+    // FORM HELPERS
+    // =========================================================
+
+    private String getFieldValue(
+            TextField field
+    ) {
+
+        return field.getText() == null
+                ? ""
+                : field.getText().trim();
     }
 
     private Label createFormLabel(
@@ -1162,8 +1459,7 @@ public class BrandProfileView {
 
     private void refreshProfile() {
 
-        if (scene == null ||
-                Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -1172,9 +1468,7 @@ public class BrandProfileView {
                         callbackScene
                 );
 
-        Login.homeStage.setScene(
-                scene
-        );
+        HomeStage.homeStage.setScene(scene);
     }
 
     // =========================================================
@@ -1261,7 +1555,7 @@ public class BrandProfileView {
                         text == null
                                 ? ""
                                 : text
-                );
+        );
 
         label.setWrapText(true);
 
@@ -1292,9 +1586,7 @@ public class BrandProfileView {
             String name
     ) {
 
-        if (name == null ||
-                name.trim().isEmpty()) {
-
+        if (isEmpty(name)) {
             return "BR";
         }
 
@@ -1323,6 +1615,80 @@ public class BrandProfileView {
     }
 
     // =========================================================
+    // HELPERS
+    // =========================================================
+
+    private boolean isEmpty(
+            String value
+    ) {
+
+        return value == null
+                || value.trim().isEmpty();
+    }
+
+    private String getValue(
+            String value,
+            String defaultValue
+    ) {
+
+        return isEmpty(value)
+                ? defaultValue
+                : value.trim();
+    }
+
+    private String safeValue(
+            String value
+    ) {
+
+        return value == null
+                ? ""
+                : value;
+    }
+
+    // =========================================================
+    // ALERTS
+    // =========================================================
+
+    private void showError(
+            String title,
+            String message
+    ) {
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.ERROR
+                );
+
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+
+        alert.setContentText(
+                message == null
+                        ? "Something went wrong."
+                        : message
+        );
+
+        alert.showAndWait();
+    }
+
+    private void showSuccess(
+            String title,
+            String message
+    ) {
+
+        Alert alert =
+                new Alert(
+                        Alert.AlertType.INFORMATION
+                );
+
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+
+        alert.showAndWait();
+    }
+
+    // =========================================================
     // NAVIGATION
     // =========================================================
 
@@ -1331,7 +1697,7 @@ public class BrandProfileView {
             Runnable callback
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -1339,7 +1705,7 @@ public class BrandProfileView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new BrandDashboard()
                                 .getBrandDashboardScene(
                                         callback
@@ -1348,20 +1714,21 @@ public class BrandProfileView {
 
                 break;
 
-            case "Campaigns":
-
-                Login.homeStage.setScene(
-                        new BrandProductsCampaignsView()
-                                .getBrandProductsCampaignsViewScene(
+            case "Products":
+                HomeStage.homeStage.setScene(
+                        new BrandProductsView()
+                                .getBrandProductsViewScene(
                                         callback
                                 )
                 );
 
                 break;
 
+            case "Explore Organizer & Partner":
             case "Explore Organizer & Brands":
+            case "Explore Orgnizer & Brand":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new BrandExploreOrganizersPartners()
                                 .getBrandExploreScene(
                                         callback
@@ -1372,7 +1739,7 @@ public class BrandProfileView {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new BrandChatView()
                                 .getBrandChatViewScene(
                                         callback
@@ -1383,7 +1750,7 @@ public class BrandProfileView {
 
             case "Subscription":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new BrandSubscriptionView()
                                 .getBrandSubscriptionViewScene(
                                         callback
@@ -1394,7 +1761,7 @@ public class BrandProfileView {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         getBrandProfileViewScene(
                                 callback
                         )
@@ -1404,7 +1771,7 @@ public class BrandProfileView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new BrandNotificationView()
                                 .getBrandNotificationViewScene(
                                         callback
@@ -1415,7 +1782,7 @@ public class BrandProfileView {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new BrandSupportView()
                                 .getSupportViewScene(
                                         callback
@@ -1426,12 +1793,20 @@ public class BrandProfileView {
 
             case "Logout":
 
-                 Login.logout();
+                currentBrand = null;
+                profileImage = null;
 
+                Login.logout();
 
                 break;
 
             default:
+
+                System.out.println(
+                        "Unknown Brand navigation key: " +
+                                key
+                );
+
                 break;
         }
     }

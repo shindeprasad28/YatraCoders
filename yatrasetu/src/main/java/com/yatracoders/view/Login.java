@@ -1,6 +1,5 @@
 package com.yatracoders.view;
 
-
 import com.yatracoders.config.FirebaseLoginService;
 import com.yatracoders.dao.FirebaseUserDao;
 import com.yatracoders.model.AccountStatus;
@@ -8,7 +7,6 @@ import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.admin.AdminDashboard;
 import com.yatracoders.view.admin.AdminProfileView;
 import com.yatracoders.view.brand.BrandDashboard;
-import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.organizer.OrganizerDashboard;
 import com.yatracoders.view.partner.PartnerDashboard;
 import com.yatracoders.view.traveler.TravelerDashboard;
@@ -25,7 +23,6 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -33,16 +30,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * YatraSetu Authentication Entry Screen.
- *
- * Authentication:
- * Firebase Authentication
- *
- * User Data:
- * Cloud Firestore
- */
-public class Login extends javafx.application.Application {
+
+public class Login {
 
     public static Stage homeStage;
 
@@ -55,34 +44,12 @@ public class Login extends javafx.application.Application {
     private static final String WHITE = "#F5F4EE";
     private static final String MUTED = "#8FA39A";
 
-    @Override
-    public void start(Stage stage) {
-
-        homeStage = stage;
-
-        showLoginScene();
-
-        homeStage.setTitle(
-                "YatraSetu — Let's Explore Together"
-        );
-
-        homeStage.setMinWidth(1100);
-        homeStage.setMinHeight(720);
-        homeStage.setResizable(true);
-
-        homeStage.show();
-    }
-
-    /**
-     * Current Firebase logged-in user.
-     */
+   
     public static LoggedInUser getCurrentUser() {
         return currentUser;
     }
 
-    /**
-     * Logout current user.
-     */
+    
     public static void logout() {
 
         currentUser = null;
@@ -244,36 +211,42 @@ public class Login extends javafx.application.Application {
 
         Scene getLoginScene() {
 
-            BorderPane root = new BorderPane();
+            StackPane root = new StackPane();
 
-            root.setStyle(
-                    "-fx-background-color:" + GREEN_DARK + ";"
-            );
+            // Full-screen background image for the entire login scene.
+            ImageView backgroundImage = loadImage(
+                    "/assets/images/login-background.jpg",
+                    1920,
+                    1080);
+
+            backgroundImage.setPreserveRatio(false);
+            backgroundImage.setOpacity(0.48);
+
+            Region darkOverlay = new Region();
+            darkOverlay.setStyle(
+                    "-fx-background-color:rgba(0,0,0,0.58);");
 
             HBox page = new HBox(0);
-
             page.setFillHeight(true);
+            page.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
-            page.getChildren().add(
-                    createBrandPanel()
-            );
-
-            page.getChildren().add(
-                    createSignInPanel()
-            );
+            page.getChildren().addAll(
+                    createBrandPanel(),
+                    createSignInPanel());
 
             HBox.setHgrow(
                     page.getChildren().get(1),
-                    Priority.ALWAYS
-            );
+                    Priority.ALWAYS);
 
-            root.setCenter(page);
+            root.getChildren().addAll(
+                    backgroundImage,
+                    darkOverlay,
+                    page);
 
             scene = new Scene(
                     root,
-                    1440,
-                    900
-            );
+                    HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight());
 
             return scene;
         }
@@ -287,123 +260,53 @@ public class Login extends javafx.application.Application {
 
             panel.setPrefWidth(620);
             panel.setMinWidth(500);
+            panel.setMaxHeight(Double.MAX_VALUE);
 
+            // Transparent panel so the full-screen background remains visible.
             panel.setStyle(
-                    "-fx-background-color:" + Sidebar.BG + ";" +
-                    "-fx-border-color:" + BORDER + ";" +
-                    "-fx-border-width:0 1 0 0;"
-            );
-
-            StackPane visual = new StackPane();
-
-            VBox.setVgrow(
-                    visual,
-                    Priority.ALWAYS
-            );
-
-            ImageView heroImage = loadImage(
-                    "/assets/images/traveler.jpeg",
-                    720,
-                    900
-            );
-
-            heroImage.setPreserveRatio(false);
-            heroImage.setOpacity(0.62);
-
-            Region overlay = new Region();
-
-            overlay.setStyle(
-                    "-fx-background-color:" +
-                    "linear-gradient(to bottom, " +
-                    "rgba(4,20,15,0.30), " +
-                    "rgba(4,20,15,0.96));"
-            );
+                    "-fx-background-color:rgba(31, 15, 0, 0.6);" +
+                    "-fx-border-color:rgba(25, 77, 58, 0.75);" +
+                    "-fx-border-width:0 1 0 0;");
 
             VBox content = new VBox(0);
-
-            content.setPadding(
-                    new Insets(42, 48, 40, 48)
-            );
-
+            content.setPadding(new Insets(28, 48, 32, 48));
             content.setMaxWidth(620);
 
             HBox logoRow = new HBox(12);
+            logoRow.setAlignment(Pos.TOP_LEFT);
 
-            logoRow.setAlignment(
-                    Pos.CENTER_LEFT
-            );
+            // Static logo image.
+            ImageView logo = loadLogo(400, 400);
+            logo.setPreserveRatio(true);
+            logo.setSmooth(true);
 
-            ImageView logo = loadLogo(
-                    300,
-                    400
-            );
-
-            logoRow.getChildren().add(
-                    logo
-            );
+            logoRow.getChildren().add(logo);
 
             Region topGap = new Region();
-
-            VBox.setVgrow(
-                    topGap,
-                    Priority.ALWAYS
-            );
+            VBox.setVgrow(topGap, Priority.ALWAYS);
 
             VBox hero = new VBox(16);
-
             hero.setMaxWidth(500);
-
             hero.getChildren().addAll(
-
+                    text("Welcome back to YatraSetu.", 43, WHITE, true),
                     text(
-                            "Travel is better\nwhen shared.",
-                            43,
-                            WHITE,
-                            true
-                    ),
-
-                    text(
-                            "Discover places. Find people. Create experiences.\n" +
+                            "Discover places. Find people. Create experiences.\\n" +
                             "YatraSetu brings the entire travel community together.",
-                            14,
-                            "#D2DED8",
-                            false
-                    ),
-
+                            14, "#D2DED8", false),
                     gap(8),
-
-                    createFeatureRow(
-                            "01",
-                            "DISCOVER",
-                            "Find trips, destinations and experiences."
-                    ),
-
-                    createFeatureRow(
-                            "02",
-                            "CONNECT",
-                            "Meet travelers, organizers and trusted partners."
-                    ),
-
-                    createFeatureRow(
-                            "03",
-                            "EXPERIENCE",
-                            "Plan, book and manage your journey together."
-                    )
-            );
+                    createFeatureRow("01", "DISCOVER",
+                            "Find trips, destinations and experiences."),
+                    createFeatureRow("02", "CONNECT",
+                            "Meet travelers, organizers and trusted partners."),
+                    createFeatureRow("03", "EXPERIENCE",
+                            "Plan, book and manage your journey together."));
 
             Region bottomGap = new Region();
-
-            VBox.setVgrow(
-                    bottomGap,
-                    Priority.ALWAYS
-            );
+            VBox.setVgrow(bottomGap, Priority.ALWAYS);
 
             Label quote = text(
                     "\"Let's explore together — one journey at a time.\"",
-                    11,
-                    "#D2DED8",
-                    false
-            );
+                    11, "#D2DED8", false);
 
             content.getChildren().addAll(
                     logoRow,
@@ -412,23 +315,11 @@ public class Login extends javafx.application.Application {
                     bottomGap,
                     quote,
                     gap(10),
-                    text(
-                            "YATRASETU  •  PREMIUM TRAVEL COMMUNITY",
-                            8,
-                            MUTED,
-                            true
-                    )
-            );
+                    text("YATRASETU  •  PREMIUM TRAVEL COMMUNITY",
+                            8, MUTED, true));
 
-            visual.getChildren().addAll(
-                    heroImage,
-                    overlay,
-                    content
-            );
-
-            panel.getChildren().add(
-                    visual
-            );
+            VBox.setVgrow(content, Priority.ALWAYS);
+            panel.getChildren().add(content);
 
             return panel;
         }
@@ -492,9 +383,7 @@ public class Login extends javafx.application.Application {
             );
 
             area.setStyle(
-                    "-fx-background-color:" +
-                    GREEN_DARK +
-                    ";"
+                    "-fx-background-color:rgba(4,20,15,0.28);"
             );
 
             VBox card = new VBox(0);
@@ -829,17 +718,10 @@ public class Login extends javafx.application.Application {
                                 userPassword
                         );
 
-                /*
-                 * STEP 2
-                 * Firebase Auth मधून UID मिळाला.
-                 */
                 String uid =
                         firebaseUser.getUid();
 
-                /*
-                 * STEP 3
-                 * Firestore मधून role user शोधा.
-                 */
+              
                 FirebaseUserDao userDao =
                         new FirebaseUserDao();
 
@@ -856,10 +738,7 @@ public class Login extends javafx.application.Application {
                     return;
                 }
 
-                /*
-                 * STEP 4
-                 * Account Status check.
-                 */
+                
                 if (user.getStatus()
                         == AccountStatus.PENDING) {
 
@@ -886,10 +765,7 @@ public class Login extends javafx.application.Application {
                     return;
                 }
 
-                /*
-                 * STEP 5
-                 * Open correct dashboard.
-                 */
+             
                 openDashboard(user);
 
             } catch (Exception ex) {
@@ -972,29 +848,26 @@ public class Login extends javafx.application.Application {
 
     private static ImageView loadLogo(
             double width,
-            double height
-    ) {
+            double height) {
 
         try {
-
             Image image = new Image(
                     Login.class.getResourceAsStream(
-                            "/assets/images/logo-yt.png"
-                    )
-            );
+                            "/assets/images/logo-yt.png"),
+                    width,
+                    height,
+                    true,
+                    true);
 
-            ImageView view =
-                    new ImageView(image);
-
+            ImageView view = new ImageView(image);
             view.setFitWidth(width);
             view.setFitHeight(height);
-
             view.setPreserveRatio(true);
-
+            view.setSmooth(true);
             return view;
 
         } catch (Exception ex) {
-
+            ex.printStackTrace();
             return new ImageView();
         }
     }

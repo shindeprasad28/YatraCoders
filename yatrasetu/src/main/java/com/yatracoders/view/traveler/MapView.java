@@ -1,5 +1,7 @@
 package com.yatracoders.view.traveler;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
@@ -135,8 +137,8 @@ public class MapView {
         scene =
                 new Scene(
                         pageRoot,
-                        1400,
-                        850
+                       HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight()
                 );
 
         return scene;
@@ -1099,10 +1101,10 @@ public class MapView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerDashboard()
                                 .getTravelerDashboardScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1110,10 +1112,10 @@ public class MapView {
 
             case "Explore":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ExploreView()
                                 .getExploreViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1121,10 +1123,10 @@ public class MapView {
 
             case "My Bookings":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MyBookingsView()
                                 .getMyBookingsViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1132,10 +1134,10 @@ public class MapView {
 
             case "Marketplace":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MarketplaceView()
                                 .getMarketplaceViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1143,10 +1145,10 @@ public class MapView {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ChatView()
                                 .getChatViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1159,10 +1161,10 @@ public class MapView {
 
             case "AI Assistant":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AIAssistantView()
                                 .getAIAssistantViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1172,10 +1174,10 @@ public class MapView {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new SupportView()
                                 .getSupportViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1183,10 +1185,10 @@ public class MapView {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerProfileView()
                                 .getTravelerProfileViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 
@@ -1194,10 +1196,10 @@ public class MapView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerNotificationView()
                                 .getTravelerNotificationViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () -> HomeStage.homeStage.setScene(scene)
                                 )
                 );
 

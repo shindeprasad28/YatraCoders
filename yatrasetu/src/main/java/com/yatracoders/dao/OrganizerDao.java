@@ -215,6 +215,33 @@ public class OrganizerDao {
                 }
         }
 
+
+        /**
+         * Fetches every approved/active Organizer from Firestore for Explore.
+         */
+        public java.util.List<Organizer> getAllAvailable() {
+                java.util.List<Organizer> organizers = new java.util.ArrayList<>();
+                try {
+                        var documents = db.collection(COLLECTION).get().get();
+                        for (DocumentSnapshot document : documents.getDocuments()) {
+                                Organizer organizer = fromDocument(document);
+                                if (organizer != null
+                                                && organizer.isVerifiedByAdmin()
+                                                && organizer.getStatus() == AccountStatus.ACTIVE) {
+                                        organizers.add(organizer);
+                                }
+                        }
+                } catch (Exception e) {
+                        e.printStackTrace();
+                }
+                return organizers;
+        }
+
+        /** Alias used by Partner Explore. */
+        public java.util.List<Organizer> getAllApprovedOrganizers() {
+                return getAllAvailable();
+        }
+
         // =========================================================
         // FIRESTORE DOCUMENT → ORGANIZER
         // =========================================================

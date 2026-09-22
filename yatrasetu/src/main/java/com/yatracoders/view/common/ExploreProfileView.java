@@ -1,17 +1,25 @@
 package com.yatracoders.view.common;
 
+import com.yatracoders.view.HomeStage;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import java.util.function.Consumer;
+
+import com.yatracoders.view.Login;
 
 public class ExploreProfileView {
 
@@ -24,6 +32,33 @@ public class ExploreProfileView {
         private final String location;
         private final String description;
         private final String service;
+        private  String profileImageUrl;
+
+        public ProfileData(
+                String profileId,
+                String name,
+                String type,
+                String category,
+                String location,
+                String description,
+                String service,
+                String profileImageUrl
+        ) {
+            this.profileId = safe(profileId, "");
+            this.name = safe(name, "Profile");
+            this.type = safe(type, "Profile");
+            this.category = safe(category, "Not specified");
+            this.location = safe(location, "Not specified");
+            this.description = safe(
+                    description,
+                    "No description available."
+            );
+            this.service = safe(
+                    service,
+                    "Not specified"
+            );
+            this.profileImageUrl = profileImageUrl;
+        }
 
         public ProfileData(
                 String profileId,
@@ -45,6 +80,7 @@ public class ExploreProfileView {
                     "No description available."
             );
             this.service = safe(
+                
                     service,
                     "Not specified"
             );
@@ -76,6 +112,14 @@ public class ExploreProfileView {
 
         public String getService() {
             return service;
+        }
+
+        public String getProfileImageUrl() {
+            return profileImageUrl;
+        }
+
+        public void setProfileImageUrl(String profileImageUrl) {
+            this.profileImageUrl = profileImageUrl;
         }
 
         private static String safe(
@@ -184,8 +228,10 @@ public Scene getExploreProfileViewScene(
 
         header.setAlignment(Pos.CENTER_LEFT);
 
-        Label avatar =
-                createAvatar(finalData.getType());
+        Region avatar = createAvatar(
+                finalData.getType(),
+                finalData.getProfileImageUrl()
+        );
 
         VBox identity = new VBox(6);
 
@@ -406,12 +452,101 @@ public Scene getExploreProfileViewScene(
 
         return new Scene(
                 root,
-                1400,
-                850
+                HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
         );
     }
 
-    private Label createAvatar(String type) {
+    /**
+     * Builds the avatar node. If a valid profileImageUrl is supplied,
+     * attempts to load and render it as a circular image. Falls back
+     * to the icon-based avatar if the URL is missing, blank, or the
+     * image fails to load.
+     */
+    private Region createAvatar(String type, String imageUrl) {
+
+        if (imageUrl != null && !imageUrl.trim().isEmpty()) {
+
+            try {
+                Image image = new Image(
+                        imageUrl.trim(),
+                        80,
+                        80,
+                        false,
+                        true,
+                        true // load in background so a slow/bad URL doesn't freeze the UI
+                );
+
+                StackPane framedAvatar = new StackPane();
+
+                framedAvatar.setPrefSize(80, 80);
+                framedAvatar.setMinSize(80, 80);
+                framedAvatar.setMaxSize(80, 80);
+
+                framedAvatar.setStyle(
+                        "-fx-background-color:" + Sidebar.BG + ";"
+                                + "-fx-background-radius:40;"
+                                + "-fx-border-color:" + Sidebar.BORDER + ";"
+                                + "-fx-border-radius:40;"
+                );
+
+                ImageView imageView = new ImageView(image);
+
+                imageView.setFitWidth(80);
+                imageView.setFitHeight(80);
+                imageView.setPreserveRatio(false);
+                imageView.setSmooth(true);
+
+                Circle clip = new Circle(40, 40, 40);
+                imageView.setClip(clip);
+
+                framedAvatar.getChildren().add(imageView);
+
+                // If loading fails (bad URL, network error, unsupported
+                // format), swap back to the icon-based avatar in place.
+                image.errorProperty().addListener((obs, wasError, isError) -> {
+                    if (isError) {
+                        framedAvatar.getChildren().setAll(
+                                buildIconAvatarContent(type)
+                        );
+                    }
+                });
+
+                // Handles the case where the error already occurred
+                // synchronously (e.g. malformed URL) before the listener
+                // was attached.
+                if (image.isError()) {
+                    framedAvatar.getChildren().setAll(
+                            buildIconAvatarContent(type)
+                    );
+                }
+
+                return framedAvatar;
+
+            } catch (Exception e) {
+                return createIconAvatar(type);
+            }
+        }
+
+        return createIconAvatar(type);
+    }
+
+    private Label createIconAvatar(String type) {
+
+        Label avatar = buildIconAvatarContent(type);
+
+        avatar.setStyle(
+                "-fx-background-color:" + Sidebar.BG + ";"
+                        + "-fx-background-radius:40;"
+                        + "-fx-border-color:" + Sidebar.BORDER + ";"
+                        + "-fx-border-radius:40;"
+                        + "-fx-font-size:30px;"
+        );
+
+        return avatar;
+    }
+
+    private Label buildIconAvatarContent(String type) {
 
         String safeType =
                 type == null ? "" : type.toUpperCase();
@@ -438,14 +573,6 @@ public Scene getExploreProfileViewScene(
         avatar.setMaxSize(80, 80);
 
         avatar.setAlignment(Pos.CENTER);
-
-        avatar.setStyle(
-                "-fx-background-color:" + Sidebar.BG + ";"
-                        + "-fx-background-radius:40;"
-                        + "-fx-border-color:" + Sidebar.BORDER + ";"
-                        + "-fx-border-radius:40;"
-                        + "-fx-font-size:30px;"
-        );
 
         return avatar;
     }

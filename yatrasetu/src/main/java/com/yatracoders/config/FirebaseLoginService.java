@@ -16,7 +16,7 @@ public class FirebaseLoginService {
             "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=";
 
     private static final String WEB_API_KEY =
-            "AIzaSyBI8MrX9ct4A2deDW7xuHxyCzNSPlyIFRs";
+            "AIzaSyA-cHgz59xjAy1ACbMeP-voFjL-79NjPP4";
 
     public FirebaseLoginService() {
 

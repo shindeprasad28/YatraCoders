@@ -1,1154 +1,234 @@
 package com.yatracoders.view.common;
 
+import com.yatracoders.view.HomeStage;
+
+import com.yatracoders.model.UserRole;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.traveler.TravelerDashboard;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
+/** Common dummy payment page used by Trip and Marketplace flows. */
 public class PaymentView {
 
-    // =========================================================
-    // COLORS
-    // =========================================================
-
-    private static final String BG =
-            TravelerDashboard.BG;
-
-    private static final String CARD =
-            TravelerDashboard.CARD;
-
-    private static final String CARD_2 =
-            TravelerDashboard.CARD_2;
-
-    private static final String BORDER =
-            TravelerDashboard.BORDER;
-
-    private static final String GREEN =
-            TravelerDashboard.GREEN;
-
-    private static final String GREEN_BRIGHT =
-            TravelerDashboard.GREEN_BRIGHT;
-
-    private static final String ORANGE_LIGHT =
-            TravelerDashboard.ORANGE_LIGHT;
-
-    private static final String WHITE =
-            TravelerDashboard.WHITE;
-
-    private static final String TEXT =
-            TravelerDashboard.TEXT;
-
-    private static final String MUTED =
-            TravelerDashboard.MUTED;
-
-
-    // =========================================================
-    // PAYMENT DATA
-    // =========================================================
-
     private final double amount;
-
     private final String paymentTitle;
-
     private final String paymentDescription;
-
+    private final String receiverId;
+    private final UserRole receiverRole;
+    private final String paymentType;
+    private final String referenceId;
     private final Runnable onPaymentSuccess;
-
     private final Runnable onBack;
 
     private Scene scene;
-
-    private VBox methodContent;
-
     private ComboBox<String> paymentMethod;
+    private TextField transactionField;
+    private Label methodHelp;
 
-    private Button payButton;
+    private String selectedPaymentMethod = "";
+    private String transactionId = "";
 
-    private Label selectedMethodLabel;
+    public PaymentView(double amount, String paymentTitle, String paymentDescription,
+                       Runnable onPaymentSuccess, Runnable onBack) {
+        this(amount, paymentTitle, paymentDescription, null, null, null, null,
+                onPaymentSuccess, onBack);
+    }
 
-
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
-    public PaymentView(
-            double amount,
-            String paymentTitle,
-            String paymentDescription,
-            Runnable onPaymentSuccess,
-            Runnable onBack
-    ) {
-
+    public PaymentView(double amount, String paymentTitle, String paymentDescription,
+                       String receiverId, UserRole receiverRole, Object paymentType,
+                       String referenceId, Runnable onPaymentSuccess, Runnable onBack) {
         this.amount = amount;
-
-        this.paymentTitle = paymentTitle;
-
-        this.paymentDescription = paymentDescription;
-
+        this.paymentTitle = safe(paymentTitle, "Payment");
+        this.paymentDescription = safe(paymentDescription, "Complete your payment securely.");
+        this.receiverId = receiverId;
+        this.receiverRole = receiverRole;
+        this.paymentType = paymentType == null ? "PAYMENT" : String.valueOf(paymentType);
+        this.referenceId = referenceId;
         this.onPaymentSuccess = onPaymentSuccess;
-
         this.onBack = onBack;
     }
 
-
-    // =========================================================
-    // GET PAYMENT SCENE
-    // =========================================================
-
     public Scene getPaymentScene() {
+        BorderPane root = new BorderPane();
+        root.setStyle("-fx-background-color:" + TravelerDashboard.BG + ";");
 
-        BorderPane root =
-                new BorderPane();
+        VBox page = new VBox(18);
+        page.setPadding(new Insets(30, 42, 42, 42));
+        page.setMaxWidth(900);
 
-        root.setStyle(
-                "-fx-background-color:" + BG + ";"
+        HBox header = new HBox(12);
+        header.setAlignment(Pos.CENTER_LEFT);
+        VBox titleBox = new VBox(5);
+        titleBox.getChildren().addAll(
+                label("SECURE PAYMENT", 11, TravelerDashboard.GREEN_BRIGHT, true),
+                label(paymentTitle, 27, TravelerDashboard.WHITE, true),
+                label(paymentDescription, 13, TravelerDashboard.MUTED, false)
+        );
+        Region hs = new Region();
+        HBox.setHgrow(hs, Priority.ALWAYS);
+        Button back = TravelerDashboard.outlineButton("← Back");
+        back.setOnAction(e -> goBack());
+        header.getChildren().addAll(titleBox, hs, back);
+
+        VBox receiverCard = card();
+        receiverCard.getChildren().addAll(
+                label("PAYMENT RECIPIENT", 11, TravelerDashboard.MUTED, true),
+                label(receiverRole == UserRole.BRAND ? "Brand Payment" : "YatraSetu Payment", 16, TravelerDashboard.WHITE, true),
+                label(paymentDescription, 12, TravelerDashboard.TEXT, false),
+                label("Reference: " + safe(referenceId, "N/A"), 11, TravelerDashboard.MUTED, false),
+                label("Amount: " + money(amount), 20, TravelerDashboard.GREEN_BRIGHT, true)
         );
 
-        VBox page =
-                new VBox(22);
+        VBox methodCard = card();
+        methodCard.getChildren().add(label("SELECT PAYMENT METHOD", 11, TravelerDashboard.MUTED, true));
 
-        page.setPadding(
-                new Insets(
-                        35,
-                        45,
-                        45,
-                        45
-                )
+        paymentMethod = new ComboBox<>();
+        paymentMethod.getItems().addAll("UPI", "Credit / Debit Card", "Net Banking", "QR Payment");
+        paymentMethod.setValue("UPI");
+        paymentMethod.setPrefHeight(44);
+        paymentMethod.setMaxWidth(Double.MAX_VALUE);
+        paymentMethod.setStyle(inputStyle());
+
+        methodHelp = label("Enter your UPI ID to continue.", 12, TravelerDashboard.MUTED, false);
+        transactionField = new TextField();
+        transactionField.setPromptText("UPI ID");
+        transactionField.setPrefHeight(44);
+        transactionField.setStyle(inputStyle());
+
+        paymentMethod.setOnAction(e -> updateMethodFields());
+        methodCard.getChildren().addAll(paymentMethod, methodHelp, transactionField);
+
+        VBox amountCard = card();
+        amountCard.getChildren().addAll(
+                label("PAYMENT SUMMARY", 11, TravelerDashboard.MUTED, true),
+                summaryRow("Payment Type", paymentType),
+                summaryRow("Receiver Role", receiverRole == null ? "PLATFORM" : receiverRole.name()),
+                summaryRow("Amount Payable", money(amount))
         );
 
-        page.setMaxWidth(
-                900
-        );
-
-
-        // =====================================================
-        // HEADER
-        // =====================================================
-
-        HBox header =
-                new HBox();
-
-        header.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        VBox headerText =
-                new VBox(6);
-
-        Label eyebrow =
-                TravelerDashboard.label(
-                        "SECURE PLATFORM PAYMENT",
-                        11,
-                        GREEN_BRIGHT,
-                        true
-                );
-
-        Label title =
-                TravelerDashboard.label(
-                        paymentTitle,
-                        28,
-                        WHITE,
-                        true
-                );
-
-        Label description =
-                TravelerDashboard.label(
-                        paymentDescription,
-                        13,
-                        MUTED,
-                        false
-                );
-
-        description.setWrapText(true);
-
-        headerText.getChildren().addAll(
-                eyebrow,
-                title,
-                description
-        );
-
-        Region spacer =
-                new Region();
-
-        HBox.setHgrow(
-                spacer,
-                Priority.ALWAYS
-        );
-
-        Button back =
-                TravelerDashboard.outlineButton(
-                        "← Back"
-                );
-
-        back.setOnAction(
-                e -> goBack()
-        );
-
-        header.getChildren().addAll(
-                headerText,
-                spacer,
-                back
-        );
-
-
-        // =====================================================
-        // PAYMENT SUMMARY
-        // =====================================================
-
-        VBox summary =
-                new VBox(10);
-
-        summary.setPadding(
-                new Insets(22)
-        );
-
-        summary.setStyle(
-                TravelerDashboard.cardStyle()
-        );
-
-        Label summaryTitle =
-                TravelerDashboard.label(
-                        "Payment Summary",
-                        18,
-                        WHITE,
-                        true
-                );
-
-        HBox amountRow =
-                new HBox();
-
-        amountRow.setAlignment(
-                Pos.CENTER_LEFT
-        );
-
-        Label amountText =
-                TravelerDashboard.label(
-                        "Amount Payable",
-                        13,
-                        MUTED,
-                        false
-                );
-
-        Region amountSpacer =
-                new Region();
-
-        HBox.setHgrow(
-                amountSpacer,
-                Priority.ALWAYS
-        );
-
-        Label amountValue =
-                TravelerDashboard.label(
-                        money(amount),
-                        25,
-                        GREEN_BRIGHT,
-                        true
-                );
-
-        amountRow.getChildren().addAll(
-                amountText,
-                amountSpacer,
-                amountValue
-        );
-
-        Label platformInfo =
-                TravelerDashboard.label(
-                        "✓ Your payment is securely received by YatraSetu Platform.",
-                        12,
-                        GREEN_BRIGHT,
-                        false
-                );
-
-        Label platformInfo2 =
-                TravelerDashboard.label(
-                        "Payment is processed through the platform and linked to this transaction.",
-                        11,
-                        MUTED,
-                        false
-                );
-
-        summary.getChildren().addAll(
-                summaryTitle,
-                amountRow,
-                platformInfo,
-                platformInfo2
-        );
-
-
-        // =====================================================
-        // PAYMENT METHOD CARD
-        // =====================================================
-
-        VBox paymentCard =
-                new VBox(16);
-
-        paymentCard.setPadding(
-                new Insets(24)
-        );
-
-        paymentCard.setStyle(
-                TravelerDashboard.cardStyle()
-        );
-
-        Label methodTitle =
-                TravelerDashboard.label(
-                        "Choose Payment Method",
-                        19,
-                        WHITE,
-                        true
-                );
-
-        Label methodSubtitle =
-                TravelerDashboard.label(
-                        "Select your preferred payment method.",
-                        12,
-                        MUTED,
-                        false
-                );
-
-        paymentMethod =
-                new ComboBox<>();
-
-        paymentMethod.getItems().addAll(
-                "UPI",
-                "Card",
-                "Net Banking",
-                "QR Payment"
-        );
-
-        paymentMethod.setValue(
-                "UPI"
-        );
-
-        paymentMethod.setPrefHeight(46);
-
-        paymentMethod.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        paymentMethod.setStyle(
-                inputStyle()
-        );
-
-
-        // =====================================================
-        // SELECTED METHOD
-        // =====================================================
-
-        selectedMethodLabel =
-                TravelerDashboard.label(
-                        "Selected: UPI",
-                        12,
-                        GREEN_BRIGHT,
-                        true
-                );
-
-
-        // =====================================================
-        // DYNAMIC PAYMENT CONTENT
-        // =====================================================
-
-        methodContent =
-                new VBox(15);
-
-        updatePaymentMethodUI(
-                "UPI"
-        );
-
-        paymentMethod.setOnAction(
-                e -> updatePaymentMethodUI(
-                        paymentMethod.getValue()
-                )
-        );
-
-
-        // =====================================================
-        // PAY BUTTON
-        // =====================================================
-
-        payButton =
-                TravelerDashboard.primaryButton(
-                        "Pay " + money(amount) + " →"
-                );
-
-        payButton.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        payButton.setPrefHeight(
-                48
-        );
-
-        payButton.setOnAction(
-                e -> processPayment()
-        );
-
-
-        paymentCard.getChildren().addAll(
-                methodTitle,
-                methodSubtitle,
-                fieldLabel("Payment Method"),
-                paymentMethod,
-                selectedMethodLabel,
-                methodContent,
-                payButton
-        );
-
-
-        // =====================================================
-        // SECURITY
-        // =====================================================
-
-        VBox security =
-                new VBox(8);
-
-        security.setPadding(
-                new Insets(18)
-        );
-
-        security.setStyle(
-                "-fx-background-color:" + CARD_2 + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:12;" +
-                "-fx-background-radius:12;"
-        );
-
-        security.getChildren().addAll(
-
-                TravelerDashboard.label(
-                        "🔒 Secure Platform Transaction",
-                        14,
-                        WHITE,
-                        true
-                ),
-
-                TravelerDashboard.label(
-                        "This payment is being made to YatraSetu Platform for your selected transaction.",
-                        12,
-                        TEXT,
-                        false
-                ),
-
-                TravelerDashboard.label(
-                        "Always verify the displayed platform payment details before completing payment.",
-                        11,
-                        ORANGE_LIGHT,
-                        false
-                )
-        );
-
-
-        page.getChildren().addAll(
-                header,
-                summary,
-                paymentCard,
-                security
-        );
-
-
-        ScrollPane scroll =
-                new ScrollPane(page);
-
-        scroll.setFitToWidth(true);
-
-        scroll.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
-        scroll.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-background:transparent;" +
-                "-fx-border-color:transparent;"
-        );
-
-        root.setCenter(scroll);
-
-        scene =
-                new Scene(
-                        root,
-                        1400,
-                        850
-                );
-
+        Button pay = TravelerDashboard.primaryButton("Pay " + money(amount) + " →");
+        pay.setMaxWidth(Double.MAX_VALUE);
+        pay.setOnAction(e -> completePayment());
+
+        page.getChildren().addAll(header, receiverCard, methodCard, amountCard, pay);
+        root.setCenter(page);
+
+        scene = new Scene(root, HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight());
+        updateMethodFields();
         return scene;
     }
 
+    private void updateMethodFields() {
+        if (paymentMethod == null || transactionField == null || methodHelp == null) return;
+        String method = paymentMethod.getValue();
+        if ("UPI".equals(method)) {
+            methodHelp.setText("Enter your UPI ID to continue.");
+            transactionField.setPromptText("UPI ID");
+        } else if ("Credit / Debit Card".equals(method)) {
+            methodHelp.setText("Enter card details for this dummy payment.");
+            transactionField.setPromptText("Card Number");
+        } else if ("Net Banking".equals(method)) {
+            methodHelp.setText("Enter bank/customer reference for this dummy payment.");
+            transactionField.setPromptText("Bank Reference");
+        } else {
+            methodHelp.setText("Scan/confirm the displayed QR payment in your real gateway later.");
+            transactionField.setPromptText("QR Reference (optional)");
+        }
+    }
 
-    // =========================================================
-    // UPDATE PAYMENT METHOD UI
-    // =========================================================
-
-    private void updatePaymentMethodUI(
-            String method
-    ) {
-
-        if (method == null) {
+    private void completePayment() {
+        if (amount <= 0) {
+            alert(Alert.AlertType.ERROR, "Invalid Amount", "Payment amount must be greater than zero.");
+            return;
+        }
+        String method = paymentMethod.getValue();
+        String input = transactionField.getText() == null ? "" : transactionField.getText().trim();
+        if (!"QR Payment".equals(method) && input.isEmpty()) {
+            alert(Alert.AlertType.WARNING, "Details Required", "Please enter the requested payment detail.");
             return;
         }
 
-        methodContent.getChildren().clear();
+        selectedPaymentMethod = method;
+        transactionId = (input.isEmpty() ? "QR" : input) + "-" + System.currentTimeMillis();
 
-        selectedMethodLabel.setText(
-                "Selected: " + method
-        );
-
-        switch (method) {
-
-            case "UPI" ->
-                    buildUPIUI();
-
-            case "Card" ->
-                    buildCardUI();
-
-            case "Net Banking" ->
-                    buildNetBankingUI();
-
-            case "QR Payment" ->
-                    buildQRPaymentUI();
-
-            default ->
-                    buildUPIUI();
-        }
+        alert(Alert.AlertType.INFORMATION, "Payment Successful",
+                "Payment completed successfully.\n\nAmount: " + money(amount)
+                        + "\nReceiver: " + paymentDescription);
+        if (onPaymentSuccess != null) onPaymentSuccess.run();
     }
 
+    public String getSelectedPaymentMethod() { return selectedPaymentMethod; }
+    public String getTransactionId() { return transactionId; }
+    public String getReceiverId() { return receiverId; }
+    public UserRole getReceiverRole() { return receiverRole; }
+    public String getReferenceId() { return referenceId; }
 
-    // =========================================================
-    // UPI UI
-    // =========================================================
-
-    private void buildUPIUI() {
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(18)
-        );
-
-        box.setStyle(
-                methodBoxStyle()
-        );
-
-        Label title =
-                TravelerDashboard.label(
-                        "UPI Payment",
-                        16,
-                        WHITE,
-                        true
-                );
-
-        Label description =
-                TravelerDashboard.label(
-                        "Enter your UPI ID to continue with the payment.",
-                        12,
-                        MUTED,
-                        false
-                );
-
-        TextField upiId =
-                new TextField();
-
-        upiId.setPromptText(
-                "yourname@upi"
-        );
-
-        upiId.setPrefHeight(44);
-
-        upiId.setStyle(
-                inputStyle()
-        );
-
-        VBox platformDetails =
-                platformDetailsBox(
-                        "Payment To: YatraSetu Platform",
-                        "Platform UPI ID: yatrasetu@upi",
-                        "Amount: " + money(amount)
-                );
-
-        box.getChildren().addAll(
-                title,
-                description,
-                fieldLabel("Your UPI ID"),
-                upiId,
-                platformDetails
-        );
-
-        methodContent.getChildren().add(
-                box
-        );
+    private void goBack() {
+        if (onBack != null) onBack.run();
+        else if (HomeStage.homeStage != null) HomeStage.homeStage.hide();
     }
 
-
-    // =========================================================
-    // CARD UI
-    // =========================================================
-
-    private void buildCardUI() {
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(18)
-        );
-
-        box.setStyle(
-                methodBoxStyle()
-        );
-
-        Label title =
-                TravelerDashboard.label(
-                        "Card Payment",
-                        16,
-                        WHITE,
-                        true
-                );
-
-        Label description =
-                TravelerDashboard.label(
-                        "Use your debit or credit card.",
-                        12,
-                        MUTED,
-                        false
-                );
-
-        TextField cardNumber =
-                new TextField();
-
-        cardNumber.setPromptText(
-                "Card Number"
-        );
-
-        cardNumber.setPrefHeight(44);
-
-        cardNumber.setStyle(
-                inputStyle()
-        );
-
-        HBox row =
-                new HBox(12);
-
-        TextField expiry =
-                new TextField();
-
-        expiry.setPromptText(
-                "MM/YY"
-        );
-
-        expiry.setPrefHeight(44);
-
-        expiry.setStyle(
-                inputStyle()
-        );
-
-        TextField cvv =
-                new TextField();
-
-        cvv.setPromptText(
-                "CVV"
-        );
-
-        cvv.setPrefHeight(44);
-
-        cvv.setStyle(
-                inputStyle()
-        );
-
-        HBox.setHgrow(
-                expiry,
-                Priority.ALWAYS
-        );
-
-        HBox.setHgrow(
-                cvv,
-                Priority.ALWAYS
-        );
-
-        row.getChildren().addAll(
-                expiry,
-                cvv
-        );
-
-        VBox platformDetails =
-                platformDetailsBox(
-                        "Merchant: YatraSetu Platform",
-                        "Transaction Amount: " + money(amount),
-                        "Secure platform card checkout"
-                );
-
-        box.getChildren().addAll(
-                title,
-                description,
-                fieldLabel("Card Number"),
-                cardNumber,
-                fieldLabel("Expiry / CVV"),
-                row,
-                platformDetails
-        );
-
-        methodContent.getChildren().add(
-                box
-        );
-    }
-
-
-    // =========================================================
-    // NET BANKING UI
-    // =========================================================
-
-    private void buildNetBankingUI() {
-
-        VBox box =
-                new VBox(12);
-
-        box.setPadding(
-                new Insets(18)
-        );
-
-        box.setStyle(
-                methodBoxStyle()
-        );
-
-        Label title =
-                TravelerDashboard.label(
-                        "Net Banking",
-                        16,
-                        WHITE,
-                        true
-                );
-
-        Label description =
-                TravelerDashboard.label(
-                        "Choose your bank and continue securely.",
-                        12,
-                        MUTED,
-                        false
-                );
-
-        ComboBox<String> bank =
-                new ComboBox<>();
-
-        bank.getItems().addAll(
-                "State Bank of India",
-                "HDFC Bank",
-                "ICICI Bank",
-                "Axis Bank",
-                "Bank of Baroda",
-                "Other Bank"
-        );
-
-        bank.setPromptText(
-                "Select Bank"
-        );
-
-        bank.setPrefHeight(44);
-
-        bank.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        bank.setStyle(
-                inputStyle()
-        );
-
-        VBox platformDetails =
-                platformDetailsBox(
-                        "Beneficiary: YatraSetu Platform",
-                        "Account No: 123456789012",
-                        "IFSC: YTRA0001234",
-                        "Amount: " + money(amount)
-                );
-
-        box.getChildren().addAll(
-                title,
-                description,
-                fieldLabel("Select Your Bank"),
-                bank,
-                platformDetails
-        );
-
-        methodContent.getChildren().add(
-                box
-        );
-    }
-
-
-    // =========================================================
-    // QR PAYMENT UI
-    // =========================================================
-
-    private void buildQRPaymentUI() {
-
-        VBox box =
-                new VBox(15);
-
-        box.setPadding(
-                new Insets(18)
-        );
-
-        box.setAlignment(
-                Pos.CENTER
-        );
-
-        box.setStyle(
-                methodBoxStyle()
-        );
-
-        Label title =
-                TravelerDashboard.label(
-                        "Scan & Pay",
-                        16,
-                        WHITE,
-                        true
-                );
-
-        Label description =
-                TravelerDashboard.label(
-                        "Scan the YatraSetu Platform QR code using any UPI application.",
-                        12,
-                        MUTED,
-                        false
-                );
-
-        ImageView qrImage =
-                loadQRImage();
-
-        VBox platformDetails =
-                platformDetailsBox(
-                        "Payee: YatraSetu Platform",
-                        "UPI ID: yatrasetu@upi",
-                        "Amount: " + money(amount)
-                );
-
-        Label note =
-                TravelerDashboard.label(
-                        "After completing payment, click the Pay button below.",
-                        11,
-                        ORANGE_LIGHT,
-                        false
-                );
-
-        box.getChildren().addAll(
-                title,
-                description,
-                qrImage,
-                platformDetails,
-                note
-        );
-
-        methodContent.getChildren().add(
-                box
-        );
-    }
-
-
-    // =========================================================
-    // QR IMAGE
-    // =========================================================
-
-    private ImageView loadQRImage() {
-
-        ImageView imageView =
-                new ImageView();
-
-        try {
-
-            Image image =
-                    new Image(
-                            getClass()
-                                    .getResourceAsStream(
-                                            "/assets/images/payment_qr.png"
-                                    )
-                    );
-
-            imageView.setImage(
-                    image
-            );
-
-        } catch (Exception ignored) {
-
-            imageView.setImage(null);
-        }
-
-        imageView.setFitWidth(
-                180
-        );
-
-        imageView.setFitHeight(
-                180
-        );
-
-        imageView.setPreserveRatio(
-                true
-        );
-
-        imageView.setStyle(
-                "-fx-border-color:" + GREEN_BRIGHT + ";" +
-                "-fx-border-width:2;" +
-                "-fx-padding:8;"
-        );
-
-        return imageView;
-    }
-
-
-    // =========================================================
-    // PLATFORM DETAILS BOX
-    // =========================================================
-
-    private VBox platformDetailsBox(
-            String... details
-    ) {
-
-        VBox box =
-                new VBox(6);
-
-        box.setPadding(
-                new Insets(14)
-        );
-
-        box.setStyle(
-                "-fx-background-color:" + CARD_2 + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;"
-        );
-
-        Label heading =
-                TravelerDashboard.label(
-                        "YatraSetu Platform Payment Details",
-                        12,
-                        GREEN_BRIGHT,
-                        true
-                );
-
-        box.getChildren().add(
-                heading
-        );
-
-        for (String detail : details) {
-
-            box.getChildren().add(
-                    TravelerDashboard.label(
-                            detail,
-                            12,
-                            TEXT,
-                            false
-                    )
-            );
-        }
-
+    private VBox card() {
+        VBox box = new VBox(9);
+        box.setPadding(new Insets(18));
+        box.setStyle(TravelerDashboard.cardStyle());
         return box;
     }
 
-
-    // =========================================================
-    // PROCESS PAYMENT
-    // =========================================================
-
-    private void processPayment() {
-
-        String method =
-                paymentMethod.getValue();
-
-        if (
-                method == null
-                ||
-                method.isBlank()
-        ) {
-
-            showInfo(
-                    "Payment Method Required",
-                    "Please select a payment method."
-            );
-
-            return;
-        }
-
-        Alert confirmation =
-                new Alert(
-                        Alert.AlertType.CONFIRMATION
-                );
-
-        confirmation.setTitle(
-                "Confirm Payment"
-        );
-
-        confirmation.setHeaderText(
-                "Confirm your payment"
-        );
-
-        confirmation.setContentText(
-                "Payment Method: "
-                        + method
-                        + "\nAmount: "
-                        + money(amount)
-                        + "\nPay To: YatraSetu Platform"
-                        + "\n\nDo you want to continue?"
-        );
-
-        ButtonType payNow =
-                new ButtonType(
-                        "Pay Now",
-                        ButtonBar.ButtonData.OK_DONE
-                );
-
-        confirmation.getButtonTypes().setAll(
-                payNow,
-                ButtonType.CANCEL
-        );
-
-        confirmation.showAndWait()
-                .ifPresent(
-                        result -> {
-
-                            if (result == payNow) {
-
-                                showPaymentSuccess(
-                                        method
-                                );
-                            }
-                        }
-                );
+    private HBox summaryRow(String title, String value) {
+        HBox row = new HBox(10);
+        Label left = label(title, 12, TravelerDashboard.MUTED, false);
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Label right = label(value, 13, TravelerDashboard.WHITE, true);
+        row.getChildren().addAll(left, sp, right);
+        return row;
     }
 
-
-    // =========================================================
-    // PAYMENT SUCCESS
-    // =========================================================
-
-    private void showPaymentSuccess(
-            String method
-    ) {
-
-        Alert success =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
-        success.setTitle(
-                "Payment Successful"
-        );
-
-        success.setHeaderText(
-                "✓ Payment Successful"
-        );
-
-        success.setContentText(
-                "Amount: "
-                        + money(amount)
-                        + "\nPayment Method: "
-                        + method
-                        + "\nReceived By: YatraSetu Platform"
-                        + "\n\nYour transaction has been completed successfully."
-        );
-
-        success.showAndWait();
-
-        if (onPaymentSuccess != null) {
-
-            onPaymentSuccess.run();
-        }
+    private Label label(String text, double size, String color, boolean bold) {
+        Label label = new Label(text == null ? "" : text);
+        label.setWrapText(true);
+        label.setStyle("-fx-text-fill:" + color + ";-fx-font-size:" + size + "px;"
+                + (bold ? "-fx-font-weight:bold;" : ""));
+        return label;
     }
-
-
-    // =========================================================
-    // BACK
-    // =========================================================
-
-    private void goBack() {
-
-        if (onBack != null) {
-
-            onBack.run();
-        }
-    }
-
-
-    // =========================================================
-    // STYLE
-    // =========================================================
-
-    private String methodBoxStyle() {
-
-        return
-                "-fx-background-color:" + CARD + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:12;" +
-                "-fx-background-radius:12;";
-    }
-
 
     private String inputStyle() {
-
-        return
-                "-fx-background-color:" + CARD_2 + ";" +
-                "-fx-border-color:" + BORDER + ";" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;" +
-                "-fx-text-fill:" + WHITE + ";" +
-                "-fx-prompt-text-fill:" + MUTED + ";" +
-                "-fx-padding:10 13;";
+        return "-fx-background-color:" + TravelerDashboard.CARD + ";"
+                + "-fx-border-color:" + TravelerDashboard.BORDER + ";"
+                + "-fx-border-radius:10;-fx-background-radius:10;"
+                + "-fx-text-fill:" + TravelerDashboard.WHITE + ";"
+                + "-fx-prompt-text-fill:" + TravelerDashboard.MUTED + ";"
+                + "-fx-padding:10 13;";
     }
 
-
-    private Label fieldLabel(
-            String text
-    ) {
-
-        return TravelerDashboard.label(
-                text,
-                11,
-                MUTED,
-                true
-        );
+    private String money(double value) {
+        return String.format("₹%,.2f", value);
     }
 
-
-    // =========================================================
-    // MONEY
-    // =========================================================
-
-    private String money(
-            double value
-    ) {
-
-        return String.format(
-                "₹%,.0f",
-                value
-        );
+    private String safe(String value, String fallback) {
+        return value == null || value.trim().isEmpty() ? fallback : value.trim();
     }
 
-
-    // =========================================================
-    // INFO
-    // =========================================================
-
-    private void showInfo(
-            String title,
-            String message
-    ) {
-
-        Alert alert =
-                new Alert(
-                        Alert.AlertType.INFORMATION
-                );
-
+    private void alert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
         alert.setTitle(title);
-
         alert.setHeaderText(null);
-
         alert.setContentText(message);
-
         alert.showAndWait();
     }
 }

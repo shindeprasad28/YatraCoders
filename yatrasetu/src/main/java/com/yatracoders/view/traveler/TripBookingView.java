@@ -1,9 +1,12 @@
 package com.yatracoders.view.traveler;
 
-import com.yatracoders.view.Login;
+import com.yatracoders.view.HomeStage;
+
+import com.yatracoders.controller.PaymentQRController;
 import com.yatracoders.dao.BookingDao;
 import com.yatracoders.model.Booking;
 import com.yatracoders.model.Trip;
+import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
 
@@ -12,7 +15,6 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -24,6 +26,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.Locale;
+import java.util.UUID;
 
 public class TripBookingView {
 
@@ -48,9 +51,8 @@ public class TripBookingView {
     private Label travelerPriceLabel;
     private Label totalAmountLabel;
 
-    private VBox paymentDynamicBox;
-
-    private final BookingDao bookingDao = new BookingDao();
+    private final BookingDao bookingDao =
+            new BookingDao();
 
     // =========================================================
     // COLORS
@@ -60,21 +62,22 @@ public class TripBookingView {
     private static final String ORANGE = "#FF841D";
 
     // =========================================================
-    // BOOKING SCENE
-    // =========================================================
-
-    // =========================================================
-    // FIRESTORE TRIP BOOKING METHOD
+    // FIRESTORE TRIP BOOKING SCENE
     // =========================================================
 
     public Scene getTripBookingViewScene(
             Trip trip,
             Runnable callbackScene
     ) {
+
         this.bookingTrip = trip;
-        this.tripId = trip == null ? null : trip.getTripId();
+        this.tripId =
+                trip == null
+                        ? null
+                        : trip.getTripId();
 
         if (trip == null) {
+
             return getTripBookingViewScene(
                     "/assets/images/rajmachi.jpeg",
                     "Trip",
@@ -89,15 +92,33 @@ public class TripBookingView {
 
         return getTripBookingViewScene(
                 firstImage(trip),
-                safe(trip.getTripName(), "Trip"),
-                safe(trip.getLocation(), "Location not specified"),
-                formatCurrency(trip.getPrice()),
-                safe(trip.getDuration(), "Duration not specified"),
-                safe(trip.getOrganizerName(), "Organizer"),
+                safe(
+                        trip.getTripName(),
+                        "Trip"
+                ),
+                safe(
+                        trip.getLocation(),
+                        "Location not specified"
+                ),
+                formatCurrency(
+                        trip.getPrice()
+                ),
+                safe(
+                        trip.getDuration(),
+                        "Duration not specified"
+                ),
+                safe(
+                        trip.getOrganizerName(),
+                        "Organizer"
+                ),
                 "Organizer",
                 callbackScene
         );
     }
+
+    // =========================================================
+    // MAIN BOOKING SCENE
+    // =========================================================
 
     public Scene getTripBookingViewScene(
             String imagePath,
@@ -120,9 +141,7 @@ public class TripBookingView {
         this.callbackScene = callbackScene;
 
         pricePerPerson =
-                parsePrice(
-                        price
-                );
+                parsePrice(price);
 
         travelerCount = 1;
 
@@ -138,8 +157,8 @@ public class TripBookingView {
 
         pageRoot.setStyle(
                 "-fx-background-color:" +
-                Sidebar.BG +
-                ";"
+                        Sidebar.BG +
+                        ";"
         );
 
         // =====================================================
@@ -185,8 +204,8 @@ public class TripBookingView {
 
         content.setStyle(
                 "-fx-background-color:" +
-                Sidebar.BG +
-                ";"
+                        Sidebar.BG +
+                        ";"
         );
 
         // =====================================================
@@ -214,9 +233,11 @@ public class TripBookingView {
 
         Label tripInfo =
                 createLabel(
-                        "⌖ " + location +
-                        "   •   " + duration +
-                        "   •   " + organizerName,
+                        "⌖ " + location
+                                + "   •   "
+                                + duration
+                                + "   •   "
+                                + organizerName,
                         13,
                         Sidebar.TEXT,
                         false
@@ -331,9 +352,7 @@ public class TripBookingView {
         );
 
         Button minusButton =
-                createCountButton(
-                        "−"
-                );
+                createCountButton("−");
 
         Label countNumber =
                 createLabel(
@@ -344,14 +363,13 @@ public class TripBookingView {
                 );
 
         countNumber.setMinWidth(40);
+
         countNumber.setAlignment(
                 Pos.CENTER
         );
 
         Button plusButton =
-                createCountButton(
-                        "+"
-                );
+                createCountButton("+");
 
         minusButton.setOnAction(
                 e -> {
@@ -430,6 +448,14 @@ public class TripBookingView {
                         false
                 );
 
+        Label dynamicTravelerValue =
+                createLabel(
+                        "1",
+                        14,
+                        Sidebar.WHITE,
+                        true
+                );
+
         Label totalLabel =
                 createLabel(
                         "TOTAL AMOUNT",
@@ -467,23 +493,15 @@ public class TripBookingView {
         );
 
         amountGrid.add(
-                createLabel(
-                        "1",
-                        14,
-                        Sidebar.WHITE,
-                        true
-                ),
+                dynamicTravelerValue,
                 1,
                 1
         );
 
-        Label dynamicTravelerValue =
-                (Label) amountGrid.getChildren().get(
-                        amountGrid.getChildren().size() - 1
-                );
-
-        // Better dynamic update through listener reference
-        dynamicTravelerValue.setText("1");
+        setupTravelerCountSync(
+                countNumber,
+                dynamicTravelerValue
+        );
 
         bookingCard.getChildren().addAll(
                 travelerRow,
@@ -493,89 +511,112 @@ public class TripBookingView {
         );
 
         // =====================================================
-        // PAYMENT
+        // PAYMENT INFORMATION
         // =====================================================
 
         VBox paymentCard =
                 createCard();
 
-        paymentCard.getChildren().add(
+        Label paymentTitle =
                 createLabel(
-                        "PAYMENT DETAILS",
+                        "PAYMENT INFORMATION",
                         12,
                         Sidebar.MUTED,
                         true
-                )
-        );
+                );
 
         Label paymentInfo =
                 createLabel(
-                        "Select a payment method. Your payment is made securely to the YatraSetu platform.",
-                        12,
+                        "Payment will be completed on the secure common payment page.",
+                        13,
                         Sidebar.TEXT,
                         false
                 );
 
-        ComboBox<String> paymentMethod =
-                new ComboBox<>();
+        paymentInfo.setWrapText(true);
 
-        paymentMethod.getItems().addAll(
-                "UPI",
-                "Credit / Debit Card",
-                "Net Banking",
-                "YatraSetu Platform Account",
-                "QR Payment"
+        VBox receiverBox =
+                new VBox(6);
+
+        receiverBox.setPadding(
+                new Insets(14)
         );
 
-        paymentMethod.setValue(
-                "UPI"
-        );
-
-        paymentMethod.setMaxWidth(
-                Double.MAX_VALUE
-        );
-
-        paymentMethod.setStyle(
+        receiverBox.setStyle(
                 "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-text-fill:" +
-                Sidebar.WHITE +
-                ";" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-font-size:13px;"
+                        Sidebar.BG +
+                        ";" +
+                        "-fx-border-color:" +
+                        Sidebar.BORDER +
+                        ";" +
+                        "-fx-border-radius:10;" +
+                        "-fx-background-radius:10;"
         );
 
-        paymentDynamicBox =
-                new VBox(12);
+        String receiverName =
+                safe(
+                        organizerName,
+                        "Organizer"
+                );
+
+        Label recipientLabel =
+                createLabel(
+                        "Payment To",
+                        11,
+                        Sidebar.MUTED,
+                        true
+                );
+
+        Label recipientValue =
+                createLabel(
+                        receiverName,
+                        15,
+                        Sidebar.WHITE,
+                        true
+                );
+
+        Label transactionType =
+                createLabel(
+                        "Transaction Type: Trip Booking",
+                        12,
+                        GREEN,
+                        true
+                );
+
+        Label amountInfo =
+                createLabel(
+                        "Amount: "
+                                + formatCurrency(
+                                        pricePerPerson
+                                                * travelerCount
+                                ),
+                        13,
+                        ORANGE,
+                        true
+                );
+
+        Label paymentNote =
+                createLabel(
+                        "Payment method will be selected on the next payment page.",
+                        11,
+                        Sidebar.MUTED,
+                        false
+                );
+
+        paymentNote.setWrapText(true);
+
+        receiverBox.getChildren().addAll(
+                recipientLabel,
+                recipientValue,
+                transactionType,
+                amountInfo,
+                paymentNote
+        );
 
         paymentCard.getChildren().addAll(
+                paymentTitle,
                 paymentInfo,
-                fieldLabel("Payment Method"),
-                paymentMethod,
-                paymentDynamicBox
-        );
-
-        // =====================================================
-        // INITIAL PAYMENT FORM
-        // =====================================================
-
-        updatePaymentForm(
-                "UPI"
-        );
-
-        // =====================================================
-        // DYNAMIC PAYMENT METHOD CHANGE
-        // =====================================================
-
-        paymentMethod.setOnAction(
-                e -> updatePaymentForm(
-                        paymentMethod.getValue()
-                )
+                receiverBox
         );
 
         // =====================================================
@@ -597,9 +638,19 @@ public class TripBookingView {
         confirmBooking.setOnAction(
                 e -> {
 
-                    if (fullNameField.getText().trim().isEmpty()
-                            || emailField.getText().trim().isEmpty()
-                            || phoneField.getText().trim().isEmpty()) {
+                    // =================================================
+                    // VALIDATION
+                    // =================================================
+
+                    if (fullNameField.getText()
+                            .trim()
+                            .isEmpty()
+                            || emailField.getText()
+                            .trim()
+                            .isEmpty()
+                            || phoneField.getText()
+                            .trim()
+                            .isEmpty()) {
 
                         showAlert(
                                 Alert.AlertType.WARNING,
@@ -610,82 +661,172 @@ public class TripBookingView {
                         return;
                     }
 
-                    String selectedMethod =
-                            paymentMethod.getValue();
+                    // =================================================
+                    // LOGIN CHECK
+                    // =================================================
 
-                    double total =
-                            pricePerPerson * travelerCount;
+                    if (Login.getCurrentUser() == null) {
 
-                    if (bookingTrip != null && tripId != null && !tripId.isBlank()) {
-                        if (Login.getCurrentUser() == null) {
-                            showAlert(
-                                    Alert.AlertType.WARNING,
-                                    "Login Required",
-                                    "Please log in as a traveler before booking a trip."
-                            );
-                            return;
-                        }
+                        showAlert(
+                                Alert.AlertType.WARNING,
+                                "Login Required",
+                                "Please log in as a traveler before booking a trip."
+                        );
 
-                        Booking booking = new Booking();
-                        booking.setTripId(tripId);
-                        booking.setOrganizerUid(bookingTrip.getOrganizerUid());
-                        booking.setTravelerUid(Login.getCurrentUser().getUid());
-                        booking.setTravelerName(fullNameField.getText().trim());
-                        booking.setTravelerEmail(emailField.getText().trim());
-                        booking.setTravelerPhone(phoneField.getText().trim());
-                        booking.setTravelerCount(travelerCount);
-                        booking.setTotalAmount(total);
-                        booking.setPaymentMethod(selectedMethod);
-
-                        if (!bookingDao.createBooking(booking)) {
-                            showAlert(
-                                    Alert.AlertType.ERROR,
-                                    "Booking Failed",
-                                    "The booking could not be created. The trip may have no seats left or the connection may have failed."
-                            );
-                            return;
-                        }
+                        return;
                     }
 
-                    showAlert(
-                            Alert.AlertType.INFORMATION,
-                            "Booking Successful",
-                            "Your booking request has been created successfully.\n\n"
-                                    + "Trip: " + tripName + "\n"
-                                    + "Travelers: " + travelerCount + "\n"
-                                    + "Payment Method: " + selectedMethod + "\n"
-                                    + "Amount Paid to YatraSetu: "
-                                    + formatCurrency(total)
+                    // =================================================
+                    // TRIP CHECK
+                    // =================================================
+
+                    if (bookingTrip == null
+                            || tripId == null
+                            || tripId.isBlank()) {
+
+                        showAlert(
+                                Alert.AlertType.ERROR,
+                                "Trip Error",
+                                "Trip information is unavailable."
+                        );
+
+                        return;
+                    }
+
+                    // =================================================
+                    // ORGANIZER CHECK
+                    // =================================================
+
+                    String organizerUid =
+                            bookingTrip.getOrganizerUid();
+
+                    if (organizerUid == null
+                            || organizerUid.isBlank()) {
+
+                        showAlert(
+                                Alert.AlertType.ERROR,
+                                "Organizer Not Found",
+                                "This trip does not have a valid organizer."
+                        );
+
+                        return;
+                    }
+
+                    // =================================================
+                    // TOTAL
+                    // =================================================
+
+                    double total =
+                            pricePerPerson
+                                    * travelerCount;
+
+                    if (total <= 0) {
+
+                        showAlert(
+                                Alert.AlertType.ERROR,
+                                "Invalid Amount",
+                                "The booking amount is invalid."
+                        );
+
+                        return;
+                    }
+
+                    // =================================================
+                    // GENERATE BOOKING ID
+                    // =================================================
+
+                    String bookingId =
+                            "BOOK-"
+                                    + UUID.randomUUID()
+                                    .toString()
+                                    .replace(
+                                            "-",
+                                            ""
+                                    )
+                                    .substring(
+                                            0,
+                                            16
+                                    )
+                                    .toUpperCase();
+
+                    // =================================================
+                    // CREATE BOOKING OBJECT
+                    // =================================================
+
+                    Booking booking =
+                            new Booking();
+
+                    booking.setBookingId(
+                            bookingId
                     );
 
-                    System.out.println(
-                            "=================================="
+                    booking.setTripId(
+                            tripId
                     );
 
-                    System.out.println(
-                            "YATRASETU BOOKING CREATED"
+                    booking.setOrganizerUid(
+                            organizerUid
                     );
 
-                    System.out.println(
-                            "Trip: " + tripName
+                    booking.setTravelerUid(
+                            Login.getCurrentUser()
+                                    .getUid()
                     );
 
-                    System.out.println(
-                            "Travelers: " + travelerCount
+                    booking.setTravelerName(
+                            fullNameField
+                                    .getText()
+                                    .trim()
                     );
 
-                    System.out.println(
-                            "Payment Method: " + selectedMethod
+                    booking.setTravelerEmail(
+                            emailField
+                                    .getText()
+                                    .trim()
                     );
 
-                    System.out.println(
-                            "Amount: " +
-                            formatCurrency(total)
+                    booking.setTravelerPhone(
+                            phoneField
+                                    .getText()
+                                    .trim()
                     );
 
-                    System.out.println(
-                            "=================================="
+                    booking.setTravelerCount(
+                            travelerCount
                     );
+
+                    booking.setTotalAmount(
+                            total
+                    );
+
+                    booking.setPaymentMethod("RAZORPAY_QR");
+
+                    PaymentQRController paymentController = new PaymentQRController();
+                    paymentController.setOnPaymentSuccess(() -> {
+                        try {
+                            boolean bookingCreated = bookingDao.createBookingWithId(booking, bookingId);
+                            if (!bookingCreated) {
+                                showAlert(Alert.AlertType.ERROR, "Booking Failed",
+                                        "Payment was successful, but the trip booking could not be created.");
+                                return;
+                            }
+                            showAlert(Alert.AlertType.INFORMATION, "Booking Successful",
+                                    "Your trip has been booked successfully.\n\nBooking ID: " + bookingId
+                                            + "\nTrip: " + tripName + "\nTravelers: " + travelerCount
+                                            + "\nAmount Paid: " + formatCurrency(total));
+                            if (callbackScene != null) callbackScene.run();
+                        } catch (Exception ex) {
+                            ex.printStackTrace();
+                            showAlert(Alert.AlertType.ERROR, "Booking Error",
+                                    "Payment was confirmed, but the booking could not be created.");
+                        }
+                    });
+                    try {
+                        paymentController.show(HomeStage.homeStage, total, bookingId,
+                                "Trip booking: " + tripName);
+                    } catch (IllegalArgumentException ex) {
+                        showAlert(Alert.AlertType.ERROR, "Payment Error", ex.getMessage());
+                    }
                 }
         );
 
@@ -698,6 +839,7 @@ public class TripBookingView {
                 e -> {
 
                     if (callbackScene != null) {
+
                         callbackScene.run();
                     }
                 }
@@ -743,12 +885,12 @@ public class TripBookingView {
 
         scroll.setStyle(
                 "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-background:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-border-color:transparent;"
+                        Sidebar.BG +
+                        ";" +
+                        "-fx-background:" +
+                        Sidebar.BG +
+                        ";" +
+                        "-fx-border-color:transparent;"
         );
 
         pageRoot.setCenter(
@@ -758,22 +900,9 @@ public class TripBookingView {
         scene =
                 new Scene(
                         pageRoot,
-                        1400,
-                        850
+                          HomeStage.homeStage.getWidth(),
+                    HomeStage.homeStage.getHeight()
                 );
-
-        // =====================================================
-        // TRAVELER COUNT LIVE UPDATE
-        // =====================================================
-
-        final Label finalDynamicTravelerValue =
-                dynamicTravelerValue;
-
-        // Store count label update using helper-style listeners
-        setupTravelerCountSync(
-                countNumber,
-                finalDynamicTravelerValue
-        );
 
         updateAmount();
 
@@ -797,8 +926,8 @@ public class TripBookingView {
                     );
 
                     travelerCountLabel.setText(
-                            newValue +
-                            (
+                            newValue
+                                    + (
                                     "1".equals(newValue)
                                             ? " Traveler"
                                             : " Travelers"
@@ -819,8 +948,8 @@ public class TripBookingView {
         if (travelerCountLabel != null) {
 
             travelerCountLabel.setText(
-                    travelerCount +
-                    (
+                    travelerCount
+                            + (
                             travelerCount == 1
                                     ? " Traveler"
                                     : " Travelers"
@@ -829,7 +958,8 @@ public class TripBookingView {
         }
 
         double total =
-                pricePerPerson * travelerCount;
+                pricePerPerson
+                        * travelerCount;
 
         if (travelerPriceLabel != null) {
 
@@ -851,340 +981,49 @@ public class TripBookingView {
     }
 
     // =========================================================
-    // DYNAMIC PAYMENT FORM
+    // FIRST IMAGE
     // =========================================================
 
-    private void updatePaymentForm(
-            String paymentMethod
+    private String firstImage(
+            Trip trip
     ) {
 
-        if (paymentDynamicBox == null) {
-            return;
+        if (trip != null
+                && trip.getImageUrls() != null
+                && !trip.getImageUrls().isEmpty()) {
+
+            String url =
+                    trip.getImageUrls()
+                            .get(0);
+
+            if (url != null
+                    && !url.isBlank()) {
+
+                return url;
+            }
         }
 
-        paymentDynamicBox.getChildren().clear();
+        return "/assets/images/rajmachi.jpeg";
+    }
 
-        if (paymentMethod == null) {
-            return;
-        }
+    // =========================================================
+    // SAFE STRING
+    // =========================================================
 
-        switch (paymentMethod) {
+    private String safe(
+            String value,
+            String fallback
+    ) {
 
-            // =================================================
-            // UPI
-            // =================================================
-
-            case "UPI":
-
-                Label upiInfo =
-                        createLabel(
-                                "Pay securely to the official YatraSetu platform UPI account.",
-                                12,
-                                GREEN,
-                                false
-                        );
-
-                Label upiId =
-                        createLabel(
-                                "Platform UPI ID: yatrasetu@upi",
-                                14,
-                                Sidebar.WHITE,
-                                true
-                        );
-
-                TextField travelerUpi =
-                        createStyledField(
-                                "Enter your UPI ID"
-                        );
-
-                paymentDynamicBox.getChildren().addAll(
-                        upiInfo,
-                        upiId,
-                        fieldLabel("Your UPI ID"),
-                        travelerUpi
-                );
-
-                break;
-
-            // =================================================
-            // CARD
-            // =================================================
-
-            case "Credit / Debit Card":
-
-                Label cardInfo =
-                        createLabel(
-                                "Enter your card details to complete payment through YatraSetu.",
-                                12,
-                                GREEN,
-                                false
-                        );
-
-                TextField cardNumber =
-                        createStyledField(
-                                "Card Number"
-                        );
-
-                TextField cardHolder =
-                        createStyledField(
-                                "Card Holder Name"
-                        );
-
-                HBox cardRow =
-                        new HBox(12);
-
-                TextField expiry =
-                        createStyledField(
-                                "MM/YY"
-                        );
-
-                TextField cvv =
-                        createStyledField(
-                                "CVV"
-                        );
-
-                HBox.setHgrow(
-                        expiry,
-                        Priority.ALWAYS
-                );
-
-                HBox.setHgrow(
-                        cvv,
-                        Priority.ALWAYS
-                );
-
-                cardRow.getChildren().addAll(
-                        expiry,
-                        cvv
-                );
-
-                paymentDynamicBox.getChildren().addAll(
-                        cardInfo,
-                        fieldLabel("Card Number"),
-                        cardNumber,
-                        fieldLabel("Card Holder Name"),
-                        cardHolder,
-                        fieldLabel("Expiry / CVV"),
-                        cardRow
-                );
-
-                break;
-
-            // =================================================
-            // NET BANKING
-            // =================================================
-
-            case "Net Banking":
-
-                Label bankInfo =
-                        createLabel(
-                                "Choose your bank. Payment will be processed through the YatraSetu payment gateway.",
-                                12,
-                                GREEN,
-                                false
-                        );
-
-                ComboBox<String> bankCombo =
-                        new ComboBox<>();
-
-                bankCombo.getItems().addAll(
-                        "State Bank of India",
-                        "HDFC Bank",
-                        "ICICI Bank",
-                        "Axis Bank",
-                        "Bank of Baroda",
-                        "Kotak Mahindra Bank"
-                );
-
-                bankCombo.setPromptText(
-                        "Select Your Bank"
-                );
-
-                bankCombo.setMaxWidth(
-                        Double.MAX_VALUE
-                );
-
-                bankCombo.setStyle(
-                        "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";" +
-                        "-fx-border-color:" +
-                        Sidebar.BORDER +
-                        ";" +
-                        "-fx-background-radius:8;" +
-                        "-fx-border-radius:8;"
-                );
-
-                paymentDynamicBox.getChildren().addAll(
-                        bankInfo,
-                        fieldLabel("Select Bank"),
-                        bankCombo
-                );
-
-                break;
-
-            // =================================================
-            // PLATFORM ACCOUNT
-            // =================================================
-
-            case "YatraSetu Platform Account":
-
-                Label accountInfo =
-                        createLabel(
-                                "Direct platform payment details. This payment goes to YatraSetu, not directly to the organizer.",
-                                12,
-                                GREEN,
-                                false
-                        );
-
-                Label accountName =
-                        createLabel(
-                                "Account Name: YatraSetu Travel Platform",
-                                14,
-                                Sidebar.WHITE,
-                                true
-                        );
-
-                Label accountNumber =
-                        createLabel(
-                                "Account Number: 123456789012",
-                                14,
-                                Sidebar.WHITE,
-                                true
-                        );
-
-                Label ifsc =
-                        createLabel(
-                                "IFSC Code: YSET0001234",
-                                14,
-                                Sidebar.WHITE,
-                                true
-                        );
-
-                Label accountUpi =
-                        createLabel(
-                                "UPI ID: yatrasetu@upi",
-                                14,
-                                Sidebar.WHITE,
-                                true
-                        );
-
-                paymentDynamicBox.getChildren().addAll(
-                        accountInfo,
-                        accountName,
-                        accountNumber,
-                        ifsc,
-                        accountUpi
-                );
-
-                break;
-
-            // =================================================
-            // QR PAYMENT
-            // =================================================
-
-            case "QR Payment":
-
-                VBox qrBox =
-                        new VBox(10);
-
-                qrBox.setAlignment(
-                        Pos.CENTER_LEFT
-                );
-
-                qrBox.setPadding(
-                        new Insets(15)
-                );
-
-                qrBox.setStyle(
-                        "-fx-background-color:" +
-                        Sidebar.BG +
-                        ";" +
-                        "-fx-border-color:" +
-                        GREEN +
-                        ";" +
-                        "-fx-border-radius:12;" +
-                        "-fx-background-radius:12;"
-                );
-
-                Label qrTitle =
-                        createLabel(
-                                "YATRASETU PLATFORM QR PAYMENT",
-                                14,
-                                GREEN,
-                                true
-                        );
-
-                Label qrIcon =
-                        createLabel(
-                                "▣",
-                                65,
-                                Sidebar.WHITE,
-                                true
-                        );
-
-                Label qrAmount =
-                        createLabel(
-                                "Amount to Pay: " +
-                                formatCurrency(
-                                        pricePerPerson * travelerCount
-                                ),
-                                17,
-                                ORANGE,
-                                true
-                        );
-
-                Label qrUpi =
-                        createLabel(
-                                "Scan using any UPI app and pay to: yatrasetu@upi",
-                                12,
-                                Sidebar.TEXT,
-                                false
-                        );
-
-                qrBox.getChildren().addAll(
-                        qrTitle,
-                        qrIcon,
-                        qrAmount,
-                        qrUpi
-                );
-
-                paymentDynamicBox.getChildren().add(
-                        qrBox
-                );
-
-                break;
-
-            default:
-
-                paymentDynamicBox.getChildren().add(
-                        createLabel(
-                                "Select a payment method.",
-                                12,
-                                Sidebar.MUTED,
-                                false
-                        )
-                );
-
-                break;
-        }
+        return value == null
+                || value.trim().isEmpty()
+                ? fallback
+                : value.trim();
     }
 
     // =========================================================
     // PARSE PRICE
     // =========================================================
-
-    private String firstImage(Trip trip) {
-        if (trip != null && trip.getImageUrls() != null && !trip.getImageUrls().isEmpty()) {
-            String url = trip.getImageUrls().get(0);
-            if (url != null && !url.isBlank()) return url;
-        }
-        return "/assets/images/rajmachi.jpeg";
-    }
-
-    private String safe(String value, String fallback) {
-        return value == null || value.trim().isEmpty() ? fallback : value.trim();
-    }
 
     private double parsePrice(
             String price
@@ -1224,16 +1063,16 @@ public class TripBookingView {
             double amount
     ) {
 
-        return "₹" +
-                String.format(
-                        Locale.US,
-                        "%,.0f",
-                        amount
-                );
+        return "₹"
+                + String.format(
+                Locale.US,
+                "%,.0f",
+                amount
+        );
     }
 
     // =========================================================
-    // CARD
+    // CREATE CARD
     // =========================================================
 
     private VBox createCard() {
@@ -1250,14 +1089,14 @@ public class TripBookingView {
         );
 
         box.setStyle(
-                "-fx-background-color:" +
-                Sidebar.CARD +
-                ";" +
-                "-fx-background-radius:16;" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:16;"
+                "-fx-background-color:"
+                        + Sidebar.CARD
+                        + ";"
+                        + "-fx-background-radius:16;"
+                        + "-fx-border-color:"
+                        + Sidebar.BORDER
+                        + ";"
+                        + "-fx-border-radius:16;"
         );
 
         return box;
@@ -1301,28 +1140,28 @@ public class TripBookingView {
         );
 
         field.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-text-fill:" +
-                Sidebar.WHITE +
-                ";" +
-                "-fx-prompt-text-fill:" +
-                Sidebar.MUTED +
-                ";" +
-                "-fx-border-color:" +
-                Sidebar.BORDER +
-                ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-padding:0 12;"
+                "-fx-background-color:"
+                        + Sidebar.BG
+                        + ";"
+                        + "-fx-text-fill:"
+                        + Sidebar.WHITE
+                        + ";"
+                        + "-fx-prompt-text-fill:"
+                        + Sidebar.MUTED
+                        + ";"
+                        + "-fx-border-color:"
+                        + Sidebar.BORDER
+                        + ";"
+                        + "-fx-border-radius:8;"
+                        + "-fx-background-radius:8;"
+                        + "-fx-padding:0 12;"
         );
 
         return field;
     }
 
     // =========================================================
-    // LABEL
+    // CREATE LABEL
     // =========================================================
 
     private Label createLabel(
@@ -1340,19 +1179,19 @@ public class TripBookingView {
         );
 
         label.setStyle(
-                "-fx-text-fill:" +
-                color +
-                ";" +
-                "-fx-font-size:" +
-                size +
-                "px;" +
-                "-fx-font-weight:" +
-                (
+                "-fx-text-fill:"
+                        + color
+                        + ";"
+                        + "-fx-font-size:"
+                        + size
+                        + "px;"
+                        + "-fx-font-weight:"
+                        + (
                         bold
                                 ? "bold"
                                 : "normal"
-                ) +
-                ";"
+                )
+                        + ";"
         );
 
         return label;
@@ -1375,20 +1214,20 @@ public class TripBookingView {
         );
 
         button.setStyle(
-                "-fx-background-color:" +
-                Sidebar.BG +
-                ";" +
-                "-fx-text-fill:" +
-                GREEN +
-                ";" +
-                "-fx-border-color:" +
-                GREEN +
-                ";" +
-                "-fx-border-radius:8;" +
-                "-fx-background-radius:8;" +
-                "-fx-font-size:18px;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
+                "-fx-background-color:"
+                        + Sidebar.BG
+                        + ";"
+                        + "-fx-text-fill:"
+                        + GREEN
+                        + ";"
+                        + "-fx-border-color:"
+                        + GREEN
+                        + ";"
+                        + "-fx-border-radius:8;"
+                        + "-fx-background-radius:8;"
+                        + "-fx-font-size:18px;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-cursor:hand;"
         );
 
         return button;
@@ -1410,15 +1249,15 @@ public class TripBookingView {
         );
 
         button.setStyle(
-                "-fx-background-color:" +
-                ORANGE +
-                ";" +
-                "-fx-text-fill:white;" +
-                "-fx-font-weight:bold;" +
-                "-fx-font-size:13px;" +
-                "-fx-background-radius:10;" +
-                "-fx-padding:9 18;" +
-                "-fx-cursor:hand;"
+                "-fx-background-color:"
+                        + ORANGE
+                        + ";"
+                        + "-fx-text-fill:white;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-font-size:13px;"
+                        + "-fx-background-radius:10;"
+                        + "-fx-padding:9 18;"
+                        + "-fx-cursor:hand;"
         );
 
         return button;
@@ -1440,18 +1279,18 @@ public class TripBookingView {
         );
 
         button.setStyle(
-                "-fx-background-color:transparent;" +
-                "-fx-text-fill:" +
-                GREEN +
-                ";" +
-                "-fx-border-color:" +
-                GREEN +
-                ";" +
-                "-fx-border-radius:10;" +
-                "-fx-background-radius:10;" +
-                "-fx-padding:9 18;" +
-                "-fx-font-weight:bold;" +
-                "-fx-cursor:hand;"
+                "-fx-background-color:transparent;"
+                        + "-fx-text-fill:"
+                        + GREEN
+                        + ";"
+                        + "-fx-border-color:"
+                        + GREEN
+                        + ";"
+                        + "-fx-border-radius:10;"
+                        + "-fx-background-radius:10;"
+                        + "-fx-padding:9 18;"
+                        + "-fx-font-weight:bold;"
+                        + "-fx-cursor:hand;"
         );
 
         return button;
@@ -1468,9 +1307,7 @@ public class TripBookingView {
     ) {
 
         Alert alert =
-                new Alert(
-                        type
-                );
+                new Alert(type);
 
         alert.setTitle(
                 title
@@ -1495,7 +1332,7 @@ public class TripBookingView {
             String key
     ) {
 
-        if (Login.homeStage == null) {
+        if (HomeStage.homeStage == null) {
             return;
         }
 
@@ -1503,10 +1340,13 @@ public class TripBookingView {
 
             case "Dashboard":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerDashboard()
                                 .getTravelerDashboardScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1514,10 +1354,13 @@ public class TripBookingView {
 
             case "Explore":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ExploreView()
                                 .getExploreViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1525,10 +1368,13 @@ public class TripBookingView {
 
             case "My Bookings":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MyBookingsView()
                                 .getMyBookingsViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1536,10 +1382,13 @@ public class TripBookingView {
 
             case "Marketplace":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MarketplaceView()
                                 .getMarketplaceViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1547,10 +1396,13 @@ public class TripBookingView {
 
             case "Chat":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new ChatView()
                                 .getChatViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1558,10 +1410,13 @@ public class TripBookingView {
 
             case "Map":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new MapView()
                                 .getMapViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1569,10 +1424,13 @@ public class TripBookingView {
 
             case "AI Assistant":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new AIAssistantView()
                                 .getAIAssistantViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1580,10 +1438,13 @@ public class TripBookingView {
 
             case "Support":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new SupportView()
                                 .getSupportViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1591,10 +1452,13 @@ public class TripBookingView {
 
             case "Profile":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerProfileView()
                                 .getTravelerProfileViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1602,10 +1466,13 @@ public class TripBookingView {
 
             case "Notification":
 
-                Login.homeStage.setScene(
+                HomeStage.homeStage.setScene(
                         new TravelerNotificationView()
                                 .getTravelerNotificationViewScene(
-                                        () -> Login.homeStage.setScene(scene)
+                                        () ->
+                                                HomeStage.homeStage.setScene(
+                                                        scene
+                                                )
                                 )
                 );
 
@@ -1615,14 +1482,13 @@ public class TripBookingView {
 
                 Login.logout();
 
-
                 break;
 
             default:
 
                 System.out.println(
-                        "Unknown Booking navigation key: " +
-                        key
+                        "Unknown Booking navigation key: "
+                                + key
                 );
         }
     }
@@ -1636,6 +1502,7 @@ public class TripBookingView {
     ) {
 
         if (callBackScene != null) {
+
             callBackScene.run();
         }
     }

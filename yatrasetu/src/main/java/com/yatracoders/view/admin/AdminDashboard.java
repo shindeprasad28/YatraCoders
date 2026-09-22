@@ -1,9 +1,17 @@
 package com.yatracoders.view.admin;
 
+import com.yatracoders.view.HomeStage;
+
 import com.yatracoders.model.LoggedInUser;
 import com.yatracoders.view.Login;
 import com.yatracoders.view.common.Sidebar;
 import com.yatracoders.view.common.TopBar;
+import com.yatracoders.dao.AdminUserDao;
+import com.yatracoders.model.AdminUser;
+import com.yatracoders.model.AccountStatus;
+import com.yatracoders.model.UserRole;
+
+import java.util.List;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -126,8 +134,8 @@ public Scene getAdminDashboardScene(
     scene =
             new Scene(
                     root,
-                    1400,
-                    850
+                    HomeStage.homeStage.getWidth(),
+                HomeStage.homeStage.getHeight()
             );
 
     return scene;
@@ -199,12 +207,23 @@ private VBox createDashboardContent() {
      * real counts आणता येतील.
      */
 
-    int totalUsers = 0;
+    List<AdminUser> liveUsers = new AdminUserDao().findAllUsers();
+    int totalUsers = liveUsers.size();
     int verifiedUsers = 0;
     int pendingUsers = 0;
     int organizerCount = 0;
     int partnerCount = 0;
     int brandCount = 0;
+    int travelerCount = 0;
+
+    for (AdminUser user : liveUsers) {
+        if (user.isVerifiedByAdmin()) verifiedUsers++;
+        if (user.getStatus() == AccountStatus.PENDING) pendingUsers++;
+        if (user.getRole() == UserRole.ORGANIZER) organizerCount++;
+        if (user.getRole() == UserRole.PARTNER) partnerCount++;
+        if (user.getRole() == UserRole.BRAND) brandCount++;
+        if (user.getRole() == UserRole.TRAVELER) travelerCount++;
+    }
 
     VBox content =
             new VBox(20);
@@ -703,42 +722,44 @@ private VBox createDashboardContent() {
 // STAT CARD
 // =========================================================
 
-private VBox statCard(
-        String title,
-        String value,
-        String note
-) {
+private VBox statCard(String title, String value, String note) {
+    VBox box = card();
+    box.setMinHeight(150);
+    HBox row = new HBox(14);
+    row.setAlignment(Pos.CENTER_LEFT);
 
-    VBox box =
-            card();
+    Label icon = new Label(iconFor(title));
+    icon.setPrefSize(58, 58);
+    icon.setAlignment(Pos.CENTER);
+    icon.setStyle("-fx-background-color:" + colorFor(title) + ";-fx-background-radius:18;-fx-text-fill:white;-fx-font-size:28px;-fx-font-weight:bold;");
 
-    box.setMinHeight(115);
-
-    box.getChildren().addAll(
-
-            label(
-                    title,
-                    11,
-                    Sidebar.MUTED,
-                    true
-            ),
-
-            label(
-                    value,
-                    25,
-                    Sidebar.WHITE,
-                    true
-            ),
-
-            label(
-                    note,
-                    11,
-                    Sidebar.TEXT,
-                    false
-            )
-    );
-
+    VBox text = new VBox(4);
+    text.getChildren().addAll(label(title, 12, Sidebar.MUTED, true), label(value, 30, Sidebar.WHITE, true), label(note, 11, Sidebar.TEXT, false));
+    row.getChildren().addAll(icon, text);
+    box.getChildren().add(row);
     return box;
+}
+
+private String iconFor(String title) {
+    if (title.contains("Total")) return "👥";
+    if (title.contains("Verified")) return "✓";
+    if (title.contains("Pending")) return "⏳";
+    if (title.contains("Business")) return "🏢";
+    if (title.contains("Organizer")) return "🎯";
+    if (title.contains("Partner")) return "🤝";
+    if (title.contains("Brand")) return "🛍";
+    return "🧳";
+}
+
+private String colorFor(String title) {
+    if (title.contains("Verified")) return "#16803C";
+    if (title.contains("Pending")) return "#B86B00";
+    if (title.contains("Business")) return "#2563EB";
+    if (title.contains("Organizer")) return "#7C3AED";
+    if (title.contains("Partner")) return "#0891B2";
+    if (title.contains("Brand")) return "#DB2777";
+    if (title.contains("Traveler")) return "#0D9488";
+    return "#16A34A";
 }
 
 // =========================================================
@@ -934,7 +955,7 @@ private void navigate(
         String key
 ) {
 
-    if (Login.homeStage == null) {
+    if (HomeStage.homeStage == null) {
         return;
     }
 
@@ -942,7 +963,7 @@ private void navigate(
 
  case "Dashboard":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             getAdminDashboardScene(null)
     );
 
@@ -955,9 +976,9 @@ case "User Management":
     AdminUserManagementView userManagementView =
             new AdminUserManagementView();
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             userManagementView.getAdminUserManagementViewScene(
-                    () -> Login.homeStage.setScene(
+                    () -> HomeStage.homeStage.setScene(
                             getAdminDashboardScene(null)
                     )
             )
@@ -968,10 +989,24 @@ case "User Management":
 
 case "Payments":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new AdminPaymentManagementView()
                     .getAdminPaymentManagementViewScene(
-                            () -> Login.homeStage.setScene(
+                            () -> HomeStage.homeStage.setScene(
+                                    getAdminDashboardScene(null)
+                            )
+                    )
+    );
+
+    break;
+
+
+case "Subscriptions":
+
+    HomeStage.homeStage.setScene(
+            new AdminSubscriptionManagementView()
+                    .getAdminSubscriptionManagementViewScene(
+                            () -> HomeStage.homeStage.setScene(
                                     getAdminDashboardScene(null)
                             )
                     )
@@ -983,10 +1018,10 @@ case "Payments":
 case "Travel Chat Controls":
 case "Travel Chat Controlls":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new AdminTravelerChatManagementView()
                     .getAdminTravelerChatControlScene(
-                            () -> Login.homeStage.setScene(
+                            () -> HomeStage.homeStage.setScene(
                                     getAdminDashboardScene(null)
                             )
                     )
@@ -998,10 +1033,10 @@ case "Travel Chat Controlls":
 case "Support/Tickets":
 case "Support/Ticekts":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new AdminSupportManagementView()
                     .getAdminSupportManagementViewScene(
-                            () -> Login.homeStage.setScene(
+                            () -> HomeStage.homeStage.setScene(
                                     getAdminDashboardScene(null)
                             )
                     )
@@ -1012,10 +1047,25 @@ case "Support/Ticekts":
 
 case "Analytics":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new AdminAnalyticsView()
                     .getAdminAnalyticsViewScene(
-                            () -> Login.homeStage.setScene(
+                            () -> HomeStage.homeStage.setScene(
+                                    getAdminDashboardScene(null)
+                            )
+                    )
+    );
+
+    break;
+
+
+case "About Us":
+case "AboutUs":
+
+    HomeStage.homeStage.setScene(
+            new AboutUsView()
+                    .getAboutUsViewScene(
+                            () -> HomeStage.homeStage.setScene(
                                     getAdminDashboardScene(null)
                             )
                     )
@@ -1026,10 +1076,10 @@ case "Analytics":
 
 case "Notification":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new AdminNotificationView()
                     .getAdminNotificationViewScene(
-                            () -> Login.homeStage.setScene(
+                            () -> HomeStage.homeStage.setScene(
                                     getAdminDashboardScene(null)
                             )
                     )
@@ -1040,10 +1090,10 @@ case "Notification":
 
 case "Profile":
 
-    Login.homeStage.setScene(
+    HomeStage.homeStage.setScene(
             new AdminProfileView()
                     .getAdminProfileViewScene(
-                            () -> Login.homeStage.setScene(
+                            () -> HomeStage.homeStage.setScene(
                                     getAdminDashboardScene(null)
                             )
                     )
